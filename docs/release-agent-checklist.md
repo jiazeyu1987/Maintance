@@ -909,3 +909,12 @@ Codex 只有在以下条件同时成立时，才能判定完整发布完成：
 - Evidence: doc/tasks/20261126-test-prod-release/execution-log.md；test_migration_successor_chain.py。
 
 阶段必查：构建核图和计划，目标预检核账本，执行前重核终点与顺序。Fail Fast 保留原计划及错误，不重建成功记录。必须记录实际计划来源、账本观察环境与校验结果。
+
+## 后端附加出口网络发布门禁
+
+- Trigger：后端附加ERP等Docker网络后，健康或验收地址不唯一。
+- Preflight check：确认显式acceptanceNetwork在后端网络集合中且IPv4有效，记录全部网络；健康、GxP、验收和续办使用同一登记网。
+- Blocker：登记缺失、网络未连接、IP为空或无效；停止态专项恢复原限制保持。
+- Verification：执行test_registered_backend_network、test_resume_test_tail、test_sealed_origin_resume、test_release_precheck；真实只读观察UP，发布后附加网络保持。
+- Forbidden action：不删除ERP出口、不任取首个IP、不回落其他网络、不忽略起点漂移。起点变更走正式登记。
+- Evidence：doc/tasks/20261128-sync-test-prod-release/execution-log.md。

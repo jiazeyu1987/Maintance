@@ -17,6 +17,7 @@ import subprocess
 import time
 import tarfile
 import io
+import ipaddress
 from datetime import datetime, timezone
 from urllib.parse import urlsplit, quote
 from urllib.request import urlopen
@@ -156,6 +157,22 @@ def verification_entry(profile, maintenance, through_acceptance=False):
     return profile['acceptanceUrl'] if matching else profile['entryUrl']
 
 
+def registered_backend_address(profile, backend):
+    network = profile.get('acceptanceNetwork')
+    require(isinstance(network, str) and re.fullmatch('[A-Za-z0-9_.-]+', network),
+            'Explicit acceptanceNetwork required for backend address')
+    endpoints = backend['NetworkSettings']['Networks']
+    require(network in endpoints, 'Registered backend network is missing')
+    address = endpoints[network].get('IPAddress')
+    try:
+        parsed = ipaddress.IPv4Address(address)
+    except (ValueError, TypeError):
+        raise RuntimeBlocked('Registered backend network has no valid IPv4 address') from None
+    require(not parsed.is_unspecified and not parsed.is_loopback and not parsed.is_multicast,
+            'Registered backend network address is not routable')
+    return str(parsed)
+
+
 def observe(profile):
     # Inspector performs SHOW TABLES/DESCRIBE before metadata/ledger queries.
     raw = remote.observe(profile)
@@ -196,15 +213,14 @@ def observe(profile):
             metadata_status = getattr(error, 'code', None)
         metadata_error = type(error).__name__
     try:
-        backend_addresses = [n['IPAddress'] for n in remote.inspect(profile['backend'])['NetworkSettings']['Networks'].values() if n.get('IPAddress')]
-        require(len(backend_addresses) == 1, 'Backend health requires one explicit Docker IP')
-        with urlopen('http://' + backend_addresses[0] + ':48081/actuator/health', timeout=5) as response:
+        backend_address = registered_backend_address(profile, remote.inspect(profile['backend']))
+        with urlopen('http://' + backend_address + ':48081/actuator/health', timeout=5) as response:
             backend_health = {'status': json.load(response).get('status')}
     except Exception as error:
         backend_health = {'observationFailed': True, 'category': type(error).__name__}
     try:
-        require(len(backend_addresses) == 1, 'GxP observation requires one explicit Docker IP')
-        with urlopen('http://' + backend_addresses[0] + ':48081/actuator/release', timeout=5) as response:
+        backend_address = registered_backend_address(profile, remote.inspect(profile['backend']))
+        with urlopen('http://' + backend_address + ':48081/actuator/release', timeout=5) as response:
             runtime_state = json.load(response)
         require(runtime_state.get('status') == 'available', 'Release runtime state is unavailable')
         modes = ('FORMAL', 'LOCAL_POLICY', 'DEVELOPMENT_DISABLED')
@@ -460,7 +476,9 @@ def acceptance_spec(profile, stopped_origin=False):
         require(isinstance(address,str) and re.fullmatch(r'[0-9]+(?:\.[0-9]+){3}',address),
                 'Stopped backend requires an explicitly configured static address')
         addresses = [address]
-    require(len(addresses) == 1 and network in backend['NetworkSettings']['Networks'], 'Acceptance network must reach the uniquely addressed backend')
+    if not stopped_origin:
+        addresses = [registered_backend_address(profile, backend)]
+    require(len(addresses) == 1 and network in backend['NetworkSettings']['Networks'], 'Acceptance network must reach the registered backend')
     archive = remote.run(['docker', 'cp', profile['frontend'] + ':/etc/nginx/conf.d/default.conf', '-'])
     with tarfile.open(fileobj=io.BytesIO(archive)) as contents:
         members = [entry for entry in contents if entry.isfile()]
@@ -1170,9 +1188,7 @@ def health(profile, tag, maintenance, through_acceptance=False, expected_gxp_mod
             with urlopen(entry + '/release-info.json', timeout=5) as response:
                 metadata = json.load(response)
                 require(response.status == 200 and metadata.get('baseReleaseTag',metadata['releaseTag']) == tag, 'Frontend releaseTag mismatch')
-            addresses = [n['IPAddress'] for n in remote.inspect(profile['backend'])['NetworkSettings']['Networks'].values() if n.get('IPAddress')]
-            require(len(addresses) == 1, 'Candidate backend address is ambiguous')
-            backend_url = 'http://' + addresses[0] + ':48081'
+            backend_url = 'http://' + registered_backend_address(profile, remote.inspect(profile['backend'])) + ':48081'
             with urlopen(backend_url + '/actuator/release', timeout=5) as response:
                 state = json.load(response)
             validate_release_state(state, tag, maintenance)
@@ -1630,9 +1646,7 @@ def resume_backend_health(profile, tag):
     require(backend['State']['Running'], 'Maintenance candidate backend is stopped')
     environment = dict(v.split('=', 1) for v in backend['Config']['Env'])
     require(environment.get('INTRUOYI_RELEASE_MAINTENANCE') == 'true', 'Maintenance candidate required before tail resume')
-    addresses = [n['IPAddress'] for n in backend['NetworkSettings']['Networks'].values() if n.get('IPAddress')]
-    require(len(addresses) == 1, 'Maintenance candidate address is ambiguous')
-    base = 'http://' + addresses[0] + ':48081'
+    base = 'http://' + registered_backend_address(profile, backend) + ':48081'
     with urlopen(base + '/actuator/release', timeout=5) as response:
         require(response.status == 200, 'Maintenance release endpoint unavailable')
         state = json.load(response)

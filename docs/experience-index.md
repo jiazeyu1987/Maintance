@@ -378,3 +378,5 @@
 - 路线真实导入E2E / calendar_plan_id / 导出HTTP200业务失败 / 缺少源工作簿：`docs/release-build-preflight-lessons.md#真实路线导入回归的源工作簿门禁`；在长构建或正式维护前核真实导出文件、源版本及关联资源，业务错误立即阻断该回归，不以登录或mock冒充；已明确的身份/范围答复持续有效。
 
 - 多级 supersedes / 连续替代 / 终点依赖 / Unexplained superseded migration：`docs/release-agent-checklist.md#多级迁移替代链门禁`。核唯一无环后继链、终点执行或账本证明、依赖顺序，禁止重放历史 SQL。
+
+- 后端多网络 / ERP出口 / Docker IP不唯一 / acceptanceNetwork：docs/release-agent-checklist.md 的后端附加出口网络发布门禁。只使用登记网并保留附加网络。
