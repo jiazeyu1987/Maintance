@@ -26,6 +26,8 @@ from backend_patch_contract import full_release_config, PATHS, PREFIX as BACKEND
 import intruoyi_remote as remote
 from intruoyi_runtime import capture_sql_snapshot, database_snapshot_path, DATABASE_SNAPSHOT_NAMES
 from intruoyi_runtime import gxp_release_mode, gxp_migration_sql, validate_gxp_runtime, runtime_recovery_policy
+from intruoyi_runtime import (ROUTE_PROSPECTIVE_MIGRATION, ROUTE_PROSPECTIVE_IDENTITY,
+    ROUTE_PROSPECTIVE_IDENTITY_SHA256, ROUTE_PROSPECTIVE_PREFLIGHT, ROUTE_PROSPECTIVE_CONTRACT)
 from intruoyi_runtime import audit_ledger, require, RuntimeBlocked, sha, migration_id, file_sha, package_identity, validate_release_state, validate_expected_schema, runtime_config_snapshot, validate_migration_handler, migration_execution_sql, validate_quiescence_recovery, validate_storage_budget, ROUTE_SNAPSHOT_MIGRATION, ROUTE_SNAPSHOT_HOOK, ROUTE_LEGACY_MIGRATION, ROUTE_SNAPSHOT_HOOKS, validate_snapshot_cli_report, LEGACY_FORM_SWITCH_MIGRATION, LEGACY_FORM_SWITCH_SHA256
 
 PROTOCOL = 'intruoyi-quiescent-start-v1'
@@ -796,15 +798,35 @@ def preflight(profile, manifest):
 def reviewed_snapshot_migrations(manifest):
     """Select the exact reviewed successor, never an arbitrary supersedes bypass."""
     migrations = manifest['migrations']
-    identities = {ROUTE_SNAPSHOT_MIGRATION, ROUTE_LEGACY_MIGRATION}
+    identities = {ROUTE_SNAPSHOT_MIGRATION, ROUTE_LEGACY_MIGRATION, ROUTE_PROSPECTIVE_MIGRATION}
     matches = [item for item in migrations if item.get('migrationId') in identities]
     require(len({item['migrationId'] for item in matches}) == len(matches), 'Reviewed snapshot migration duplicated')
     for item in migrations:
         if identities.intersection(item.get('supersedes', [])):
-            require(item.get('migrationId') == ROUTE_LEGACY_MIGRATION and
-                    item.get('supersedes') == [ROUTE_SNAPSHOT_MIGRATION], 'Unreviewed route snapshot supersession')
+            require((item.get('migrationId') == ROUTE_LEGACY_MIGRATION and
+                     item.get('supersedes') == [ROUTE_SNAPSHOT_MIGRATION]) or
+                    (item.get('migrationId') == ROUTE_PROSPECTIVE_MIGRATION and
+                     item.get('supersedes') == [ROUTE_LEGACY_MIGRATION]), 'Unreviewed route snapshot supersession')
     for item in matches:
         validate_migration_handler(item)
+    prospective = [item for item in matches if item['migrationId'] == ROUTE_PROSPECTIVE_MIGRATION]
+    if prospective:
+        require({item['migrationId'] for item in matches} == identities,
+                'Original immutable route enforcement chain must remain in prospective package')
+        triggers = [item for item in migrations if item.get('migrationId') == ROUTE_PROSPECTIVE_IDENTITY]
+        require(len(triggers) == 1 and triggers[0].get('sha256') == ROUTE_PROSPECTIVE_IDENTITY_SHA256,
+                'Reviewed prospective trigger source required')
+        require(prospective[0].get('targetPreflight') == ROUTE_PROSPECTIVE_PREFLIGHT,
+                'Reviewed prospective target preflight required')
+        descriptor = manifest.get('databaseContract', {})
+        require(descriptor.get('schemaVersion') == 'ApplicationDatabaseContract/v1' and
+                [check for check in descriptor.get('checks', [])
+                 if check.get('id') == ROUTE_PROSPECTIVE_CONTRACT['id']] == [ROUTE_PROSPECTIVE_CONTRACT],
+                'Reviewed prospective database contract required')
+        require([entry.get('sha256') for entry in manifest.get('files', [])
+                 if entry.get('name') == ROUTE_PROSPECTIVE_CONTRACT['file']] == [ROUTE_PROSPECTIVE_CONTRACT['sha256']],
+                'Prospective database contract must be bound to package files')
+        return prospective
     successor = [item for item in matches if item['migrationId'] == ROUTE_LEGACY_MIGRATION]
     if successor:
         require(any(item['migrationId'] == ROUTE_SNAPSHOT_MIGRATION for item in matches),
@@ -817,6 +839,21 @@ def snapshot_precheck(profile, manifest, plan):
     """Run the candidate's canonicalizer before stopping any business container."""
     selected = reviewed_snapshot_migrations(manifest)
     applied = {entry['migrationId'] for entry in plan if entry['action'] == 'APPLY'}
+    if any(item['migrationId'] == ROUTE_PROSPECTIVE_MIGRATION for item in selected):
+        require(not {ROUTE_SNAPSHOT_MIGRATION, ROUTE_LEGACY_MIGRATION}.intersection(applied),
+                'Superseded route enforcement cannot execute')
+        item = selected[0]
+        entries = [entry for entry in plan if entry['migrationId'] == ROUTE_PROSPECTIVE_MIGRATION]
+        require(len(entries) == 1 and entries[0]['action'] in ('APPLY', 'SKIP_ALREADY_APPLIED'),
+                'Prospective migration must apply or have ledger proof')
+        root = directory(profile, manifest['releaseTag'])
+        from ops.release.release_database_contract import validate_package
+        validate_package(root, manifest)
+        run_target_preflight(profile, root, item, item['targetPreflight'])
+        if entries[0]['action'] == 'SKIP_ALREADY_APPLIED':
+            verify_database_contract(profile, root, 'prospective-precheck', manifest)
+        return [dict(migrationId=ROUTE_PROSPECTIVE_MIGRATION, status='PASS',
+                     mode='STRUCTURAL_PREFLIGHT', historicalSnapshotsRewritten=False)]
     if any(item['migrationId'] == ROUTE_LEGACY_MIGRATION for item in selected):
         require(ROUTE_SNAPSHOT_MIGRATION not in applied, 'Superseded route enforcement cannot execute')
     # Recheck snapshots imported after the schema migration; never repeat BACKFILL.
@@ -1313,7 +1350,10 @@ def verify_database_contract(profile, root, phase, manifest=None):
 def terminal_snapshot_readiness(profile, root, manifest, recovery):
     """Verify frozen identities after all SQL, even when enforcement was applied."""
     for item in reviewed_snapshot_migrations(manifest):
-        run_snapshot_cli(profile, root, manifest, item, 'READINESS', recovery)
+        if item['migrationId'] == ROUTE_PROSPECTIVE_MIGRATION:
+            verify_database_contract(profile, root, 'prospective-readiness', manifest)
+        else:
+            run_snapshot_cli(profile, root, manifest, item, 'READINESS', recovery)
 
 
 def apply_migration_plan(profile, root, manifest, plan, recovery=None):

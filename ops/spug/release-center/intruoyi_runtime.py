@@ -100,6 +100,16 @@ ROUTE_LEGACY_MIGRATION = '20261023_mes_route_snapshot_legacy_summary_enforce'
 ROUTE_LEGACY_SHA256 = '8668832bc8a52de84b39f451c0324c821e95b073a52c668f3bdbf6491fe30a7a'
 ROUTE_LEGACY_HOOK = 'route-snapshot-identity-v2'
 ROUTE_SNAPSHOT_HOOKS = frozenset({ROUTE_SNAPSHOT_HOOK, ROUTE_LEGACY_HOOK})
+ROUTE_PROSPECTIVE_MIGRATION = '20261130_mes_route_snapshot_prospective_contract'
+ROUTE_PROSPECTIVE_SHA256 = 'dd866bccb32a0464cb55dd6965b1e66dff08a588c9658f4df27fc44a7fc90b32'
+ROUTE_PROSPECTIVE_IDENTITY = '20261102_mes_route_snapshot_prospective_identity'
+ROUTE_PROSPECTIVE_IDENTITY_SHA256 = '10c206823daafb0d98989aeff768e3fd8b6b8a29322cc6bafcea805e13767b18'
+ROUTE_PROSPECTIVE_PREFLIGHT = dict(
+    reference='sql/mysql/target-preflight/'+ROUTE_PROSPECTIVE_MIGRATION+'.preflight.sql',
+    sha256='eb70c8846faf0f54ce16c9514b9a055837ad9d53477478ec7ee506edca9b0460', readOnly=True)
+ROUTE_PROSPECTIVE_CONTRACT = dict(id='mes-route-snapshot-prospective',
+    file='sql/mysql/database-contracts/mes-route-snapshot-prospective.sql',
+    sha256='0b1e36aca35978799a920b4f2bc823d7b0c0e5fdd1398de3cdc09861ff1a0976')
 LEGACY_FORM_SWITCH_MIGRATION = '20260829_mes_old_form_template_binding_switch'
 LEGACY_FORM_SWITCH_SHA256 = 'aa6797eddcf1d0331bad1516a0e1b1a85b10ba992d3c757b41e2858fb14917db'
 
@@ -161,6 +171,15 @@ def validate_migration_handler(migration):
                 isinstance(migration.get('dependsOn'), list) and
                 {'20260812_mes_route_version_snapshot_identity', '20260718_controlled_content_lifecycle'} <= set(migration['dependsOn']),
                 'Reviewed legacy summary migration identity, hook and exact supersession required')
+    elif mid == ROUTE_PROSPECTIVE_MIGRATION:
+        require(migration.get('sha256') == ROUTE_PROSPECTIVE_SHA256 and not hook and
+                migration.get('supersedes') == [ROUTE_LEGACY_MIGRATION] and
+                migration.get('dependsOn') == [ROUTE_PROSPECTIVE_IDENTITY] and
+                migration.get('type') == 'schema' and migration.get('requiresTargetPreflight') is True and
+                migration.get('applyOrder') == 10 and migration.get('riskLevel') == 'medium' and
+                migration.get('allowedEnvironments') == ['test', 'backup', 'prod'] and
+                migration.get('allowedPublishScopes') == [] and not migration.get('resultAssertion'),
+                'Reviewed prospective migration identity and metadata required')
     else:
         require(not hook, 'Special migration hook requires a reviewed handler: '+str(mid))
     profile = migration.get('sessionProfile', '')

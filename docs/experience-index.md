@@ -380,3 +380,5 @@
 - 多级 supersedes / 连续替代 / 终点依赖 / Unexplained superseded migration：`docs/release-agent-checklist.md#多级迁移替代链门禁`。核唯一无环后继链、终点执行或账本证明、依赖顺序，禁止重放历史 SQL。
 
 - 后端多网络 / ERP出口 / Docker IP不唯一 / acceptanceNetwork：docs/release-agent-checklist.md 的后端附加出口网络发布门禁。只使用登记网并保留附加网络。
+
+- 路线快照前瞻 / prospective / SOP_BINDING_MISSING / Unreviewed route snapshot supersession：docs/release-agent-checklist.md#路线历史快照前瞻后继门禁。固定后继及持续合同，历史保留与实际消费校验分离，不补数据或忽略未知后继。

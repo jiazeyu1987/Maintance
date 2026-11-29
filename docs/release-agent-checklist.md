@@ -918,3 +918,14 @@ Codex 只有在以下条件同时成立时，才能判定完整发布完成：
 - Verification：执行test_registered_backend_network、test_resume_test_tail、test_sealed_origin_resume、test_release_precheck；真实只读观察UP，发布后附加网络保持。
 - Forbidden action：不删除ERP出口、不任取首个IP、不回落其他网络、不忽略起点漂移。起点变更走正式登记。
 - Evidence：doc/tasks/20261128-sync-test-prod-release/execution-log.md。
+
+## 路线历史快照前瞻后继门禁
+
+- Trigger: 发布包含 20261130_mes_route_snapshot_prospective_contract，或旧全量快照 CLI 因保留历史缺 SOP 阻断。
+- Preflight check: 保留 v1/v2 enforce 原字节及 20261102 前瞻触发器源；核新 ID、SHA、直接后继链、依赖、目标预检和 mes-route-snapshot-prospective 持续合同。新迁移未应用时执行接受已知可空/非空结构的只读预检；已应用时还核当前完整数据库合同。
+- Blocker: 任意未知后继、原件缺失、SHA/元数据/触发器漂移、当前合同缺失或旧 enforce 仍 APPLY，立即拒绝。不得把历史快照保留解释成可执行业务版本。
+- Verification: 新后继仅执行受审结构迁移，历史行/引用/审计摘要保持；实际 MySQL 验证缺触发器与非空漂移拒绝。迁移终态、后端开放和入口开放继续执行持续合同；Java 按实际消费版本校验 SOP 和 canonical 身份。
+- Forbidden action: 禁止按租户 deleted 临时跳过，禁止补造 SOP、重算旧 hash、回填历史身份、改旧 SQL，禁止只按 SKIP 取消独立验证或篡改封存包。
+- Evidence: doc/tasks/20261128-sync-test-prod-release/execution-log.md；源项目 docs/tasks/20261130-route-snapshot-prospective/handoff.md。
+
+阶段必查：来源推送后冻结提交；独立构建生成新包；目标 preflight 实查结构；停写后迁移与终态合同；开服前后持续合同与真实页面。推荐验证：python -X utf8 -B -m unittest test_route_prospective_handler.ProspectiveAdmissionTests test_route_snapshot_handler test_migration_successor_chain test_database_contract_gate；设置 APP_CHECKOUT 为已确认提交所在仓库后，在维护隔离工作区运行 check_route_prospective_mysql.py（只消费 git show HEAD，不读脏输入）。Fail Fast 按上述 Blocker。必须记录源/维护提交、真实测试结果、迁移计划、新包标识、原失败及历史保留证据。
