@@ -6267,3 +6267,9 @@ Runtime clarification: user asked whether agent can start it directly. Checked e
 - 任务：doc/tasks/20261126-zabbix-prod-test-feasibility/；报告 feasibility-report.md；状态 completed。共享日志仅暂存本段，不纳入其他任务未提交内容。
 
 2026-11-27 本任务最终结果：同包2026-11-27-17-47-06已发布测试58及正式57并开放；真实版本、镜像、健康、页面和打印认证通过。按精确授权完成test165/prod161证书逻辑删除，审计原件保留；不补造数据、不发布59。维护1240217修复连续迁移替代链，77 tests/39 subtests通过、融合安装。三个自有临时worktree已删除，稳定执行器配置保持，任务completed；证据doc/tasks/20261126-test-prod-release/release-result.md。
+
+## 2026-11-30 等待来源更新后测试服发布收尾
+- 用户最新要求：等待“更新 Git 代码”成功后，将最新代码再次发布测试服。
+- 命令意图：同步并冻结 c3ddff142；隔离构建2026-11-30-01-34-36；同包正式续办、目标预检、真实页面暂停及排空、publish-test、运行态和页面验收、原调度恢复、工作区清理。
+- 结果：JOB-39f4522e11 SUCCEEDED；实际镜像/IMAGE_TAG/manifest绑定一致，UP/HTTP200，四项数据库合同及真实登录/菜单/版本说明/打印助手认证通过；8项调度恢复，全部本任务worktree删除，稳定执行器保留。
+- 范围：仅测试58，不执行正式或59晋级，不补造业务数据。详细记录 doc/tasks/20261128-sync-test-prod-release/release-verification.md；私密凭据及原始受保护证据不入Git。
