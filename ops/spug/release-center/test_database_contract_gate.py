@@ -52,12 +52,58 @@ class DatabaseContractTests(unittest.TestCase):
         self.assertEqual(proof['status'], 'PASS')
         self.assertEqual(proof['checks'], ['rule-key'])
 
+    def test_route_precheck_before_new_schema_and_full_checks_after_migrations(self):
+        self.catalog['contracts'].append({'id':'new-schema', 'file':'new-schema.sql'})
+        self.write()
+        (self.folder/'new-schema.sql').write_text(
+            "SELECT 'DATABASE_CONTRACT_PASS:new-schema' FROM new_table;", encoding='utf-8')
+        manifest = self.package()
+        manifest['releaseTag'] = '2026-12-01-00-00-00'
+        (self.root/'manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+        (self.root/'stage-verified.json').write_text(json.dumps({'manifestSha256':package_identity(manifest)}), encoding='utf-8')
+        db = sqlite3.connect(':memory:')
+        self.addCleanup(db.close)
+        db.execute('CREATE TABLE rules(value TEXT)')
+        db.execute("INSERT INTO rules VALUES('PATROL')")
+        def execute(profile, query):
+            query = query.split('START TRANSACTION READ ONLY;\n', 1)[1].rsplit('\nROLLBACK;', 1)[0]
+            try:
+                return '\n'.join(str(row[0]) for row in db.execute(query))
+            except sqlite3.Error as error:
+                raise RuntimeError(str(error)) from error
+        route = manifest['databaseContract']['checks'][0]
+        with patch.object(agent, 'ROUTE_PROSPECTIVE_CONTRACT', route), patch.object(agent.remote, 'sql', side_effect=execute):
+            proof = agent.verify_database_contract({}, self.root, 'prospective-precheck', manifest)
+            self.assertEqual(proof['checks'], ['rule-key'])
+            self.assertEqual(proof['scope'], 'selected')
+            for phase in ('after-migrations', 'prospective-readiness', 'before-backend-open', 'before-public-open', 'sealed-continuation'):
+                with self.subTest(phase=phase), self.assertRaisesRegex(agent.RuntimeBlocked, 'new_table'):
+                    agent.verify_database_contract({}, self.root, phase, manifest)
+            db.execute("UPDATE rules SET value='PATROL_AM'")
+            with self.assertRaisesRegex(agent.RuntimeBlocked, 'rule-key'):
+                agent.verify_database_contract({}, self.root, 'prospective-precheck', manifest)
+            db.execute("UPDATE rules SET value='PATROL'")
+            db.execute('CREATE TABLE new_table(id INTEGER)')
+            db.execute('INSERT INTO new_table VALUES(1)')
+            self.assertEqual(agent.verify_database_contract({}, self.root, 'after-migrations', manifest)['checks'], ['rule-key','new-schema'])
+            (self.folder/'new-schema.sql').write_text('SELECT 1;', encoding='utf-8')
+            with self.assertRaisesRegex(agent.RuntimeBlocked, 'checksum'):
+                agent.verify_database_contract({}, self.root, 'prospective-precheck', manifest)
+
     def test_missing_catalog_and_legacy_manifest_block_forward_release(self):
         (self.folder/'catalog.json').unlink()
         with self.assertRaises(ValueError):
             contract.collect(self.root)
         with self.assertRaises(ValueError):
             contract.verify(self.root, {'files': []}, lambda sql: '')
+
+    def test_selected_checks_cannot_be_empty_unknown_duplicate_or_rewritten(self):
+        manifest = self.package()
+        check = manifest['databaseContract']['checks'][0]
+        for selected in ([], [dict(check, id='unknown')], [check, check], [dict(check, sha256='0'*64)]):
+            with self.subTest(selected=selected), self.assertRaises(ValueError):
+                contract.verify(self.root, manifest, lambda sql: self.fail('No database access allowed'),
+                                required_checks=selected)
 
     def test_tampered_sql_rejected_before_database_access(self):
         manifest = self.package()

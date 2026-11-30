@@ -104,13 +104,22 @@ def validate_package(root, manifest):
     return actual
 
 
-def verify(root, manifest, execute):
+def verify(root, manifest, execute, *, required_checks=None):
     descriptor = validate_package(root, manifest)
-    for check in descriptor['checks']:
+    checks = descriptor['checks']
+    if required_checks is not None:
+        require(isinstance(required_checks, (list, tuple)) and len(required_checks) > 0,
+                'nonempty reviewed selection required')
+        require(all(check in checks for check in required_checks) and
+                len({check['id'] for check in required_checks}) == len(required_checks),
+                'reviewed selection differs from package')
+        checks = list(required_checks)
+    for check in checks:
         _, data = read_file(root, check['file'])
         require(hashlib.sha256(data).hexdigest() == check['sha256'], 'checksum changed before execution: ' + check['id'])
         output = execute(data.decode('utf-8'))
         require(isinstance(output, str) and output.strip() == 'DATABASE_CONTRACT_PASS:' + check['id'],
                 'requirement failed: ' + check['id'])
     return dict(schemaVersion=VERSION, status='PASS', catalogSha256=descriptor['catalog']['sha256'],
-                checks=[check['id'] for check in descriptor['checks']])
+                scope='all' if required_checks is None else 'selected',
+                checks=[check['id'] for check in checks])

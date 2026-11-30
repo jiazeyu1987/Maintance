@@ -1336,7 +1336,12 @@ def verify_database_contract(profile, root, phase, manifest=None):
     def execute(query):
         return remote.sql(profile, 'SET SESSION TRANSACTION READ ONLY;\nSTART TRANSACTION READ ONLY;\n' + query + '\nROLLBACK;')
     try:
-        proof = verify(root, stored, execute)
+        # Before migrations, only the already-applied, pinned route invariant
+        # exists. The complete candidate contract remains mandatory afterwards.
+        if phase == 'prospective-precheck':
+            proof = verify(root, stored, execute, required_checks=[ROUTE_PROSPECTIVE_CONTRACT])
+        else:
+            proof = verify(root, stored, execute)
     except (ValueError, OSError, RuntimeError) as error:
         # Contract errors contain only IDs/paths or the existing sanitized MySQL error.
         raise RuntimeBlocked('Database contract blocked at ' + phase + ': ' + str(error)) from error
