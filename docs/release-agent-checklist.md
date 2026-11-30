@@ -213,6 +213,17 @@ Fail Fast：证据相互冲突或目标发生变化时保留原观察，重新�
 必须记录：本机/远端主版本与补丁版本、源码、镜像及配置/schema/ledger指纹、证据来源与时间、并发检查、未知事项、恢复条件、被阻塞的具体动作及解除依据；记录缺失不等于发布失败或成功。
 ## 当前应用数据库契约门禁
 
+### 迁移前检查与迁移后检查的阶段边界
+
+- Trigger：已应用路线前瞻迁移，候选包又引入新表、字段或新的持续数据库合同。
+- Preflight check：完整验证候选manifest、catalog和全部合同文件摘要。`prospective-precheck`仅执行代码中已审定且摘要固定的路线合同，不要求尚待迁移创建的新结构已经存在；不得由调用方任意指定跳过集合。
+- Blocker：路线漂移、选中合同与固定身份不符、任意合同文件被篡改、空集合或未知选择均阻断；迁移后任意当前合同失败仍阻断后端启动及业务开放。
+- Verification：在隔离维护工作区运行`python -X utf8 -B -m unittest test_database_contract_gate test_route_prospective_handler test_route_snapshot_handler test_direct_release test_runtime_metadata_entry`；确认新表未创建时路线前检通过、路线漂移仍失败、新表缺失阻断所有迁移后阶段、所有迁移完成后完整集合通过。目标部署后核`after-migrations`、`before-backend-open`和`before-public-open`完整检查回执；前检回执必须标明`scope=selected`及实际检查ID。
+- Forbidden action：不预建业务表、不补迁移账本、不删除新合同，不以局部前检PASS代替完整候选数据库就绪，也不把选择能力暴露为发布请求的绕过参数。
+- Evidence：`doc/tasks/20261201-update-test-prod/execution-log.md`，维护修复e1d2af9及应用迁移3a3e32ecb。
+
+阶段必查：构建前完整包校验；迁移前按受审路线范围检查；迁移后与开放前完整执行。Fail Fast按上述Blocker。记录维护/应用提交、目标计划、阶段、scope、实际检查ID及原始失败，不改写历史结论。
+
 - Trigger：构建或前向部署 IntRuoyi，迁移账本已执行但实际结构漂移，PQC PATROL 等代码写入值变化。
 - Preflight check：应用已提交源码须包含 `IntRuoyiBackend/sql/mysql/database-contracts/catalog.json`；目录描述当前有效契约，不累积已被替代的历史断言。构建固定 SQL、catalog 与 manifest.databaseContract 摘要，目标执行时再次核包内成员和只读语法。
 - Blocker：契约缺失、空集合、摘要不符、未批准函数、SQL执行失败或输出非精确 PASS 均阻断。旧包缺契约不能前向发布或开放；需使用含契约的新提交重新封包，禁止补写旧manifest。恢复/回滚原件保留原机制。
