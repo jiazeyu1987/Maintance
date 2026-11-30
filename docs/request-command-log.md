@@ -6273,3 +6273,9 @@ Runtime clarification: user asked whether agent can start it directly. Checked e
 - 命令意图：同步并冻结 c3ddff142；隔离构建2026-11-30-01-34-36；同包正式续办、目标预检、真实页面暂停及排空、publish-test、运行态和页面验收、原调度恢复、工作区清理。
 - 结果：JOB-39f4522e11 SUCCEEDED；实际镜像/IMAGE_TAG/manifest绑定一致，UP/HTTP200，四项数据库合同及真实登录/菜单/版本说明/打印助手认证通过；8项调度恢复，全部本任务worktree删除，稳定执行器保留。
 - 范围：仅测试58，不执行正式或59晋级，不补造业务数据。详细记录 doc/tasks/20261128-sync-test-prod-release/release-verification.md；私密凭据及原始受保护证据不入Git。
+
+## 2026-11-30 同包正式晋级完成
+- 用户明确授权继续将2026-11-30-01-34-36（c3ddff142）同一发布包晋级正式服。
+- 执行：新建维护隔离worktree固定4d866815；核已tested绑定；正式预检、真实页面暂停7调度并排空、promote-prod、维护态验收、accept-prod、公共页面/打印认证与六项运行态验证、恢复7调度、正式工作区清理。
+- 结果：JOB-4fe1f57cd2与JOB-33bb9905ca SUCCESS，两服同包UP/200且非维护、已验收schema摘要一致；临时worktree无新提交并已删除，稳定执行器保持；未部署59、未补造业务数据。
+- 证据：doc/tasks/20261130-promote-013436-prod/release-verification.md；私密原件及凭据不入Git。
