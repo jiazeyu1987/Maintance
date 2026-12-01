@@ -1,0 +1,1091 @@
+{
+  "status": "PASS_WITH_OBSERVATIONS",
+  "scope": "真实登录、排产既有数据呈现、工艺流程/损耗原因菜单分组与真实导航、页面版本和变更说明、打印票据与iframe、精确调度恢复。额外旧版ERP诊断页面不作为新版验收。",
+  "reviews": [
+    {
+      "environment": "test",
+      "releaseTag": "2026-12-01-17-24-36",
+      "packageSha256": "911b9ff2e25315edfe446a72c63d3ba639e58b3ec874badd6a061cf83d50fbad",
+      "jobId": "JOB-420f68f7e5",
+      "source": "pages-test/menu-page.private.json",
+      "evidenceSha256": "0f0aac1fea2f38fed4586c07c2e8cba148a84b37200f0875bf41af6ed239002e",
+      "script": "pages-test/menu-page-check.cjs",
+      "scriptSha256": "5e92161beb6497c018d4d4ec3f8c12c3e4d14a0da6b0a3c057486d2c10080a96",
+      "startedAt": "2026-12-01T11:24:30.733Z",
+      "endedAt": "2026-12-01T11:24:40.433Z",
+      "reviewedBy": "Codex",
+      "status": "PASS_WITH_OBSERVATIONS",
+      "checks": [
+        {
+          "name": "real-login",
+          "status": "PASS"
+        },
+        {
+          "name": "menu-navigation-and-real-data",
+          "status": "PASS",
+          "path": "/mes/pro/schedule-order",
+          "total": 0,
+          "rows": 0,
+          "latestStatus": 0
+        },
+        {
+          "name": "process-navigation-grouping",
+          "status": "PASS",
+          "path": "/mes/pro/route",
+          "parent": 991514,
+          "settingsPaths": [
+            "/mes/md/item-type",
+            "/mes/md/unit-measure",
+            "/mes/md/item",
+            "/mes/pro/route",
+            "/mes/pro/craft",
+            "/mes/pro/process",
+            "/mes/pro/mes-process"
+          ]
+        },
+        {
+          "name": "loss-reason-navigation-grouping",
+          "status": "PASS",
+          "path": "/mes/pro/loss-reason",
+          "parent": 991516,
+          "executionPaths": [
+            "/mes/pro/in-process-order",
+            "/mes/pro/process-pool/production-leader",
+            "/mes/pro/feedback/edhr-batch-production-fill",
+            "/mes/pro/feedback/edhr-batch-pqc-fill",
+            "/mes/pro/process-pool/pqc-leader",
+            "/mes/production-release/pqc",
+            "/mes/pro/loss-reason",
+            "/mes/pro/feedback/edhr-batch-execution",
+            "/mes/pro/feedback/edhr-work-task",
+            "/mes/pro/feedback/edhr-nonconformance-review",
+            "/mes/pro/feedback/edhr-deviation"
+          ]
+        },
+        {
+          "name": "page-version-and-changelog",
+          "status": "PASS",
+          "releaseTag": "2026-12-01-17-24-36",
+          "sourceCommit": "5c58315696cb87e60ed23f41a4f7ef55bca91fc3",
+          "changes": [
+            "5c5831569 fix(release): use historical production release menu path",
+            "b60b6a1ce fix(release): register pick-source and navigation migrations",
+            "629e8a45e fix(mes): 完善订单交接与附件上传并调整流程菜单",
+            "4c08c086b merge: 同步远程发布迁移及文控代理修复",
+            "2ce015563 feat: 完善生产领料审批及批记录校验并修复账号与导航行为",
+            "635472932 fix(dcc): resolve file detail access after Spring proxy creation",
+            "3a3e32ecb fix(release): register released-batch, loss menu and reading migrations",
+            "d25b31062 feat: 完善生产主链路、文控及业务查询功能",
+            "80fcb643a fix(erp): 限定881物料同步并修复断点查询",
+            "c3ddff142 fix(release): preserve route history under prospective identity policy"
+          ]
+        }
+      ],
+      "observations": [
+        {
+          "id": 1,
+          "kind": "requestfailed",
+          "source": "https://hm.baidu.com/hm.js",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "外部访问统计脚本连接失败；非登录、业务列表、菜单、打印或调度必要依赖，本轮必要动作均成功。",
+          "owner": "外部统计资源配置"
+        },
+        {
+          "id": 2,
+          "kind": "console",
+          "source": "https://hm.baidu.com/hm.js",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "外部访问统计脚本连接失败；非登录、业务列表、菜单、打印或调度必要依赖，本轮必要动作均成功。",
+          "owner": "外部统计资源配置"
+        },
+        {
+          "id": 3,
+          "kind": "interception",
+          "source": "/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        },
+        {
+          "id": 4,
+          "kind": "requestfailed",
+          "source": "http://172.30.30.58:8081/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        },
+        {
+          "id": 5,
+          "kind": "console",
+          "source": "http://172.30.30.58:8081/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        }
+      ]
+    },
+    {
+      "environment": "test",
+      "releaseTag": "2026-12-01-17-24-36",
+      "packageSha256": "911b9ff2e25315edfe446a72c63d3ba639e58b3ec874badd6a061cf83d50fbad",
+      "jobId": "JOB-420f68f7e5",
+      "source": "pages-test/print-page.private.json",
+      "evidenceSha256": "b8501a56ab049fec4946a35e3c8e47cef98ff7bc1ce8e99897cffc2920ed48ee",
+      "script": "pages-test/print-page-check.cjs",
+      "scriptSha256": "5a0f2aaf70f1f0e062c37164bf0e3fe52e76d808b86b844757be4c234d29adcc",
+      "startedAt": "2026-12-01T11:25:12.789Z",
+      "endedAt": "2026-12-01T11:25:21.995Z",
+      "reviewedBy": "Codex",
+      "status": "PASS_WITH_OBSERVATIONS",
+      "checks": [
+        {
+          "name": "real-login",
+          "status": "PASS"
+        },
+        {
+          "name": "runtime-public-url",
+          "status": "PASS",
+          "publicUrl": "http://172.30.30.58:18733/"
+        },
+        {
+          "name": "real-ticket-and-authenticated-iframe",
+          "status": "PASS",
+          "frameOrigin": "http://172.30.30.58:18733",
+          "framePath": "/"
+        },
+        {
+          "name": "bound-release",
+          "status": "PASS",
+          "releaseTag": "2026-12-01-17-24-36",
+          "sourceCommit": "5c58315696cb87e60ed23f41a4f7ef55bca91fc3"
+        }
+      ],
+      "observations": [
+        {
+          "id": 1,
+          "kind": "requestfailed",
+          "source": "https://hm.baidu.com/hm.js",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "外部访问统计脚本连接失败；非登录、业务列表、菜单、打印或调度必要依赖，本轮必要动作均成功。",
+          "owner": "外部统计资源配置"
+        },
+        {
+          "id": 2,
+          "kind": "console",
+          "source": "https://hm.baidu.com/hm.js",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "外部访问统计脚本连接失败；非登录、业务列表、菜单、打印或调度必要依赖，本轮必要动作均成功。",
+          "owner": "外部统计资源配置"
+        },
+        {
+          "id": 3,
+          "kind": "interception",
+          "source": "/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        },
+        {
+          "id": 4,
+          "kind": "requestfailed",
+          "source": "http://172.30.30.58:8081/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        },
+        {
+          "id": 5,
+          "kind": "console",
+          "source": "http://172.30.30.58:8081/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        },
+        {
+          "id": 6,
+          "kind": "http",
+          "source": "/user/avatar/20251220/blob_1766215463801.jpg",
+          "httpStatus": 502,
+          "disposition": "nonblocking",
+          "reason": "外部头像资源502及关联console；本轮身份核验、菜单、打印或调度功能成功，头像不是必要动作。",
+          "owner": "外部头像资源配置"
+        },
+        {
+          "id": 7,
+          "kind": "console",
+          "source": "http://test.yudao.iocoder.cn/user/avatar/20251220/blob_1766215463801.jpg",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "外部头像资源502及关联console；本轮身份核验、菜单、打印或调度功能成功，头像不是必要动作。",
+          "owner": "外部头像资源配置"
+        }
+      ]
+    },
+    {
+      "environment": "prod-maintenance",
+      "releaseTag": "2026-12-01-17-24-36",
+      "packageSha256": "911b9ff2e25315edfe446a72c63d3ba639e58b3ec874badd6a061cf83d50fbad",
+      "jobId": "JOB-c68456cc20",
+      "source": "pages-prod-maintenance/menu-page.private.json",
+      "evidenceSha256": "441029a9283096cef7282549ce5b549607ffa0a8bcf985777cb570d214c39912",
+      "script": "pages-prod-maintenance/menu-page-check.cjs",
+      "scriptSha256": "11b75f5207ceea975aaeacc33101c9d02ec777d4a22e25bace428672ca24ef91",
+      "startedAt": "2026-12-01T12:24:22.043Z",
+      "endedAt": "2026-12-01T12:24:30.028Z",
+      "reviewedBy": "Codex",
+      "status": "PASS_WITH_OBSERVATIONS",
+      "checks": [
+        {
+          "name": "real-login",
+          "status": "PASS"
+        },
+        {
+          "name": "menu-navigation-and-real-data",
+          "status": "PASS",
+          "path": "/mes/pro/schedule-order",
+          "total": 0,
+          "rows": 0,
+          "latestStatus": 0
+        },
+        {
+          "name": "process-navigation-grouping",
+          "status": "PASS",
+          "path": "/mes/pro/route",
+          "parent": 991514,
+          "settingsPaths": [
+            "/mes/md/item-type",
+            "/mes/md/unit-measure",
+            "/mes/md/item",
+            "/mes/pro/route",
+            "/mes/pro/craft",
+            "/mes/pro/process",
+            "/mes/pro/mes-process"
+          ]
+        },
+        {
+          "name": "loss-reason-navigation-grouping",
+          "status": "PASS",
+          "path": "/mes/pro/loss-reason",
+          "parent": 991516,
+          "executionPaths": [
+            "/mes/pro/in-process-order",
+            "/mes/pro/process-pool/production-leader",
+            "/mes/pro/feedback/edhr-batch-production-fill",
+            "/mes/pro/feedback/edhr-batch-pqc-fill",
+            "/mes/pro/process-pool/pqc-leader",
+            "/mes/production-release/pqc",
+            "/mes/pro/loss-reason",
+            "/mes/pro/feedback/edhr-batch-execution",
+            "/mes/pro/feedback/edhr-work-task",
+            "/mes/pro/feedback/edhr-nonconformance-review",
+            "/mes/pro/feedback/edhr-deviation"
+          ]
+        },
+        {
+          "name": "page-version-and-changelog",
+          "status": "PASS",
+          "releaseTag": "2026-12-01-17-24-36",
+          "sourceCommit": "5c58315696cb87e60ed23f41a4f7ef55bca91fc3",
+          "changes": [
+            "5c5831569 fix(release): use historical production release menu path",
+            "b60b6a1ce fix(release): register pick-source and navigation migrations",
+            "629e8a45e fix(mes): 完善订单交接与附件上传并调整流程菜单",
+            "4c08c086b merge: 同步远程发布迁移及文控代理修复",
+            "2ce015563 feat: 完善生产领料审批及批记录校验并修复账号与导航行为",
+            "635472932 fix(dcc): resolve file detail access after Spring proxy creation",
+            "3a3e32ecb fix(release): register released-batch, loss menu and reading migrations",
+            "d25b31062 feat: 完善生产主链路、文控及业务查询功能",
+            "80fcb643a fix(erp): 限定881物料同步并修复断点查询",
+            "c3ddff142 fix(release): preserve route history under prospective identity policy"
+          ]
+        }
+      ],
+      "observations": [
+        {
+          "id": 1,
+          "kind": "requestfailed",
+          "source": "https://hm.baidu.com/hm.js",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "外部访问统计脚本连接失败；非登录、业务列表、菜单、打印或调度必要依赖，本轮必要动作均成功。",
+          "owner": "外部统计资源配置"
+        },
+        {
+          "id": 2,
+          "kind": "console",
+          "source": "https://hm.baidu.com/hm.js",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "外部访问统计脚本连接失败；非登录、业务列表、菜单、打印或调度必要依赖，本轮必要动作均成功。",
+          "owner": "外部统计资源配置"
+        },
+        {
+          "id": 3,
+          "kind": "interception",
+          "source": "/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        },
+        {
+          "id": 4,
+          "kind": "requestfailed",
+          "source": "http://172.30.30.57:38084/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        },
+        {
+          "id": 5,
+          "kind": "console",
+          "source": "http://172.30.30.57:38084/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        }
+      ]
+    },
+    {
+      "environment": "prod-maintenance",
+      "releaseTag": "2026-12-01-17-24-36",
+      "packageSha256": "911b9ff2e25315edfe446a72c63d3ba639e58b3ec874badd6a061cf83d50fbad",
+      "jobId": "JOB-c68456cc20",
+      "source": "pages-prod-maintenance/print-page.private.json",
+      "evidenceSha256": "9d97c657b0f0f31687affe0f00af693701cb4e2081ba15c33cde7ec6d7a25201",
+      "script": "pages-prod-maintenance/print-page-check.cjs",
+      "scriptSha256": "66e0b30a2a8da445212a1f19b44a36ea845fce8afceed25793a847800fec8604",
+      "startedAt": "2026-12-01T12:24:32.610Z",
+      "endedAt": "2026-12-01T12:24:39.200Z",
+      "reviewedBy": "Codex",
+      "status": "PASS_WITH_OBSERVATIONS",
+      "checks": [
+        {
+          "name": "real-login",
+          "status": "PASS"
+        },
+        {
+          "name": "runtime-public-url",
+          "status": "PASS",
+          "publicUrl": "http://172.30.30.57:18733/"
+        },
+        {
+          "name": "real-ticket-and-authenticated-iframe",
+          "status": "PASS",
+          "frameOrigin": "http://172.30.30.57:18733",
+          "framePath": "/"
+        },
+        {
+          "name": "bound-release",
+          "status": "PASS",
+          "releaseTag": "2026-12-01-17-24-36",
+          "sourceCommit": "5c58315696cb87e60ed23f41a4f7ef55bca91fc3"
+        }
+      ],
+      "observations": [
+        {
+          "id": 1,
+          "kind": "requestfailed",
+          "source": "https://hm.baidu.com/hm.js",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "外部访问统计脚本连接失败；非登录、业务列表、菜单、打印或调度必要依赖，本轮必要动作均成功。",
+          "owner": "外部统计资源配置"
+        },
+        {
+          "id": 2,
+          "kind": "console",
+          "source": "https://hm.baidu.com/hm.js",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "外部访问统计脚本连接失败；非登录、业务列表、菜单、打印或调度必要依赖，本轮必要动作均成功。",
+          "owner": "外部统计资源配置"
+        },
+        {
+          "id": 3,
+          "kind": "interception",
+          "source": "/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        },
+        {
+          "id": 4,
+          "kind": "requestfailed",
+          "source": "http://172.30.30.57:38084/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        },
+        {
+          "id": 5,
+          "kind": "console",
+          "source": "http://172.30.30.57:38084/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        }
+      ]
+    },
+    {
+      "environment": "prod-public",
+      "releaseTag": "2026-12-01-17-24-36",
+      "packageSha256": "911b9ff2e25315edfe446a72c63d3ba639e58b3ec874badd6a061cf83d50fbad",
+      "jobId": "JOB-339b42596b",
+      "source": "pages-prod/menu-page.private.json",
+      "evidenceSha256": "e803753baed68eed3ac8eb29324f8209c12a972538ca2cb100319122f0971c55",
+      "script": "pages-prod/menu-page-check.cjs",
+      "scriptSha256": "0eaaa8d49faf7c5dd2b5ba318fd315f05bd8c82072fb465180550f440a848cbe",
+      "startedAt": "2026-12-01T12:41:53.451Z",
+      "endedAt": "2026-12-01T12:42:00.865Z",
+      "reviewedBy": "Codex",
+      "status": "PASS_WITH_OBSERVATIONS",
+      "checks": [
+        {
+          "name": "real-login",
+          "status": "PASS"
+        },
+        {
+          "name": "menu-navigation-and-real-data",
+          "status": "PASS",
+          "path": "/mes/pro/schedule-order",
+          "total": 0,
+          "rows": 0,
+          "latestStatus": 0
+        },
+        {
+          "name": "process-navigation-grouping",
+          "status": "PASS",
+          "path": "/mes/pro/route",
+          "parent": 991514,
+          "settingsPaths": [
+            "/mes/md/item-type",
+            "/mes/md/unit-measure",
+            "/mes/md/item",
+            "/mes/pro/route",
+            "/mes/pro/craft",
+            "/mes/pro/process",
+            "/mes/pro/mes-process"
+          ]
+        },
+        {
+          "name": "loss-reason-navigation-grouping",
+          "status": "PASS",
+          "path": "/mes/pro/loss-reason",
+          "parent": 991516,
+          "executionPaths": [
+            "/mes/pro/in-process-order",
+            "/mes/pro/process-pool/production-leader",
+            "/mes/pro/feedback/edhr-batch-production-fill",
+            "/mes/pro/feedback/edhr-batch-pqc-fill",
+            "/mes/pro/process-pool/pqc-leader",
+            "/mes/production-release/pqc",
+            "/mes/pro/loss-reason",
+            "/mes/pro/feedback/edhr-batch-execution",
+            "/mes/pro/feedback/edhr-work-task",
+            "/mes/pro/feedback/edhr-nonconformance-review",
+            "/mes/pro/feedback/edhr-deviation"
+          ]
+        },
+        {
+          "name": "page-version-and-changelog",
+          "status": "PASS",
+          "releaseTag": "2026-12-01-17-24-36",
+          "sourceCommit": "5c58315696cb87e60ed23f41a4f7ef55bca91fc3",
+          "changes": [
+            "5c5831569 fix(release): use historical production release menu path",
+            "b60b6a1ce fix(release): register pick-source and navigation migrations",
+            "629e8a45e fix(mes): 完善订单交接与附件上传并调整流程菜单",
+            "4c08c086b merge: 同步远程发布迁移及文控代理修复",
+            "2ce015563 feat: 完善生产领料审批及批记录校验并修复账号与导航行为",
+            "635472932 fix(dcc): resolve file detail access after Spring proxy creation",
+            "3a3e32ecb fix(release): register released-batch, loss menu and reading migrations",
+            "d25b31062 feat: 完善生产主链路、文控及业务查询功能",
+            "80fcb643a fix(erp): 限定881物料同步并修复断点查询",
+            "c3ddff142 fix(release): preserve route history under prospective identity policy"
+          ]
+        }
+      ],
+      "observations": [
+        {
+          "id": 1,
+          "kind": "requestfailed",
+          "source": "https://hm.baidu.com/hm.js",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "外部访问统计脚本连接失败；非登录、业务列表、菜单、打印或调度必要依赖，本轮必要动作均成功。",
+          "owner": "外部统计资源配置"
+        },
+        {
+          "id": 2,
+          "kind": "console",
+          "source": "https://hm.baidu.com/hm.js",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "外部访问统计脚本连接失败；非登录、业务列表、菜单、打印或调度必要依赖，本轮必要动作均成功。",
+          "owner": "外部统计资源配置"
+        },
+        {
+          "id": 3,
+          "kind": "interception",
+          "source": "/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        },
+        {
+          "id": 4,
+          "kind": "requestfailed",
+          "source": "http://172.30.30.57:8081/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        },
+        {
+          "id": 5,
+          "kind": "console",
+          "source": "http://172.30.30.57:8081/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        }
+      ]
+    },
+    {
+      "environment": "prod-public",
+      "releaseTag": "2026-12-01-17-24-36",
+      "packageSha256": "911b9ff2e25315edfe446a72c63d3ba639e58b3ec874badd6a061cf83d50fbad",
+      "jobId": "JOB-339b42596b",
+      "source": "pages-prod/print-page.private.json",
+      "evidenceSha256": "fa1c5687b2fac572fbef419d8a226ff1a3dcc8381efcae6287b75ab5deb0aef5",
+      "script": "pages-prod/print-page-check.cjs",
+      "scriptSha256": "8eb60756d3520d05cbb228f52b2955feecf808a369d41f087d248bd9dbc22d8f",
+      "startedAt": "2026-12-01T12:42:03.574Z",
+      "endedAt": "2026-12-01T12:42:09.382Z",
+      "reviewedBy": "Codex",
+      "status": "PASS_WITH_OBSERVATIONS",
+      "checks": [
+        {
+          "name": "real-login",
+          "status": "PASS"
+        },
+        {
+          "name": "runtime-public-url",
+          "status": "PASS",
+          "publicUrl": "http://172.30.30.57:18733/"
+        },
+        {
+          "name": "real-ticket-and-authenticated-iframe",
+          "status": "PASS",
+          "frameOrigin": "http://172.30.30.57:18733",
+          "framePath": "/"
+        },
+        {
+          "name": "bound-release",
+          "status": "PASS",
+          "releaseTag": "2026-12-01-17-24-36",
+          "sourceCommit": "5c58315696cb87e60ed23f41a4f7ef55bca91fc3"
+        }
+      ],
+      "observations": [
+        {
+          "id": 1,
+          "kind": "requestfailed",
+          "source": "https://hm.baidu.com/hm.js",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "外部访问统计脚本连接失败；非登录、业务列表、菜单、打印或调度必要依赖，本轮必要动作均成功。",
+          "owner": "外部统计资源配置"
+        },
+        {
+          "id": 2,
+          "kind": "console",
+          "source": "https://hm.baidu.com/hm.js",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "外部访问统计脚本连接失败；非登录、业务列表、菜单、打印或调度必要依赖，本轮必要动作均成功。",
+          "owner": "外部统计资源配置"
+        },
+        {
+          "id": 3,
+          "kind": "interception",
+          "source": "/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        },
+        {
+          "id": 4,
+          "kind": "requestfailed",
+          "source": "http://172.30.30.57:8081/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        },
+        {
+          "id": 5,
+          "kind": "console",
+          "source": "http://172.30.30.57:8081/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        }
+      ]
+    },
+    {
+      "environment": "test",
+      "releaseTag": "2026-12-01-17-24-36",
+      "packageSha256": "911b9ff2e25315edfe446a72c63d3ba639e58b3ec874badd6a061cf83d50fbad",
+      "jobId": "JOB-420f68f7e5",
+      "source": "scheduler-control-startupfix-test-pause.private.json",
+      "evidenceSha256": "45aff0541c4f184985c27d8080dc64226894bd32d0a79a05aafa6557448754d3",
+      "script": "scheduler-control-startupfix.cjs",
+      "scriptSha256": "dc4459760519a9dcaf8be0e2e9c8829af06d4d8780d1b91523255af1ea4a695d",
+      "startedAt": "2026-12-01T10:45:53.064Z",
+      "endedAt": "2026-12-01T10:46:04.652Z",
+      "reviewedBy": "Codex",
+      "status": "PASS_WITH_OBSERVATIONS",
+      "checks": [
+        {
+          "name": "real-login",
+          "status": "PASS"
+        },
+        {
+          "name": "scheduler-page",
+          "status": "PASS",
+          "path": "/infra/job"
+        },
+        {
+          "name": "all-job-pages",
+          "status": "PASS",
+          "total": 36
+        },
+        {
+          "name": "pause-original-enabled-jobs",
+          "status": "PASS",
+          "ids": [
+            5624,
+            5623,
+            5621,
+            5620,
+            5610,
+            5609,
+            5601,
+            5600
+          ]
+        }
+      ],
+      "observations": [
+        {
+          "id": 1,
+          "kind": "requestfailed",
+          "source": "https://hm.baidu.com/hm.js",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "外部访问统计脚本连接失败；非登录、业务列表、菜单、打印或调度必要依赖，本轮必要动作均成功。",
+          "owner": "外部统计资源配置"
+        },
+        {
+          "id": 2,
+          "kind": "console",
+          "source": "https://hm.baidu.com/hm.js",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "外部访问统计脚本连接失败；非登录、业务列表、菜单、打印或调度必要依赖，本轮必要动作均成功。",
+          "owner": "外部统计资源配置"
+        },
+        {
+          "id": 3,
+          "kind": "interception",
+          "source": "/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        },
+        {
+          "id": 4,
+          "kind": "requestfailed",
+          "source": "http://172.30.30.58:8081/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        },
+        {
+          "id": 5,
+          "kind": "console",
+          "source": "http://172.30.30.58:8081/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        },
+        {
+          "id": 6,
+          "kind": "http",
+          "source": "/user/avatar/20251220/blob_1766215463801.jpg",
+          "httpStatus": 502,
+          "disposition": "nonblocking",
+          "reason": "外部头像资源502及关联console；本轮身份核验、菜单、打印或调度功能成功，头像不是必要动作。",
+          "owner": "外部头像资源配置"
+        },
+        {
+          "id": 7,
+          "kind": "console",
+          "source": "http://test.yudao.iocoder.cn/user/avatar/20251220/blob_1766215463801.jpg",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "外部头像资源502及关联console；本轮身份核验、菜单、打印或调度功能成功，头像不是必要动作。",
+          "owner": "外部头像资源配置"
+        }
+      ]
+    },
+    {
+      "environment": "test",
+      "releaseTag": "2026-12-01-17-24-36",
+      "packageSha256": "911b9ff2e25315edfe446a72c63d3ba639e58b3ec874badd6a061cf83d50fbad",
+      "jobId": "JOB-420f68f7e5",
+      "source": "scheduler-control-startupfix-test-restore.private.json",
+      "evidenceSha256": "dad54459aa6b8eff6636905ee89c35c85cfdf452169c37193c1a2463e52d055f",
+      "script": "scheduler-control-startupfix.cjs",
+      "scriptSha256": "dc4459760519a9dcaf8be0e2e9c8829af06d4d8780d1b91523255af1ea4a695d",
+      "startedAt": "2026-12-01T11:29:26.100Z",
+      "endedAt": "2026-12-01T11:29:36.216Z",
+      "reviewedBy": "Codex",
+      "status": "PASS_WITH_OBSERVATIONS",
+      "checks": [
+        {
+          "name": "real-login",
+          "status": "PASS"
+        },
+        {
+          "name": "scheduler-page",
+          "status": "PASS",
+          "path": "/infra/job"
+        },
+        {
+          "name": "all-job-pages",
+          "status": "PASS",
+          "total": 36
+        },
+        {
+          "name": "restore-original-enabled-jobs",
+          "status": "PASS",
+          "ids": [
+            5624,
+            5623,
+            5621,
+            5620,
+            5610,
+            5609,
+            5601,
+            5600
+          ]
+        }
+      ],
+      "observations": [
+        {
+          "id": 1,
+          "kind": "requestfailed",
+          "source": "https://hm.baidu.com/hm.js",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "外部访问统计脚本连接失败；非登录、业务列表、菜单、打印或调度必要依赖，本轮必要动作均成功。",
+          "owner": "外部统计资源配置"
+        },
+        {
+          "id": 2,
+          "kind": "console",
+          "source": "https://hm.baidu.com/hm.js",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "外部访问统计脚本连接失败；非登录、业务列表、菜单、打印或调度必要依赖，本轮必要动作均成功。",
+          "owner": "外部统计资源配置"
+        },
+        {
+          "id": 3,
+          "kind": "interception",
+          "source": "/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        },
+        {
+          "id": 4,
+          "kind": "requestfailed",
+          "source": "http://172.30.30.58:8081/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        },
+        {
+          "id": 5,
+          "kind": "console",
+          "source": "http://172.30.30.58:8081/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        },
+        {
+          "id": 6,
+          "kind": "http",
+          "source": "/user/avatar/20251220/blob_1766215463801.jpg",
+          "httpStatus": 502,
+          "disposition": "nonblocking",
+          "reason": "外部头像资源502及关联console；本轮身份核验、菜单、打印或调度功能成功，头像不是必要动作。",
+          "owner": "外部头像资源配置"
+        },
+        {
+          "id": 7,
+          "kind": "console",
+          "source": "http://test.yudao.iocoder.cn/user/avatar/20251220/blob_1766215463801.jpg",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "外部头像资源502及关联console；本轮身份核验、菜单、打印或调度功能成功，头像不是必要动作。",
+          "owner": "外部头像资源配置"
+        }
+      ]
+    },
+    {
+      "environment": "prod",
+      "releaseTag": "2026-12-01-17-24-36",
+      "packageSha256": "911b9ff2e25315edfe446a72c63d3ba639e58b3ec874badd6a061cf83d50fbad",
+      "jobId": "JOB-c68456cc20",
+      "source": "scheduler-control-startupfix-prod-pause.private.json",
+      "evidenceSha256": "5f4ec3d6cef028ea8c92e42b077368b650747be1d6c297acda0e205be194950e",
+      "script": "scheduler-control-startupfix.cjs",
+      "scriptSha256": "dc4459760519a9dcaf8be0e2e9c8829af06d4d8780d1b91523255af1ea4a695d",
+      "startedAt": "2026-12-01T11:37:55.059Z",
+      "endedAt": "2026-12-01T11:38:04.195Z",
+      "reviewedBy": "Codex",
+      "status": "PASS_WITH_OBSERVATIONS",
+      "checks": [
+        {
+          "name": "real-login",
+          "status": "PASS"
+        },
+        {
+          "name": "scheduler-page",
+          "status": "PASS",
+          "path": "/infra/job"
+        },
+        {
+          "name": "all-job-pages",
+          "status": "PASS",
+          "total": 36
+        },
+        {
+          "name": "pause-original-enabled-jobs",
+          "status": "PASS",
+          "ids": [
+            5624,
+            5623,
+            5621,
+            5620,
+            5610,
+            5609,
+            5601
+          ]
+        }
+      ],
+      "observations": [
+        {
+          "id": 1,
+          "kind": "requestfailed",
+          "source": "https://hm.baidu.com/hm.js",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "外部访问统计脚本连接失败；非登录、业务列表、菜单、打印或调度必要依赖，本轮必要动作均成功。",
+          "owner": "外部统计资源配置"
+        },
+        {
+          "id": 2,
+          "kind": "console",
+          "source": "https://hm.baidu.com/hm.js",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "外部访问统计脚本连接失败；非登录、业务列表、菜单、打印或调度必要依赖，本轮必要动作均成功。",
+          "owner": "外部统计资源配置"
+        },
+        {
+          "id": 3,
+          "kind": "interception",
+          "source": "/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        },
+        {
+          "id": 4,
+          "kind": "requestfailed",
+          "source": "http://172.30.30.57:8081/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        },
+        {
+          "id": 5,
+          "kind": "console",
+          "source": "http://172.30.30.57:8081/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        },
+        {
+          "id": 6,
+          "kind": "http",
+          "source": "/user/avatar/20251220/blob_1766215463801.jpg",
+          "httpStatus": 502,
+          "disposition": "nonblocking",
+          "reason": "外部头像资源502及关联console；本轮身份核验、菜单、打印或调度功能成功，头像不是必要动作。",
+          "owner": "外部头像资源配置"
+        },
+        {
+          "id": 7,
+          "kind": "console",
+          "source": "http://test.yudao.iocoder.cn/user/avatar/20251220/blob_1766215463801.jpg",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "外部头像资源502及关联console；本轮身份核验、菜单、打印或调度功能成功，头像不是必要动作。",
+          "owner": "外部头像资源配置"
+        }
+      ]
+    },
+    {
+      "environment": "prod",
+      "releaseTag": "2026-12-01-17-24-36",
+      "packageSha256": "911b9ff2e25315edfe446a72c63d3ba639e58b3ec874badd6a061cf83d50fbad",
+      "jobId": "JOB-c68456cc20",
+      "source": "scheduler-control-startupfix-prod-restore.private.json",
+      "evidenceSha256": "4428b36fc4383cd05698ae1c4ac05a07219da580bd5da708891bd88914dbe06a",
+      "script": "scheduler-control-startupfix.cjs",
+      "scriptSha256": "dc4459760519a9dcaf8be0e2e9c8829af06d4d8780d1b91523255af1ea4a695d",
+      "startedAt": "2026-12-01T12:45:11.908Z",
+      "endedAt": "2026-12-01T12:45:20.447Z",
+      "reviewedBy": "Codex",
+      "status": "PASS_WITH_OBSERVATIONS",
+      "checks": [
+        {
+          "name": "real-login",
+          "status": "PASS"
+        },
+        {
+          "name": "scheduler-page",
+          "status": "PASS",
+          "path": "/infra/job"
+        },
+        {
+          "name": "all-job-pages",
+          "status": "PASS",
+          "total": 36
+        },
+        {
+          "name": "restore-original-enabled-jobs",
+          "status": "PASS",
+          "ids": [
+            5624,
+            5623,
+            5621,
+            5620,
+            5610,
+            5609,
+            5601
+          ]
+        }
+      ],
+      "observations": [
+        {
+          "id": 1,
+          "kind": "requestfailed",
+          "source": "https://hm.baidu.com/hm.js",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "外部访问统计脚本连接失败；非登录、业务列表、菜单、打印或调度必要依赖，本轮必要动作均成功。",
+          "owner": "外部统计资源配置"
+        },
+        {
+          "id": 2,
+          "kind": "console",
+          "source": "https://hm.baidu.com/hm.js",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "外部访问统计脚本连接失败；非登录、业务列表、菜单、打印或调度必要依赖，本轮必要动作均成功。",
+          "owner": "外部统计资源配置"
+        },
+        {
+          "id": 3,
+          "kind": "interception",
+          "source": "/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        },
+        {
+          "id": 4,
+          "kind": "requestfailed",
+          "source": "http://172.30.30.57:8081/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        },
+        {
+          "id": 5,
+          "kind": "console",
+          "source": "http://172.30.30.57:8081/admin-api/workbench/context",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "事前只读保护主动拦截工作台上下文POST；该动作不属于本轮必要验收路径，必要页面与状态读回均成功。",
+          "owner": "验证器已声明只读边界"
+        },
+        {
+          "id": 6,
+          "kind": "http",
+          "source": "/user/avatar/20251220/blob_1766215463801.jpg",
+          "httpStatus": 502,
+          "disposition": "nonblocking",
+          "reason": "外部头像资源502及关联console；本轮身份核验、菜单、打印或调度功能成功，头像不是必要动作。",
+          "owner": "外部头像资源配置"
+        },
+        {
+          "id": 7,
+          "kind": "console",
+          "source": "http://test.yudao.iocoder.cn/user/avatar/20251220/blob_1766215463801.jpg",
+          "httpStatus": null,
+          "disposition": "nonblocking",
+          "reason": "外部头像资源502及关联console；本轮身份核验、菜单、打印或调度功能成功，头像不是必要动作。",
+          "owner": "外部头像资源配置"
+        }
+      ]
+    }
+  ]
+}

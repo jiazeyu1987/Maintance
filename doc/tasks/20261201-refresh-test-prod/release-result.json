@@ -1,0 +1,220 @@
+{
+  "status": "PASS",
+  "verifiedAt": "2026-12-01T12:48:58.404727+00:00",
+  "releaseTag": "2026-12-01-17-24-36",
+  "gitCommit": "5c58315696cb87e60ed23f41a4f7ef55bca91fc3",
+  "packageSha256": "911b9ff2e25315edfe446a72c63d3ba639e58b3ec874badd6a061cf83d50fbad",
+  "manifestSha256": "12e7958672ffd73db7f57233f035bb15e223bea4f64a1d589da913f80864c1c4",
+  "jobs": [
+    {
+      "id": "JOB-110c509364",
+      "action": "resolve-task",
+      "status": "succeeded",
+      "releaseTag": "2026-12-01-17-24-36",
+      "target": null
+    },
+    {
+      "id": "JOB-76097eb4a4",
+      "action": "check-prerequisites",
+      "status": "succeeded",
+      "releaseTag": "2026-12-01-17-24-36",
+      "target": "test"
+    },
+    {
+      "id": "JOB-420f68f7e5",
+      "action": "publish-test",
+      "status": "succeeded",
+      "releaseTag": "2026-12-01-17-24-36",
+      "target": "test"
+    },
+    {
+      "id": "JOB-a4641fb26e",
+      "action": "check-prerequisites",
+      "status": "succeeded",
+      "releaseTag": "2026-12-01-17-24-36",
+      "target": "prod"
+    },
+    {
+      "id": "JOB-c68456cc20",
+      "action": "promote-prod",
+      "status": "succeeded",
+      "releaseTag": "2026-12-01-17-24-36",
+      "target": "prod"
+    },
+    {
+      "id": "JOB-339b42596b",
+      "action": "accept-prod",
+      "status": "succeeded",
+      "releaseTag": "2026-12-01-17-24-36",
+      "target": "prod"
+    }
+  ],
+  "runtime": {
+    "test": {
+      "status": "PASS",
+      "jobId": "JOB-420f68f7e5",
+      "operation": "SUCCESS",
+      "releaseTag": "2026-12-01-17-24-36",
+      "gitCommit": "5c58315696cb87e60ed23f41a4f7ef55bca91fc3",
+      "packageSha256": "911b9ff2e25315edfe446a72c63d3ba639e58b3ec874badd6a061cf83d50fbad",
+      "manifestSha256": "12e7958672ffd73db7f57233f035bb15e223bea4f64a1d589da913f80864c1c4",
+      "IMAGE_TAG": "2026-12-01-17-24-36",
+      "images": {
+        "backend": {
+          "imageId": "sha256:37f1ac8929604bb1dfaa440a7552cac4e4cfe9e3b05282b4de34afe795d89bbe",
+          "name": "intruoyi-backend:2026-12-01-17-24-36",
+          "running": true
+        },
+        "frontend": {
+          "imageId": "sha256:1181d638ee2a3173cd899f356369079f6c676d29b9c373f093d615b51abb1b17",
+          "name": "intruoyi-frontend:2026-12-01-17-24-36",
+          "running": true
+        }
+      },
+      "backendHealth": "UP",
+      "frontendHttpStatus": 200,
+      "maintenance": false,
+      "runtimeOpeningPending": false,
+      "technicalStatus": "passed",
+      "backupSourceBindingPending": false,
+      "readOnly": {
+        "read_only": false,
+        "super_read_only": false
+      },
+      "schemaSha256": "1e0a8d8f41367b1ffd8e13a2a06d529f9828adf2f40ff9ad44717964f1d2d373",
+      "ledgerSha256": "f9e5a0bab6679e0423bf93998c8db77a2439d93a7e3dab3e0b1c32957049b01e"
+    },
+    "prod": {
+      "status": "PASS",
+      "jobId": "JOB-339b42596b",
+      "operation": "SUCCESS",
+      "releaseTag": "2026-12-01-17-24-36",
+      "gitCommit": "5c58315696cb87e60ed23f41a4f7ef55bca91fc3",
+      "packageSha256": "911b9ff2e25315edfe446a72c63d3ba639e58b3ec874badd6a061cf83d50fbad",
+      "manifestSha256": "12e7958672ffd73db7f57233f035bb15e223bea4f64a1d589da913f80864c1c4",
+      "IMAGE_TAG": "2026-12-01-17-24-36",
+      "images": {
+        "backend": {
+          "imageId": "sha256:37f1ac8929604bb1dfaa440a7552cac4e4cfe9e3b05282b4de34afe795d89bbe",
+          "name": "intruoyi-backend:2026-12-01-17-24-36",
+          "running": true
+        },
+        "frontend": {
+          "imageId": "sha256:1181d638ee2a3173cd899f356369079f6c676d29b9c373f093d615b51abb1b17",
+          "name": "intruoyi-frontend:2026-12-01-17-24-36",
+          "running": true
+        }
+      },
+      "backendHealth": "UP",
+      "frontendHttpStatus": 200,
+      "maintenance": false,
+      "runtimeOpeningPending": false,
+      "technicalStatus": "passed",
+      "backupSourceBindingPending": false,
+      "readOnly": {
+        "read_only": false,
+        "super_read_only": false
+      },
+      "schemaSha256": "1e0a8d8f41367b1ffd8e13a2a06d529f9828adf2f40ff9ad44717964f1d2d373",
+      "ledgerSha256": "48df9e2e01a620d8c3c1f88c0e5ca4b7f4c984b2674b9b0a91fcc9584c3fb2b9"
+    }
+  },
+  "schedulers": {
+    "test": {
+      "originalEnabled": [
+        5624,
+        5623,
+        5621,
+        5620,
+        5610,
+        5609,
+        5601,
+        5600
+      ],
+      "restored": [
+        5624,
+        5623,
+        5621,
+        5620,
+        5610,
+        5609,
+        5601,
+        5600
+      ],
+      "originalInventoryCount": 36
+    },
+    "prod": {
+      "originalEnabled": [
+        5624,
+        5623,
+        5621,
+        5620,
+        5610,
+        5609,
+        5601
+      ],
+      "restored": [
+        5624,
+        5623,
+        5621,
+        5620,
+        5610,
+        5609,
+        5601
+      ],
+      "originalInventoryCount": 36
+    }
+  },
+  "worktreeCleanup": [
+    {
+      "status": "passed",
+      "path": "C:\\SpugHandoff\\release\\app-refresh-20261201",
+      "commit": "5c58315696cb87e60ed23f41a4f7ef55bca91fc3",
+      "verifiedTrackedFiles": 25541,
+      "gitRemovalExitCode": 0,
+      "residualRemoved": false,
+      "ownershipVerified": true,
+      "generatedLinksDetached": 0,
+      "registeredAfter": false,
+      "physicalPathExists": false,
+      "producedNewCommits": false,
+      "mergedInto": "int_main",
+      "ancestryVerified": true
+    },
+    {
+      "status": "passed",
+      "path": "C:\\SpugHandoff\\release\\build\\2026-12-01-16-23-25",
+      "commit": "b60b6a1ce2870860d182cf4b40417ef6af4a5077",
+      "verifiedTrackedFiles": 0,
+      "gitRemovalExitCode": null,
+      "residualRemoved": false,
+      "ownershipVerified": true,
+      "generatedLinksDetached": 0,
+      "registeredAfter": false,
+      "physicalPathExists": false,
+      "producedNewCommits": false,
+      "mergedInto": "int_main",
+      "ancestryVerified": true
+    },
+    {
+      "status": "passed",
+      "path": "C:\\SpugHandoff\\release\\build\\2026-12-01-17-24-36",
+      "commit": "5c58315696cb87e60ed23f41a4f7ef55bca91fc3",
+      "verifiedTrackedFiles": 0,
+      "gitRemovalExitCode": null,
+      "residualRemoved": false,
+      "ownershipVerified": true,
+      "generatedLinksDetached": 0,
+      "registeredAfter": false,
+      "physicalPathExists": false,
+      "producedNewCommits": false
+    }
+  ],
+  "stableExecutor": {
+    "pid": 66112,
+    "createTime": 1796061810.0183911,
+    "stableSourceVerified": true,
+    "cwd": "C:\\SpugHandoff\\release\\source\\ops\\spug\\release-center"
+  },
+  "scope": "测试58和正式57；不部署59；打印助手集成认证验证，不声称物理打印或全业务E2E；正式采用已确认外部恢复策略。"
+}

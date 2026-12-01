@@ -6285,3 +6285,10 @@ Runtime clarification: user asked whether agent can start it directly. Checked e
 - 命令意图：同步固定635472932；隔离构建2026-12-01-06-57-17；正式同包测试发布、验收及晋级开放；恢复原调度，清理任务专属worktree。
 - 结果：测试JOB-d24c146e77、正式晋级JOB-077f20588d及开放JOB-3191a40dec均成功；两服同包UP/200，版本、镜像、全部7项数据库合同和真实菜单/版本说明/打印认证通过。测试8项、正式7项调度恢复。
 - 范围：未补业务数据，未操作59或NAS挂载；此前失败候选与恢复证据保留。当前正在完成工作区清理，最终收尾见doc/tasks/20261201-update-test-prod/release-verification.md。
+
+## 2026-12-01 refresh-test-prod-20261201
+- 需求：更新IntRuoyi最新已提交源码，同包发布测试58和正式57，验证打印助手，不部署59；再次确认的正式授权沿当前新包任务执行，未回退旧确认框版本。
+- 命令意图：7890同步；专属worktree固定5c5831569；build-release封包/同包NAS续办；测试预检与publish-test；正式预检/promote-prod/维护验收/accept-prod/公开验收；原调度恢复及精确工作区清理。
+- 结果：两服2026-12-01-17-24-36，测试JOB-420f68f7e5、正式JOB-c68456cc20及开放JOB-339b42596b成功；实际镜像/manifest/IMAGE_TAG/UP/200、8项数据库契约及真实菜单/版本/打印认证通过，页面带已归因观察项通过。
+- 收尾：测试8项、正式7项原调度恢复；正式原同步任务自然排空后才晋级；3个自有worktree均删除，无自有新提交需融合，稳定执行器保持。未补业务数据、未操作59/NAS挂载，原失败和恢复证据保留。
+- 证据：doc/tasks/20261201-refresh-test-prod/release-verification.md、release-result.json、page-acceptance.json与execution-log.md。正式沿用已确认外部恢复策略，不冒称新增正式全量备份；凭据不入Git。
