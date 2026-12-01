@@ -6279,3 +6279,9 @@ Runtime clarification: user asked whether agent can start it directly. Checked e
 - 执行：新建维护隔离worktree固定4d866815；核已tested绑定；正式预检、真实页面暂停7调度并排空、promote-prod、维护态验收、accept-prod、公共页面/打印认证与六项运行态验证、恢复7调度、正式工作区清理。
 - 结果：JOB-4fe1f57cd2与JOB-33bb9905ca SUCCESS，两服同包UP/200且非维护、已验收schema摘要一致；临时worktree无新提交并已删除，稳定执行器保持；未部署59、未补造业务数据。
 - 证据：doc/tasks/20261130-promote-013436-prod/release-verification.md；私密原件及凭据不入Git。
+
+## 2026-12-01 更新源码并发布两服
+- 用户要求：更新 IntRuoyi 并发布测试58、正式57，不发布59。
+- 命令意图：同步固定635472932；隔离构建2026-12-01-06-57-17；正式同包测试发布、验收及晋级开放；恢复原调度，清理任务专属worktree。
+- 结果：测试JOB-d24c146e77、正式晋级JOB-077f20588d及开放JOB-3191a40dec均成功；两服同包UP/200，版本、镜像、全部7项数据库合同和真实菜单/版本说明/打印认证通过。测试8项、正式7项调度恢复。
+- 范围：未补业务数据，未操作59或NAS挂载；此前失败候选与恢复证据保留。当前正在完成工作区清理，最终收尾见doc/tasks/20261201-update-test-prod/release-verification.md。
