@@ -6292,3 +6292,19 @@ Runtime clarification: user asked whether agent can start it directly. Checked e
 - 结果：两服2026-12-01-17-24-36，测试JOB-420f68f7e5、正式JOB-c68456cc20及开放JOB-339b42596b成功；实际镜像/manifest/IMAGE_TAG/UP/200、8项数据库契约及真实菜单/版本/打印认证通过，页面带已归因观察项通过。
 - 收尾：测试8项、正式7项原调度恢复；正式原同步任务自然排空后才晋级；3个自有worktree均删除，无自有新提交需融合，稳定执行器保持。未补业务数据、未操作59/NAS挂载，原失败和恢复证据保留。
 - 证据：doc/tasks/20261201-refresh-test-prod/release-verification.md、release-result.json、page-acceptance.json与execution-log.md。正式沿用已确认外部恢复策略，不冒称新增正式全量备份；凭据不入Git。
+
+## 20261201-release-goal-reaudit：旧包晋级确认核验
+- 请求：晋级 2026-11-30-01-34-36 同包到正式服。
+- 只读命令意图：经 7890 查询远端 int_main，核两服 Runtime.observe 和发布中心任务。
+- 结果：两服已运行更高版本 2026-12-01-17-24-36，UP/200；正式 promote/accept succeeded。远端另有 8daaf063 更新，尚未发布。未执行回退或服务器写入；目标范围冲突待确认。
+
+### 目标继续：更新最新代码并发布两服
+- 按当前持续目标解除旧包疑问；7890 fetch及ff-only同步8daaf0634，未改其他脏文件。
+- 新建app-reaudit-20261201固定源码预检副本，先检查三份新增SQL登记再构建。
+
+## 2026-12-02 release-goal-reaudit-20261201 完成
+- 需求：同步IntRuoyi最新已提交代码，测试58验收后同包晋级正式57；不操作59、不补造业务数据。
+- 命令意图：7890同步，专属worktree固定fec078e9710bbed783330f0072c84939f66512ca；登记及两服前检，构建/原包续办，测试publish-test、正式promote-prod/accept-prod，真实页面及调度恢复，独立运行态与清理终检。
+- 结果：同包2026-12-01-22-41-09；测试JOB-33a050e49f、正式JOB-5df9b4f437/开放JOB-3fa7be536f成功。两服同镜像/版本/结构、UP/200，完整9项数据库合同和菜单/日志/版本/打印认证通过；无开放或来源绑定pending。
+- 收尾：原8/7调度恢复、2专属worktree已删，无自有新提交需融合，稳定执行器保持。封包后清理超时已按原包正式续办成功，原失败保留；页面外部统计/头像及只读保护观察逐项记录。不声称物理打印或完整业务E2E。
+- 证据：doc/tasks/20261201-release-goal-reaudit/release-verification.md、release-result.json、page-acceptance.json和execution-log.md。凭据与私密原件不入Git。
