@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "path": "C:\\SpugHandoff\\release\\maint-probe-diagnostics-20261202",
+  "commit": "5f1708cd37f81d11a13ce3353ac6a4f8b3951233",
+  "ownershipVerified": true,
+  "branch": "refs/heads/codex/offline-probe-diagnostics-20261202",
+  "mergedInto": "int_main",
+  "gitRemovalExitCode": 0,
+  "verifiedTrackedFiles": 5482,
+  "residualRemoved": false,
+  "generatedLinksDetached": 0,
+  "registeredAfter": false,
+  "physicalPathExists": false
+}

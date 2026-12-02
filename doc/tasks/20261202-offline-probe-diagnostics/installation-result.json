@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "commit": "5f1708cd37f81d11a13ce3353ac6a4f8b3951233",
+  "originalPid": 29516,
+  "originalCreated": 1796210470.7957172,
+  "activeJobs": 0,
+  "targetFiles": [
+    "ops/spug/release-center/build_artifact_guard.py",
+    "ops/spug/release-center/offline_probe_diagnostics.py"
+  ],
+  "candidateSha256": {
+    "ops/spug/release-center/build_artifact_guard.py": "4efc8af2bdb0e612cf8459cdccbb54d9475462bb133ae7df813db142b558ebd8",
+    "ops/spug/release-center/offline_probe_diagnostics.py": "1e5fb238993018540b785a9e79785d132ba719efa5fd061b7858b45f1538d587"
+  },
+  "pinnedFiles": 545,
+  "pid": 70704,
+  "created": 1796210797.1759722,
+  "identityVerified": true,
+  "privateConfigByteIdentical": true,
+  "historyPayloadByteIdentical": true,
+  "unchangedFiles": 544,
+  "stableEntry": "C:\\SpugHandoff\\release\\source\\ops\\spug\\release-center\\intruoyi_executor.py"
+}

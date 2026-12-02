@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "imageId": "sha256:2f5e175a9c159d070186f95e0299e1f494616091d22e3053d084c564bfcaacc3",
+  "normalExit": 3,
+  "actualWaitTimeout": 45,
+  "threadDumpObserved": true,
+  "mainThread": "TIMED_WAITING in TimeoutProbe.main",
+  "sensitiveSentinelRetained": false,
+  "ownedContainerRemoved": true,
+  "normalEvidence": "C:\\SpugHandoff\\release\\private\\offline-probe-diagnostics-20261202\\final\\normal\\backend-contract-m2qsnme6-diagnostics.json",
+  "timeoutEvidence": "C:\\SpugHandoff\\release\\private\\offline-probe-diagnostics-20261202\\final\\real-timeout-diagnostics.json"
+}

@@ -264,6 +264,19 @@ Fail Fast：任何未确认远端效果、原包冲突或真实验证失败必�
 - Forbidden action: 禁止通过改摘要掩盖原校验失败、重新编译解决已封包上传失败、任意递归删除、自动融合int_main、恢复已取消演练、固定64GiB门槛、重复正式全量备份或将单元测试称为真实业务验收。
 - 必须记录 / Evidence: 目标/维护提交、RED/GREEN/REGRESSION、实际JAR及封包摘要、原校验及更新清单、工作副本归属/检查点/Git退出码/物理删除、普通PID/入口/文件摘要、私有历史保持证据；见`doc/tasks/20261101-release-recurrence-guards/execution-log.md`及该任务脱敏JSON；平台读取契约见`doc/tasks/20261117-sixstep-repeat/execution-log.md`。运行`node --test test_platform_gxp_read.cjs`覆盖平台值缺失/非法/运行不一致及HTTP失败；真实浏览器核验不由单元测试代替。
 
+## 离线镜像校验超时证据门禁
+
+- Trigger：`verify-packaged-backend-contract` 中的 Docker start/wait 超时、非零退出、退出码或报告合同失败。
+- Preflight check：固定 operationId、releaseTag、imageId、JAR packageIdentity 和原探针容器 ID。启动前先持久写诊断位置，再运行原 start 120 秒、wait 45 秒合同；证据文件必须位于临时目录之外。只允许对原镜像、直接 Java 入口且仍运行的自有断网探针请求线程栈。
+- Blocker：主失败、诊断不可用、证据写失败和清理失败均须显式暴露。采集失败时保留原失败；没有线程栈不能推断 Java 死锁，没有 OOMKilled 证据不能归因内存。共享执行器仍有活动任务时阻塞安装/重启，源码通过不能称为现行执行器已生效。
+- Verification：隔离维护 worktree 运行 `python -X utf8 -B -m unittest test_probe_diagnostics test_offline_probe_lifecycle test_build_recurrence_guards test_intruoyi_build test_release_precheck`。真实验证使用已核定镜像/JAR运行 `python -X utf8 -B verify_probe_diagnostics_docker.py --image <实际镜像> --jar <实际JAR> --evidence <本任务私密证据目录>`；需本机 javac 和 Docker，缺依赖即失败。验证正常退出3、真实45秒等待超时、线程状态和调用位置、脱敏及精确清理。
+- Forbidden action：不通过延长预算、跳过校验或重写历史掩盖失败；不采集完整 inspect/Env/Args，不向其他业务容器发信号，不将原始输出写入公共任务错误，不用 mock 代替真实容器验收。
+- Evidence：任务日志中的 `Offline CLI diagnostic evidence:` 指向 `<stateRoot>/technical-evidence/<jobId>/backend-contract-*-diagnostics.json`。固定字段包含 `binding`、`events`、`commands`、`trace`、`containerExitCode`、`collection`、`cleanup`；实现及真实验证见 `doc/tasks/20261202-offline-probe-diagnostics/`。
+
+阶段必查：先由任务日志定位原 JSON，核身份与 `events` 的 start/wait/report 时间线，再核 `commands` 的 Docker 退出码和脱敏 stderr、`collection.stateBefore/stateAfter` 的 Running/ExitCode/OOMKilled/起止时间，最后看 `collection.programOutput` 的程序输出和线程栈。`TIMED_WAITING` 等线程状态需结合调用位置解释，单次快照不构成死锁结论。只有 Running=true 的绑定 Java 探针才发 SIGQUIT；它用于打印线程栈，之后仍按原流程精确清理探针。
+
+采集总预算20秒、单命令至多5秒，每流最多64 KiB，程序输出最多取最近400行；诊断客户端终止/管道收尾另有有界等待。超时、输出截断和采集失败各有状态，不冒充完整日志。证据过滤敏感行、URL及私钥块，探针自身仍须保持无凭据合同。Fail Fast 按 Blocker；必须记录原失败、证据路径、各采集状态、清理结果、实现提交及实际安装状态。
+
 ## Spug 恢复包接口合同与保留失败续恢复门禁
 
 - Trigger: SAFE/FAST 组件注入、覆盖恢复准备、`RESTORE_TYPEERROR`、`ARCHIVE_LEASE_FD_BUDGET_EXCEEDED`，或写入前/清库后 `FAILED_RETAINED`。

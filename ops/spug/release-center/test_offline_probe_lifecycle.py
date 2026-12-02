@@ -1,8 +1,5 @@
 """Bound Docker startup separately; never confuse client and container exits."""
 import subprocess
-import json
-import tempfile
-from pathlib import Path
 import unittest
 from unittest.mock import patch
 
@@ -10,32 +7,6 @@ import build_artifact_guard as guard
 
 
 class OfflineProbeLifecycleTest(unittest.TestCase):
-    def test_timeout_retains_bound_sanitized_state_outside_temporary_probe(self):
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory)/'failure.json'
-            trace = {'phase': 'wait', 'elapsedSeconds': 45.1}
-            state = dict(Status='running', Running=True, ExitCode=0, Error='secret error',
-                         StartedAt='2026-12-02T00:00:00Z', FinishedAt='0001-01-01T00:00:00Z')
-            with patch.object(guard.subprocess, 'run', return_value=
-                    subprocess.CompletedProcess([], 0, json.dumps(state).encode(), b'private')):
-                guard.record_probe_failure(path, 'probe', {'releaseTag': 'tag'}, trace)
-            proof = json.loads(path.read_text(encoding='utf8'))
-            self.assertEqual(proof['container'], 'probe')
-            self.assertEqual(proof['binding'], {'releaseTag': 'tag'})
-            self.assertEqual(proof['trace'], trace)
-            self.assertTrue(proof['state']['Running'])
-            self.assertNotIn('secret', path.read_text(encoding='utf8'))
-            self.assertNotIn('private', path.read_text(encoding='utf8'))
-
-    def test_failed_state_inspection_is_explicit_not_success(self):
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory)/'failure.json'
-            with patch.object(guard.subprocess, 'run', side_effect=subprocess.TimeoutExpired('private', 10)):
-                guard.record_probe_failure(path, 'probe', {}, {})
-            proof = json.loads(path.read_text(encoding='utf8'))
-            self.assertEqual(proof['stateInspection'], 'TimeoutExpired')
-            self.assertNotIn('state', proof)
-
     def test_startup_has_own_budget_and_wait_returns_container_exit(self):
         with patch.object(guard.subprocess, 'run', side_effect=[
                 subprocess.CompletedProcess([], 0, b'probe\n', b''),
