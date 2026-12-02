@@ -1,0 +1,38 @@
+{
+  "jobId": "JOB-de001b6889",
+  "verificationStatus": "failed",
+  "phase": "login",
+  "version": {
+    "status": "passed",
+    "releaseTag": "2026-12-02-16-34-34",
+    "images": {
+      "backend": "sha256:7db81852fee4807837a19462216086e4ce41f0a54fdaed3eb38cc2def857bab6",
+      "frontend": "sha256:a5ca87fef416b6a420f33a7b31a87b0b47ea73147c05be4ac315ebcdf9314d2f"
+    }
+  },
+  "upgrade": {
+    "status": "passed",
+    "migrationCount": 952,
+    "remainingApplyCount": 0,
+    "backendHealth": {
+      "status": "UP"
+    },
+    "frontendHttpStatus": 200
+  },
+  "maintenance": false,
+  "login": {
+    "status": "failed",
+    "error": "Real frontend login or its authentication evidence could not be verified"
+  },
+  "independentLoginKeys": [
+    "status",
+    "authenticated",
+    "authenticationResponseObserved",
+    "authenticatedShellVisible",
+    "authenticatedUserId",
+    "landedUrl",
+    "binding",
+    "evidencePath",
+    "screenshotPath"
+  ]
+}

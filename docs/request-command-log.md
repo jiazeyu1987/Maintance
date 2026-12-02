@@ -6347,3 +6347,10 @@ Runtime clarification: user asked whether agent can start it directly. Checked e
 - 验证：57项回归通过，真实Docker正常exit3和实际wait45秒超时通过，线程位置/脱敏/清理验证通过；已安装代码13项针对验证通过。
 - 生效：等待活动任务终态后安装5f1708c的2文件，本机执行器PID70704正常；配置/历史逐字节及其他544文件保持。首次PowerShell5模块失败原件保留，改用已验证PowerShell7完成。未执行远端操作。
 - 收尾：实现已融合int_main，开发/安装两个自有worktree均删除，任务completed；证据doc/tasks/20261202-offline-probe-diagnostics/。
+
+## 2026-12-02 test-deploy-failure-review
+
+- 用户需求：解释本次发布失败原因。
+- 意图：只读原聊天、本地SQLite和原登录证据，不重试或操作服务器。
+- 结论：JOB-de001b6889失败于technical-login，版本/迁移/UP/200通过；19:03独立真实登录通过。原脚本丢弃具体异常，首次失败底层原因仍不能证实。
+- 验证：原任务及登录binding、时间、代码交叉核对；证据doc/tasks/20261202-test-deploy-failure-review/，无凭据或原始私密日志提交。

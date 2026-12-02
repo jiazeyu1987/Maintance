@@ -1,0 +1,132 @@
+{
+  "observedAtUtc": "2026-12-02T11:54:55.566964+00:00",
+  "recentJobs": [
+    {
+      "id": "JOB-de001b6889",
+      "action": "publish-test",
+      "status": "failed",
+      "currentStep": "technical-login",
+      "releaseTag": "2026-12-02-16-34-34",
+      "createdAt": "2026-12-02-18-07-39",
+      "finishedAt": "2026-12-02-18-48-19"
+    },
+    {
+      "id": "JOB-08b07ce17f",
+      "action": "check-prerequisites",
+      "status": "succeeded",
+      "currentStep": "目标起点、迁移计划与已验证升级路径",
+      "releaseTag": "2026-12-02-16-34-34",
+      "createdAt": "2026-12-02-17-58-07",
+      "finishedAt": "2026-12-02-18-03-16"
+    },
+    {
+      "id": "JOB-d642790fbc",
+      "action": "build-release",
+      "status": "succeeded",
+      "currentStep": "publish-original-package-to-nas",
+      "releaseTag": "2026-12-02-16-34-34",
+      "createdAt": "2026-12-02-16-31-13",
+      "finishedAt": "2026-12-02-17-57-33"
+    },
+    {
+      "id": "JOB-5fd15e9262",
+      "action": "build-release",
+      "status": "failed",
+      "currentStep": "capture-saved-gxp-mode",
+      "releaseTag": null,
+      "createdAt": "2026-12-02-15-53-35",
+      "finishedAt": "2026-12-02-15-57-14"
+    },
+    {
+      "id": "JOB-cbaf2b6a32",
+      "action": "build-release",
+      "status": "failed",
+      "currentStep": "verify-packaged-backend-contract",
+      "releaseTag": "2026-12-02-14-21-43",
+      "createdAt": "2026-12-02-14-17-04",
+      "finishedAt": "2026-12-02-15-12-24"
+    }
+  ],
+  "original": {
+    "id": "JOB-de001b6889",
+    "action": "publish-test",
+    "status": "failed",
+    "currentStep": "technical-login",
+    "releaseTag": "2026-12-02-16-34-34",
+    "createdAt": "2026-12-02-18-07-39",
+    "finishedAt": "2026-12-02-18-48-19"
+  },
+  "error": "Real frontend login or its authentication evidence could not be verified",
+  "logs": [
+    {
+      "time": "2026-12-02-18-08-22",
+      "message": "Started publish-test"
+    },
+    {
+      "time": "2026-12-02-18-08-36",
+      "message": "Step: verify-package"
+    },
+    {
+      "time": "2026-12-02-18-09-20",
+      "message": "Step: check-target-origin"
+    },
+    {
+      "time": "2026-12-02-18-11-20",
+      "message": "Step: check-migration-plan"
+    },
+    {
+      "time": "2026-12-02-18-12-19",
+      "message": "Step: prepare-original-package"
+    },
+    {
+      "time": "2026-12-02-18-13-49",
+      "message": "Step: check-executor-acceptance-ingress"
+    },
+    {
+      "time": "2026-12-02-18-15-17",
+      "message": "Step: remote-deploy-starting-side-effects"
+    },
+    {
+      "time": "2026-12-02-18-44-19",
+      "message": "Step: technical-version"
+    },
+    {
+      "time": "2026-12-02-18-45-05",
+      "message": "Step: technical-upgrade"
+    },
+    {
+      "time": "2026-12-02-18-46-24",
+      "message": "Step: technical-login"
+    },
+    {
+      "time": "2026-12-02-18-48-04",
+      "message": "Stopped: Real frontend login or its authentication evidence could not be verified"
+    }
+  ],
+  "evidenceKeys": [
+    "action",
+    "actor",
+    "createdAt",
+    "currentStep",
+    "effectsStarted",
+    "error",
+    "executorIdentity",
+    "finishedAt",
+    "id",
+    "localProcessTracking",
+    "localProcesses",
+    "logs",
+    "migrationPlan",
+    "originFingerprint",
+    "originState",
+    "payload",
+    "releaseTag",
+    "remoteOperations",
+    "requestId",
+    "runtimeStagingRoots",
+    "status",
+    "target",
+    "technicalVerification",
+    "workflowPolicy"
+  ]
+}
