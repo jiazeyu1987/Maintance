@@ -24,7 +24,9 @@ _SCRIPT = r'''async (page) => {
   await page.goto(input.target, {waitUntil: 'domcontentloaded', timeout: 45000});
   const login = page.getByRole('button', {name: '登录', exact: true});
   await login.waitFor({state: 'visible', timeout: 45000});
-  await page.getByRole('combobox').fill(input.credentials.tenantName);
+  // Open the selector as a user would. click waits for layout stability; typing
+  // during initialization can filter the transient tenant list incorrectly.
+  await page.getByRole('combobox').click();
   await page.getByRole('option', {name: input.credentials.tenantName, exact: true}).click();
   await page.getByPlaceholder('请输入用户名', {exact: true}).fill(input.credentials.username);
   await page.getByRole('textbox', {name: '请输入密码', exact: true}).fill(input.credentials.password);
