@@ -22,3 +22,12 @@
 - 后续实测：原命令同镜像5.547秒exit3，容器运行约1.846秒；新探针start3.750秒、wait1.235秒，完整镜像检查21.234秒。均属于后续镜像诊断，不作为首次超时原因或新发布成功证明。
 - 已安装修复：启动命令120秒、退出等待45秒、真实容器退出码验证、失败清理前保存脱敏状态及时序。run_offline_probe与record_probe_failure代码交叉核对通过。
 - GREEN: timeout cause evidence review -> PASS；已明确直接机制、缺失原现场导致的未知底层原因和修复实际边界。本任务无自有进程/worktree待清理。
+
+## Follow-up: 原始超时日志分析
+- 用户需求：有没有日志能分析超时原因。
+- 执行意图：只读原job日志、Docker宿主/VM/monitor日志、有界docker events及内核dmesg；按UTC窗口、technical-evidence目录和容器ID关联，未触碰原发布任务状态。
+- FOUND: 两个原容器分别为c4c02c691b57与2dee7cd7d6bb；宿主挂载目录绑定原job，vm/init.log包含start/wait/attach/delete时序。
+- 第一轮：start24.742秒、start返回后19.787秒wait取消；force删除之后shim断开。第二轮：start5.385秒、之后39.335秒wait取消，shim在取消前约69毫秒断开。不能统一归因于启动过慢，不能从shim事件推断确切退出码或Java卡点。
+- 告警对照：hostPathOfVolume告警同样出现在后续成功诊断中，不作为根因；内核阻塞日志估算为11月23日，与本次无时间关联。原窗口docker events返回0条；原探针文件已清理，后来诊断不代替原现场。
+- 证据保全：docker-timeout-evidence.json保存3个源文件共132条绑定原容器的日志，UTF-8回读JSON通过；timeout-log-analysis.md记录可确认事实和剩余缺口。
+- GREEN: original timeout log analysis -> PASS。分析完成，不宣称底层根因已全部查实；没有自有进程/worktree需清理。

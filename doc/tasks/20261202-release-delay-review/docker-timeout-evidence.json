@@ -1,0 +1,552 @@
+{
+  "observedAtUtc": "2026-12-02T09:51:55.149585+00:00",
+  "sources": [
+    {
+      "path": "C:\\Users\\D01021\\AppData\\Local\\Docker\\log\\vm\\init.log",
+      "records": [
+        {
+          "line": 3788,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T06:01:00.572958672Z\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 3789,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T06:01:00.573393190Z\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 3790,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T06:01:00.684132067Z\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 3791,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T06:01:00.684637887Z\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 3792,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> POST /v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/attach?stderr=1&stdout=1&stream=1\",\"time\":\"2026-12-02T06:01:00.760337079Z\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 3793,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> POST /v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/wait?condition=next-exit\",\"time\":\"2026-12-02T06:01:00.805732474Z\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 3794,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T06:01:00.814740730Z\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 3795,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T06:01:00.871549876Z\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 3796,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /v1.44/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T06:01:00.955367789Z\",\"user_agent\":\"moby-client/v0.6.2 windows/amd64\"}"
+        },
+        {
+          "line": 3797,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /v1.44/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T06:01:01.002379447Z\",\"user_agent\":\"moby-client/v0.6.2 windows/amd64\"}"
+        },
+        {
+          "line": 3798,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> POST /v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/start\",\"time\":\"2026-12-02T06:01:01.005454069Z\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 3801,
+          "text": "{\"address\":\"unix:///run/containerd/s/914f495b9d15e51dda9681ee4fbc465da95194cb725ee39a36596fad055c01b1\",\"component\":\"containerd\",\"level\":\"info\",\"msg\":\"connecting to shim c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d\",\"namespace\":\"moby\",\"protocol\":\"ttrpc\",\"time\":\"2026-12-02T06:01:15.804836429Z\",\"version\":3}"
+        },
+        {
+          "line": 3803,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T06:01:22.669266855Z\",\"user_agent\":\"Docker-Desktop\"}"
+        },
+        {
+          "line": 3804,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T06:01:23.604902552Z\",\"user_agent\":\"Docker-Desktop\"}"
+        },
+        {
+          "line": 3806,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T06:01:23.606483916Z\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 3807,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T06:01:23.606854131Z\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 3809,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T06:01:23.915923717Z\",\"user_agent\":\"Docker-Desktop\"}"
+        },
+        {
+          "line": 3810,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T06:01:23.916237230Z\",\"user_agent\":\"Docker-Desktop\"}"
+        },
+        {
+          "line": 3813,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T06:01:24.354211423Z\",\"user_agent\":\"Docker-Desktop\"}"
+        },
+        {
+          "line": 3814,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T06:01:24.354555037Z\",\"user_agent\":\"Docker-Desktop\"}"
+        },
+        {
+          "line": 3815,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T06:01:24.356190903Z\",\"user_agent\":\"Docker-Desktop\"}"
+        },
+        {
+          "line": 3816,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T06:01:24.356581218Z\",\"user_agent\":\"Docker-Desktop\"}"
+        },
+        {
+          "line": 3817,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< POST /v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/start\",\"time\":\"2026-12-02T06:01:25.747111092Z\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 3818,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"Context canceled, closing connection for \\\"/v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/wait?condition=next-exit\\\"\",\"time\":\"2026-12-02T06:01:45.533638154Z\"}"
+        },
+        {
+          "line": 3819,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< POST /v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/wait?condition=next-exit\",\"time\":\"2026-12-02T06:01:45.533910378Z\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 3822,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> DELETE /v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d?force=1\",\"time\":\"2026-12-02T06:01:45.872711202Z\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 3823,
+          "text": "{\"component\":\"command\",\"container\":\"c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d\",\"level\":\"info\",\"module\":\"libcontainerd\",\"msg\":\"received task-delete event from containerd\",\"namespace\":\"moby\",\"time\":\"2026-12-02T06:01:47.126776515Z\",\"topic\":\"/tasks/delete\",\"type\":{}}"
+        },
+        {
+          "line": 3824,
+          "text": "{\"component\":\"containerd\",\"id\":\"c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d\",\"level\":\"info\",\"msg\":\"shim disconnected\",\"namespace\":\"moby\",\"time\":\"2026-12-02T06:01:47.188667473Z\"}"
+        },
+        {
+          "line": 3825,
+          "text": "{\"component\":\"containerd\",\"id\":\"c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d\",\"level\":\"info\",\"msg\":\"cleaning up after shim disconnected\",\"namespace\":\"moby\",\"time\":\"2026-12-02T06:01:47.424049810Z\"}"
+        },
+        {
+          "line": 3826,
+          "text": "{\"component\":\"containerd\",\"id\":\"c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d\",\"level\":\"info\",\"msg\":\"cleaning up dead shim\",\"namespace\":\"moby\",\"time\":\"2026-12-02T06:01:47.424063911Z\"}"
+        },
+        {
+          "line": 3827,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< POST /v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/attach?stderr=1&stdout=1&stream=1\",\"time\":\"2026-12-02T06:01:47.685900623Z\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 3828,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T06:01:49.960749701Z\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 3831,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T06:01:50.358610728Z\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 3833,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< DELETE /v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d?force=1\",\"time\":\"2026-12-02T06:01:51.622537716Z\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 4239,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T07:10:53.911295019Z\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 4240,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T07:10:53.911822845Z\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 4243,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T07:10:54.764684243Z\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 4244,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T07:10:54.765085863Z\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 4245,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> POST /v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/attach?stderr=1&stdout=1&stream=1\",\"time\":\"2026-12-02T07:10:54.964718117Z\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 4246,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> POST /v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/wait?condition=next-exit\",\"time\":\"2026-12-02T07:10:54.967155538Z\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 4247,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /v1.44/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T07:10:54.969352346Z\",\"user_agent\":\"moby-client/v0.6.2 windows/amd64\"}"
+        },
+        {
+          "line": 4248,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /v1.44/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T07:10:54.969820869Z\",\"user_agent\":\"moby-client/v0.6.2 windows/amd64\"}"
+        },
+        {
+          "line": 4249,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T07:10:54.971176036Z\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 4250,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T07:10:54.971522253Z\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 4251,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> POST /v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/start\",\"time\":\"2026-12-02T07:10:55.025532619Z\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 4252,
+          "text": "{\"address\":\"unix:///run/containerd/s/2821dc11db17bc717f2df183d8e50df2dbdef1a40fec981153894d5e1e7dbc33\",\"component\":\"containerd\",\"level\":\"info\",\"msg\":\"connecting to shim 2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a\",\"namespace\":\"moby\",\"protocol\":\"ttrpc\",\"time\":\"2026-12-02T07:10:56.937370254Z\",\"version\":3}"
+        },
+        {
+          "line": 4256,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T07:10:59.124050242Z\",\"user_agent\":\"Docker-Desktop\"}"
+        },
+        {
+          "line": 4257,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T07:11:00.407566159Z\",\"user_agent\":\"Docker-Desktop\"}"
+        },
+        {
+          "line": 4259,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T07:11:00.408451902Z\",\"user_agent\":\"Docker-Desktop\"}"
+        },
+        {
+          "line": 4260,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T07:11:00.408928725Z\",\"user_agent\":\"Docker-Desktop\"}"
+        },
+        {
+          "line": 4262,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T07:11:00.409514154Z\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 4263,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T07:11:00.409885072Z\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 4264,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T07:11:00.410174986Z\",\"user_agent\":\"Docker-Desktop\"}"
+        },
+        {
+          "line": 4265,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T07:11:00.410568405Z\",\"user_agent\":\"Docker-Desktop\"}"
+        },
+        {
+          "line": 4266,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< POST /v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/start\",\"time\":\"2026-12-02T07:11:00.410785316Z\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 4267,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T07:11:00.411725762Z\",\"user_agent\":\"Docker-Desktop\"}"
+        },
+        {
+          "line": 4268,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T07:11:00.411923371Z\",\"user_agent\":\"Docker-Desktop\"}"
+        },
+        {
+          "line": 4271,
+          "text": "{\"component\":\"containerd\",\"id\":\"2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a\",\"level\":\"info\",\"msg\":\"shim disconnected\",\"namespace\":\"moby\",\"time\":\"2026-12-02T07:11:39.676989938Z\"}"
+        },
+        {
+          "line": 4272,
+          "text": "{\"component\":\"containerd\",\"id\":\"2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a\",\"level\":\"info\",\"msg\":\"cleaning up after shim disconnected\",\"namespace\":\"moby\",\"time\":\"2026-12-02T07:11:39.677053641Z\"}"
+        },
+        {
+          "line": 4273,
+          "text": "{\"component\":\"containerd\",\"id\":\"2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a\",\"level\":\"info\",\"msg\":\"cleaning up dead shim\",\"namespace\":\"moby\",\"time\":\"2026-12-02T07:11:39.677058041Z\"}"
+        },
+        {
+          "line": 4274,
+          "text": "{\"component\":\"command\",\"container\":\"2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a\",\"level\":\"info\",\"module\":\"libcontainerd\",\"msg\":\"received task-delete event from containerd\",\"namespace\":\"moby\",\"time\":\"2026-12-02T07:11:39.677241050Z\",\"topic\":\"/tasks/delete\",\"type\":{}}"
+        },
+        {
+          "line": 4275,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"Context canceled, closing connection for \\\"/v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/wait?condition=next-exit\\\"\",\"time\":\"2026-12-02T07:11:39.746277960Z\"}"
+        },
+        {
+          "line": 4276,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< POST /v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/wait?condition=next-exit\",\"time\":\"2026-12-02T07:11:39.746528872Z\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 4279,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> DELETE /v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a?force=1\",\"time\":\"2026-12-02T07:11:39.799786303Z\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 4280,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< POST /v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/attach?stderr=1&stdout=1&stream=1\",\"time\":\"2026-12-02T07:11:40.208498092Z\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 4283,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T07:11:44.331396707Z\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 4284,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T07:11:45.207618881Z\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 4286,
+          "text": "{\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< DELETE /v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a?force=1\",\"time\":\"2026-12-02T07:11:47.290182120Z\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        }
+      ]
+    },
+    {
+      "path": "C:\\Users\\D01021\\AppData\\Local\\Docker\\log\\host\\monitor.log.20261202-174530.427",
+      "records": [
+        {
+          "line": 2883,
+          "text": "[2026-12-02T06:01:00.572726000Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T14:01:00.572726000+08:00\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 2884,
+          "text": "[2026-12-02T06:01:00.574799400Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T14:01:00.574799400+08:00\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 2885,
+          "text": "[2026-12-02T06:01:00.656810000Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T14:01:00.656293900+08:00\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 2886,
+          "text": "[2026-12-02T06:01:00.686283900Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T14:01:00.685764400+08:00\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 2887,
+          "text": "[2026-12-02T06:01:00.759811100Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> POST /v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/attach?stderr=1&stdout=1&stream=1\",\"time\":\"2026-12-02T14:01:00.759811100+08:00\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 2888,
+          "text": "[2026-12-02T06:01:00.805801900Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> POST /v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/wait?condition=next-exit\",\"time\":\"2026-12-02T14:01:00.805783200+08:00\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 2889,
+          "text": "[2026-12-02T06:01:00.814652600Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T14:01:00.814652600+08:00\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 2891,
+          "text": "[2026-12-02T06:01:00.873243900Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T14:01:00.873243900+08:00\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 2892,
+          "text": "[2026-12-02T06:01:00.873243900Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> POST /v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/start\",\"time\":\"2026-12-02T14:01:00.873243900+08:00\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 2896,
+          "text": "[2026-12-02T06:01:01.003526000Z] {\"component\":\"volume\",\"level\":\"warning\",\"msg\":\"hostPathOfVolume /run/desktop/mnt/host/c/SpugHandoff/release/state/technical-evidence/JOB-69d4039fda/backend-contract-ffp4rrb7 failed, skipping bind\",\"time\":\"2026-12-02T14:01:01.003526000+08:00\"}"
+        },
+        {
+          "line": 2898,
+          "text": "[2026-12-02T06:01:01.003526000Z] [06:01:01.003526000Z][main.ports            ] exposer.Approve(c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d, /reverent_lamport, [])"
+        },
+        {
+          "line": 2899,
+          "text": "[2026-12-02T06:01:01.004577100Z] [06:01:01.004577100Z][main.ports            ] exposer.Add(c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d, /reverent_lamport, [])"
+        },
+        {
+          "line": 2900,
+          "text": "[2026-12-02T06:01:01.004577100Z] [06:01:01.004577100Z][main.ports            ] exposer.Remove(c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d)"
+        },
+        {
+          "line": 2903,
+          "text": "[2026-12-02T06:01:23.649489300Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T14:01:23.649489300+08:00\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 2904,
+          "text": "[2026-12-02T06:01:23.651575000Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T14:01:23.651575000+08:00\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 2906,
+          "text": "[2026-12-02T06:01:24.396706200Z] [06:01:24.396706200Z][main.ports            ] exposer.Add(c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d, /reverent_lamport, [])"
+        },
+        {
+          "line": 2907,
+          "text": "[2026-12-02T06:01:24.398763100Z] {\"component\":\"volume\",\"level\":\"warning\",\"msg\":\"hostPathOfVolume /run/desktop/mnt/host/c/SpugHandoff/release/state/technical-evidence/JOB-69d4039fda/backend-contract-ffp4rrb7 failed, skipping bind\",\"time\":\"2026-12-02T14:01:24.398241800+08:00\"}"
+        },
+        {
+          "line": 2908,
+          "text": "[2026-12-02T06:01:24.400336100Z] {\"component\":\"volume\",\"level\":\"warning\",\"msg\":\"hostPathOfVolume /run/desktop/mnt/host/c/SpugHandoff/release/state/technical-evidence/JOB-69d4039fda/backend-contract-ffp4rrb7 failed, skipping bind\",\"time\":\"2026-12-02T14:01:24.400336100+08:00\"}"
+        },
+        {
+          "line": 2912,
+          "text": "[2026-12-02T06:01:25.790967600Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< POST /v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/start\",\"time\":\"2026-12-02T14:01:25.790967600+08:00\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 2913,
+          "text": "[2026-12-02T06:01:45.525184900Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"Context canceled, closing connection for \\\"/v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/wait?condition=next-exit\\\"\",\"time\":\"2026-12-02T14:01:45.525184900+08:00\"}"
+        },
+        {
+          "line": 2914,
+          "text": "[2026-12-02T06:01:45.526249500Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< POST /v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/wait?condition=next-exit\",\"time\":\"2026-12-02T14:01:45.526249500+08:00\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 2918,
+          "text": "[2026-12-02T06:01:45.864362600Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> DELETE /v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d?force=1\",\"time\":\"2026-12-02T14:01:45.864362600+08:00\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 2919,
+          "text": "[2026-12-02T06:01:47.678150700Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< POST /v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/attach?stderr=1&stdout=1&stream=1\",\"time\":\"2026-12-02T14:01:47.678150700+08:00\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 2920,
+          "text": "[2026-12-02T06:01:49.950742700Z] [06:01:49.950742700Z][main.ports            ] exposer.Remove(c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d)"
+        },
+        {
+          "line": 2921,
+          "text": "[2026-12-02T06:01:49.951797400Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T14:01:49.951797400+08:00\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 2923,
+          "text": "[2026-12-02T06:01:50.351813500Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d/json\",\"time\":\"2026-12-02T14:01:50.351299300+08:00\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 2926,
+          "text": "[2026-12-02T06:01:51.624239800Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< DELETE /v1.56/containers/c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d?force=1\",\"time\":\"2026-12-02T14:01:51.624239800+08:00\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 3640,
+          "text": "[2026-12-02T07:10:53.910566200Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T15:10:53.909566200+08:00\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 3641,
+          "text": "[2026-12-02T07:10:53.911566300Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T15:10:53.911566300+08:00\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 3645,
+          "text": "[2026-12-02T07:10:54.764193800Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T15:10:54.763671500+08:00\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 3646,
+          "text": "[2026-12-02T07:10:54.765778200Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T15:10:54.765243800+08:00\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 3647,
+          "text": "[2026-12-02T07:10:54.963553700Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> POST /v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/attach?stderr=1&stdout=1&stream=1\",\"time\":\"2026-12-02T15:10:54.963553700+08:00\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 3648,
+          "text": "[2026-12-02T07:10:54.966174600Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> POST /v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/wait?condition=next-exit\",\"time\":\"2026-12-02T15:10:54.966174600+08:00\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 3650,
+          "text": "[2026-12-02T07:10:54.968259500Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> POST /v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/start\",\"time\":\"2026-12-02T15:10:54.968259500+08:00\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 3653,
+          "text": "[2026-12-02T07:10:54.969862300Z] {\"component\":\"volume\",\"level\":\"warning\",\"msg\":\"hostPathOfVolume /run/desktop/mnt/host/c/SpugHandoff/release/state/technical-evidence/JOB-cbaf2b6a32/backend-contract-5ttqoqse failed, skipping bind\",\"time\":\"2026-12-02T15:10:54.969862300+08:00\"}"
+        },
+        {
+          "line": 3655,
+          "text": "[2026-12-02T07:10:54.970375400Z] [07:10:54.969862300Z][main.ports            ] exposer.Approve(2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a, /wizardly_torvalds, [])"
+        },
+        {
+          "line": 3656,
+          "text": "[2026-12-02T07:10:54.970387400Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T15:10:54.970387400+08:00\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 3657,
+          "text": "[2026-12-02T07:10:55.023477500Z] [07:10:55.023477500Z][main.ports            ] exposer.Add(2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a, /wizardly_torvalds, [])"
+        },
+        {
+          "line": 3658,
+          "text": "[2026-12-02T07:10:55.024003100Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T15:10:55.023477500+08:00\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 3659,
+          "text": "[2026-12-02T07:10:55.024003100Z] [07:10:55.023477500Z][main.ports            ] exposer.Remove(2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a)"
+        },
+        {
+          "line": 3664,
+          "text": "[2026-12-02T07:11:00.409798900Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T15:11:00.409275400+08:00\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 3665,
+          "text": "[2026-12-02T07:11:00.409798900Z] [07:11:00.409798900Z][main.ports            ] exposer.Add(2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a, /wizardly_torvalds, [])"
+        },
+        {
+          "line": 3667,
+          "text": "[2026-12-02T07:11:00.411365000Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T15:11:00.411365000+08:00\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 3668,
+          "text": "[2026-12-02T07:11:00.411365000Z] {\"component\":\"volume\",\"level\":\"warning\",\"msg\":\"hostPathOfVolume /run/desktop/mnt/host/c/SpugHandoff/release/state/technical-evidence/JOB-cbaf2b6a32/backend-contract-5ttqoqse failed, skipping bind\",\"time\":\"2026-12-02T15:11:00.411365000+08:00\"}"
+        },
+        {
+          "line": 3669,
+          "text": "[2026-12-02T07:11:00.411365000Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< POST /v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/start\",\"time\":\"2026-12-02T15:11:00.411365000+08:00\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 3670,
+          "text": "[2026-12-02T07:11:00.412938700Z] {\"component\":\"volume\",\"level\":\"warning\",\"msg\":\"hostPathOfVolume /run/desktop/mnt/host/c/SpugHandoff/release/state/technical-evidence/JOB-cbaf2b6a32/backend-contract-5ttqoqse failed, skipping bind\",\"time\":\"2026-12-02T15:11:00.412938700+08:00\"}"
+        },
+        {
+          "line": 3674,
+          "text": "[2026-12-02T07:11:39.745633500Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"Context canceled, closing connection for \\\"/v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/wait?condition=next-exit\\\"\",\"time\":\"2026-12-02T15:11:39.745633500+08:00\"}"
+        },
+        {
+          "line": 3675,
+          "text": "[2026-12-02T07:11:39.746671600Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< POST /v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/wait?condition=next-exit\",\"time\":\"2026-12-02T15:11:39.746671600+08:00\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 3679,
+          "text": "[2026-12-02T07:11:39.895824300Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> DELETE /v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a?force=1\",\"time\":\"2026-12-02T15:11:39.798941800+08:00\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 3680,
+          "text": "[2026-12-02T07:11:40.209211300Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< POST /v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/attach?stderr=1&stdout=1&stream=1\",\"time\":\"2026-12-02T15:11:40.208701900+08:00\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        },
+        {
+          "line": 3681,
+          "text": "[2026-12-02T07:11:44.233004400Z] [07:11:44.233004400Z][main.ports            ] exposer.Remove(2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a)"
+        },
+        {
+          "line": 3683,
+          "text": "[2026-12-02T07:11:44.330173300Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\">> GET /containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T15:11:44.330173300+08:00\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 3684,
+          "text": "[2026-12-02T07:11:45.290274500Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< GET /containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a/json\",\"time\":\"2026-12-02T15:11:45.290274500+08:00\",\"user_agent\":\"DockerDesktopUI\"}"
+        },
+        {
+          "line": 3685,
+          "text": "[2026-12-02T07:11:47.289619200Z] {\"component\":\"apiproxy\",\"level\":\"info\",\"msg\":\"<< DELETE /v1.56/containers/2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a?force=1\",\"time\":\"2026-12-02T15:11:47.289619200+08:00\",\"user_agent\":\"Docker-Client/29.9.1 (windows)\"}"
+        }
+      ]
+    },
+    {
+      "path": "C:\\Users\\D01021\\AppData\\Local\\Docker\\log\\host\\com.docker.backend.exe.log",
+      "records": [
+        {
+          "line": 2870,
+          "text": "[2026-12-02T06:01:01.003526000Z][com.docker.backend.exe.ports] exposer.Approve(c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d, /reverent_lamport, [])"
+        },
+        {
+          "line": 2871,
+          "text": "[2026-12-02T06:01:01.004577100Z][com.docker.backend.exe.ports] exposer.Add(c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d, /reverent_lamport, [])"
+        },
+        {
+          "line": 2872,
+          "text": "[2026-12-02T06:01:01.004577100Z][com.docker.backend.exe.ports] exposer.Remove(c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d)"
+        },
+        {
+          "line": 2876,
+          "text": "[2026-12-02T06:01:24.396706200Z][com.docker.backend.exe.ports] exposer.Add(c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d, /reverent_lamport, [])"
+        },
+        {
+          "line": 2881,
+          "text": "[2026-12-02T06:01:49.950742700Z][com.docker.backend.exe.ports] exposer.Remove(c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d)"
+        },
+        {
+          "line": 3227,
+          "text": "[2026-12-02T07:10:54.969862300Z][com.docker.backend.exe.ports] exposer.Approve(2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a, /wizardly_torvalds, [])"
+        },
+        {
+          "line": 3228,
+          "text": "[2026-12-02T07:10:55.023477500Z][com.docker.backend.exe.ports] exposer.Add(2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a, /wizardly_torvalds, [])"
+        },
+        {
+          "line": 3229,
+          "text": "[2026-12-02T07:10:55.023477500Z][com.docker.backend.exe.ports] exposer.Remove(2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a)"
+        },
+        {
+          "line": 3234,
+          "text": "[2026-12-02T07:11:00.409798900Z][com.docker.backend.exe.ports] exposer.Add(2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a, /wizardly_torvalds, [])"
+        },
+        {
+          "line": 3240,
+          "text": "[2026-12-02T07:11:44.233004400Z][com.docker.backend.exe.ports] exposer.Remove(2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a)"
+        }
+      ]
+    }
+  ],
+  "containerIds": [
+    "c4c02c691b57a15fd34ce992891f4081daa75ccd743ccb1227ec9e48ca6e7a1d",
+    "2dee7cd7d6bb349cc98b629f8376b441e15319d9ad023da30a37081a7a2f0b4a"
+  ]
+}
