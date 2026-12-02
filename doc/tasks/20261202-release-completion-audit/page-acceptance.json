@@ -1,0 +1,1060 @@
+{
+  "status": "PASS_WITH_OBSERVATIONS",
+  "reviews": [
+    {
+      "environment": "test",
+      "releaseTag": "2026-12-02-09-24-50",
+      "packageSha256": "5a23f00b2db15daa399f3bf3973234af08426cecaac87c99742fddcbe107c2f7",
+      "jobId": "JOB-01425529b5",
+      "source": "pages-test/menu-page.private.json",
+      "sourceSha256": "87f77e67b09130b1b490fc6258e3bef706a742999ffe461afa1f337e04156193",
+      "reviewSha256": "10cbfdc7ad73b6f3faa7fffcb08bb036e4811581b23b0f9a2bf4f06f698d1752",
+      "script": "pages-test/menu-page-check.cjs",
+      "scriptSha256": "c4fec4c86514e17932d51bb5dfff93869c244a5b646ff0e940bf7d20720e1785",
+      "startedAt": "2026-12-02T03:40:20.708Z",
+      "endedAt": "2026-12-02T03:40:33.690Z",
+      "reviewer": "Codex",
+      "status": "PASS_WITH_OBSERVATIONS",
+      "scope": "Read-only release smoke and authenticated print integration only; no full business E2E or physical printing",
+      "checks": [
+        {
+          "name": "real-login",
+          "status": "PASS"
+        },
+        {
+          "name": "menu-navigation-and-real-data",
+          "status": "PASS",
+          "path": "/mes/pro/schedule-order",
+          "total": 0,
+          "rows": 0,
+          "latestStatus": 0
+        },
+        {
+          "name": "process-navigation-grouping",
+          "status": "PASS",
+          "path": "/mes/pro/route",
+          "parent": 991514,
+          "settingsPaths": [
+            "/mes/md/item-type",
+            "/mes/md/unit-measure",
+            "/mes/md/item",
+            "/mes/pro/route",
+            "/mes/pro/craft",
+            "/mes/pro/process",
+            "/mes/pro/mes-process"
+          ]
+        },
+        {
+          "name": "loss-reason-navigation-grouping",
+          "status": "PASS",
+          "path": "/mes/pro/loss-reason",
+          "parent": 991516,
+          "executionPaths": [
+            "/mes/pro/in-process-order",
+            "/mes/pro/process-pool/production-leader",
+            "/mes/pro/feedback/edhr-batch-production-fill",
+            "/mes/pro/feedback/edhr-batch-pqc-fill",
+            "/mes/pro/process-pool/pqc-leader",
+            "/mes/production-release/pqc",
+            "/mes/pro/loss-reason",
+            "/mes/pro/feedback/edhr-batch-execution",
+            "/mes/pro/feedback/edhr-work-task",
+            "/mes/pro/feedback/edhr-nonconformance-review",
+            "/mes/pro/feedback/edhr-deviation"
+          ]
+        },
+        {
+          "name": "operation-log-navigation-and-real-data",
+          "status": "PASS",
+          "path": "/system/log/operate-log",
+          "total": 2160,
+          "rows": 20
+        },
+        {
+          "name": "certificate-download-audit-navigation-and-read",
+          "status": "PASS",
+          "path": "/system/log/operate-log",
+          "total": 0,
+          "rows": 0
+        },
+        {
+          "name": "page-version-and-changelog",
+          "status": "PASS",
+          "releaseTag": "2026-12-02-09-24-50",
+          "sourceCommit": "96c5802730548369802acf9966aada1647c8783e",
+          "changes": [
+            "96c580273 fix(release): register certificate number label notification migration",
+            "8fd80e7a9 Merge remote-tracking branch 'origin/int_main' into int_main",
+            "838c56610 fix: 完善反向追溯展示与注册证通知审计",
+            "fec078e97 fix(release): register permission and operation log migrations",
+            "8daaf0634 feat(mes): 完善批记录反向追溯统一搜索与来源查询",
+            "a27ef04b7 fix: 完善生产订单操作、批记录展示与日志导航",
+            "ffd107ed6 fix: 修复日志来源拆分与查询失败状态并完善权限操作记录",
+            "5db994f95 merge: integrate latest int_qms into int_main",
+            "5c5831569 fix(release): use historical production release menu path",
+            "9279a55d2 fix(dcc): show latest uploader as default relation responsible person"
+          ]
+        }
+      ],
+      "observations": [
+        {
+          "index": 0,
+          "kind": "requestfailed",
+          "source": "https://hm.baidu.com/hm.js",
+          "reason": "External analytics script connection closed; no authentication, data or rendering dependency in the verified paths.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 1,
+          "kind": "console",
+          "source": "https://hm.baidu.com/hm.js",
+          "reason": "External analytics script connection closed; no authentication, data or rendering dependency in the verified paths.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 2,
+          "kind": "interception",
+          "source": "/admin-api/workbench/context",
+          "reason": "Predeclared read-only interception of workbench context POST; not a required path, all actual menu/data or print ticket checks succeeded.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 3,
+          "kind": "requestfailed",
+          "source": "http://172.30.30.58:8081/admin-api/workbench/context",
+          "reason": "Predeclared read-only interception of workbench context POST; not a required path, all actual menu/data or print ticket checks succeeded.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 4,
+          "kind": "console",
+          "source": "http://172.30.30.58:8081/admin-api/workbench/context",
+          "reason": "Predeclared read-only interception of workbench context POST; not a required path, all actual menu/data or print ticket checks succeeded.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 5,
+          "kind": "http",
+          "source": "/user/avatar/20251220/blob_1766215463801.jpg",
+          "reason": "External profile avatar returned 502; decorative image only, actual identity verified by permission response and all seven menu checks passed.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 6,
+          "kind": "console",
+          "source": "http://test.yudao.iocoder.cn/user/avatar/20251220/blob_1766215463801.jpg",
+          "reason": "External profile avatar returned 502; decorative image only, actual identity verified by permission response and all seven menu checks passed.",
+          "disposition": "nonblocking"
+        }
+      ]
+    },
+    {
+      "environment": "test",
+      "releaseTag": "2026-12-02-09-24-50",
+      "packageSha256": "5a23f00b2db15daa399f3bf3973234af08426cecaac87c99742fddcbe107c2f7",
+      "jobId": "JOB-01425529b5",
+      "source": "pages-test/print-page.private.json",
+      "sourceSha256": "02cddf8ade2db5908e6ea4302fccf4862174f3b10716b5b1010d62669f149440",
+      "reviewSha256": "e88289a9f734397a878a2c81cadf6b5d4274165ff199743d23e0daa7eb15b531",
+      "script": "pages-test/print-page-check.cjs",
+      "scriptSha256": "5a0f2aaf70f1f0e062c37164bf0e3fe52e76d808b86b844757be4c234d29adcc",
+      "startedAt": "2026-12-02T03:40:49.209Z",
+      "endedAt": "2026-12-02T03:40:57.424Z",
+      "reviewer": "Codex",
+      "status": "PASS_WITH_OBSERVATIONS",
+      "scope": "Read-only release smoke and authenticated print integration only; no full business E2E or physical printing",
+      "checks": [
+        {
+          "name": "real-login",
+          "status": "PASS"
+        },
+        {
+          "name": "runtime-public-url",
+          "status": "PASS",
+          "publicUrl": "http://172.30.30.58:18733/"
+        },
+        {
+          "name": "real-ticket-and-authenticated-iframe",
+          "status": "PASS",
+          "frameOrigin": "http://172.30.30.58:18733",
+          "framePath": "/"
+        },
+        {
+          "name": "bound-release",
+          "status": "PASS",
+          "releaseTag": "2026-12-02-09-24-50",
+          "sourceCommit": "96c5802730548369802acf9966aada1647c8783e"
+        }
+      ],
+      "observations": [
+        {
+          "index": 0,
+          "kind": "requestfailed",
+          "source": "https://hm.baidu.com/hm.js",
+          "reason": "External analytics script connection closed; no authentication, data or rendering dependency in the verified paths.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 1,
+          "kind": "console",
+          "source": "https://hm.baidu.com/hm.js",
+          "reason": "External analytics script connection closed; no authentication, data or rendering dependency in the verified paths.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 2,
+          "kind": "interception",
+          "source": "/admin-api/workbench/context",
+          "reason": "Predeclared read-only interception of workbench context POST; not a required path, all actual menu/data or print ticket checks succeeded.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 3,
+          "kind": "requestfailed",
+          "source": "http://172.30.30.58:8081/admin-api/workbench/context",
+          "reason": "Predeclared read-only interception of workbench context POST; not a required path, all actual menu/data or print ticket checks succeeded.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 4,
+          "kind": "console",
+          "source": "http://172.30.30.58:8081/admin-api/workbench/context",
+          "reason": "Predeclared read-only interception of workbench context POST; not a required path, all actual menu/data or print ticket checks succeeded.",
+          "disposition": "nonblocking"
+        }
+      ]
+    },
+    {
+      "environment": "prod-maintenance",
+      "releaseTag": "2026-12-02-09-24-50",
+      "packageSha256": "5a23f00b2db15daa399f3bf3973234af08426cecaac87c99742fddcbe107c2f7",
+      "jobId": "JOB-78497d264b",
+      "source": "pages-prod-maintenance/menu-page.private.json",
+      "sourceSha256": "2e15ea3d6aa5bf051ae30a588ec436dea6206d75f7eab2a380f0ee1ce3748e9f",
+      "reviewSha256": "e8fc4ee19e7be0edebbe610864c17550c0f4c75b06d401c4974da877f69a5c74",
+      "script": "pages-prod-maintenance/menu-page-check.cjs",
+      "scriptSha256": "4f10c69edc0fd89e11441c4fc5f52cbe4cc2e3d0a16394d895fd34380a17b52a",
+      "startedAt": "2026-12-02T04:16:52.478Z",
+      "endedAt": "2026-12-02T04:17:01.949Z",
+      "reviewer": "Codex",
+      "status": "PASS_WITH_OBSERVATIONS",
+      "scope": "Readonly release smoke and print integration; no full business E2E or physical printing",
+      "checks": [
+        {
+          "name": "real-login",
+          "status": "PASS"
+        },
+        {
+          "name": "menu-navigation-and-real-data",
+          "status": "PASS",
+          "path": "/mes/pro/schedule-order",
+          "total": 0,
+          "rows": 0,
+          "latestStatus": 0
+        },
+        {
+          "name": "process-navigation-grouping",
+          "status": "PASS",
+          "path": "/mes/pro/route",
+          "parent": 991514,
+          "settingsPaths": [
+            "/mes/md/item-type",
+            "/mes/md/unit-measure",
+            "/mes/md/item",
+            "/mes/pro/route",
+            "/mes/pro/craft",
+            "/mes/pro/process",
+            "/mes/pro/mes-process"
+          ]
+        },
+        {
+          "name": "loss-reason-navigation-grouping",
+          "status": "PASS",
+          "path": "/mes/pro/loss-reason",
+          "parent": 991516,
+          "executionPaths": [
+            "/mes/pro/in-process-order",
+            "/mes/pro/process-pool/production-leader",
+            "/mes/pro/feedback/edhr-batch-production-fill",
+            "/mes/pro/feedback/edhr-batch-pqc-fill",
+            "/mes/pro/process-pool/pqc-leader",
+            "/mes/production-release/pqc",
+            "/mes/pro/loss-reason",
+            "/mes/pro/feedback/edhr-batch-execution",
+            "/mes/pro/feedback/edhr-work-task",
+            "/mes/pro/feedback/edhr-nonconformance-review",
+            "/mes/pro/feedback/edhr-deviation"
+          ]
+        },
+        {
+          "name": "operation-log-navigation-and-real-data",
+          "status": "PASS",
+          "path": "/system/log/operate-log",
+          "total": 2157,
+          "rows": 20
+        },
+        {
+          "name": "certificate-download-audit-navigation-and-read",
+          "status": "PASS",
+          "path": "/system/log/operate-log",
+          "total": 0,
+          "rows": 0
+        },
+        {
+          "name": "page-version-and-changelog",
+          "status": "PASS",
+          "releaseTag": "2026-12-02-09-24-50",
+          "sourceCommit": "96c5802730548369802acf9966aada1647c8783e",
+          "changes": [
+            "96c580273 fix(release): register certificate number label notification migration",
+            "8fd80e7a9 Merge remote-tracking branch 'origin/int_main' into int_main",
+            "838c56610 fix: 完善反向追溯展示与注册证通知审计",
+            "fec078e97 fix(release): register permission and operation log migrations",
+            "8daaf0634 feat(mes): 完善批记录反向追溯统一搜索与来源查询",
+            "a27ef04b7 fix: 完善生产订单操作、批记录展示与日志导航",
+            "ffd107ed6 fix: 修复日志来源拆分与查询失败状态并完善权限操作记录",
+            "5db994f95 merge: integrate latest int_qms into int_main",
+            "5c5831569 fix(release): use historical production release menu path",
+            "9279a55d2 fix(dcc): show latest uploader as default relation responsible person"
+          ]
+        }
+      ],
+      "observations": [
+        {
+          "index": 0,
+          "kind": "requestfailed",
+          "source": "https://hm.baidu.com/hm.js",
+          "reason": "External analytics connection closed; analytics not required for verified authentication, navigation or print integration.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 1,
+          "kind": "console",
+          "source": "https://hm.baidu.com/hm.js",
+          "reason": "External analytics connection closed; analytics not required for verified authentication, navigation or print integration.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 2,
+          "kind": "interception",
+          "source": "/admin-api/workbench/context",
+          "reason": "Predeclared readonly workbench context interception; this unrelated workbench POST is outside required paths; all observed required data and ticket responses passed.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 3,
+          "kind": "requestfailed",
+          "source": "http://172.30.30.57:38084/admin-api/workbench/context",
+          "reason": "Predeclared readonly workbench context interception; this unrelated workbench POST is outside required paths; all observed required data and ticket responses passed.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 4,
+          "kind": "console",
+          "source": "http://172.30.30.57:38084/admin-api/workbench/context",
+          "reason": "Predeclared readonly workbench context interception; this unrelated workbench POST is outside required paths; all observed required data and ticket responses passed.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 5,
+          "kind": "http",
+          "source": "/user/avatar/20251220/blob_1766215463801.jpg",
+          "reason": "Decorative external avatar502; identity verified independently by real login and permission response; all seven menu checks passed.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 6,
+          "kind": "console",
+          "source": "http://test.yudao.iocoder.cn/user/avatar/20251220/blob_1766215463801.jpg",
+          "reason": "Decorative external avatar502; identity verified independently by real login and permission response; all seven menu checks passed.",
+          "disposition": "nonblocking"
+        }
+      ]
+    },
+    {
+      "environment": "prod-maintenance",
+      "releaseTag": "2026-12-02-09-24-50",
+      "packageSha256": "5a23f00b2db15daa399f3bf3973234af08426cecaac87c99742fddcbe107c2f7",
+      "jobId": "JOB-78497d264b",
+      "source": "pages-prod-maintenance/print-page.private.json",
+      "sourceSha256": "e1a2c9ce68946432ec997bda7efcd8b4153eabb2b31740f0e7baa245506c5996",
+      "reviewSha256": "5fea189d7f9c3ec883ab40d14cff2f2e793d99c4fa039e0b019aba4c90c29e8e",
+      "script": "pages-prod-maintenance/print-page-check.cjs",
+      "scriptSha256": "66e0b30a2a8da445212a1f19b44a36ea845fce8afceed25793a847800fec8604",
+      "startedAt": "2026-12-02T04:17:29.965Z",
+      "endedAt": "2026-12-02T04:17:36.743Z",
+      "reviewer": "Codex",
+      "status": "PASS_WITH_OBSERVATIONS",
+      "scope": "Readonly release smoke and print integration; no full business E2E or physical printing",
+      "checks": [
+        {
+          "name": "real-login",
+          "status": "PASS"
+        },
+        {
+          "name": "runtime-public-url",
+          "status": "PASS",
+          "publicUrl": "http://172.30.30.57:18733/"
+        },
+        {
+          "name": "real-ticket-and-authenticated-iframe",
+          "status": "PASS",
+          "frameOrigin": "http://172.30.30.57:18733",
+          "framePath": "/"
+        },
+        {
+          "name": "bound-release",
+          "status": "PASS",
+          "releaseTag": "2026-12-02-09-24-50",
+          "sourceCommit": "96c5802730548369802acf9966aada1647c8783e"
+        }
+      ],
+      "observations": [
+        {
+          "index": 0,
+          "kind": "requestfailed",
+          "source": "https://hm.baidu.com/hm.js",
+          "reason": "External analytics connection closed; analytics not required for verified authentication, navigation or print integration.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 1,
+          "kind": "console",
+          "source": "https://hm.baidu.com/hm.js",
+          "reason": "External analytics connection closed; analytics not required for verified authentication, navigation or print integration.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 2,
+          "kind": "interception",
+          "source": "/admin-api/workbench/context",
+          "reason": "Predeclared readonly workbench context interception; this unrelated workbench POST is outside required paths; all observed required data and ticket responses passed.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 3,
+          "kind": "requestfailed",
+          "source": "http://172.30.30.57:38084/admin-api/workbench/context",
+          "reason": "Predeclared readonly workbench context interception; this unrelated workbench POST is outside required paths; all observed required data and ticket responses passed.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 4,
+          "kind": "console",
+          "source": "http://172.30.30.57:38084/admin-api/workbench/context",
+          "reason": "Predeclared readonly workbench context interception; this unrelated workbench POST is outside required paths; all observed required data and ticket responses passed.",
+          "disposition": "nonblocking"
+        }
+      ]
+    },
+    {
+      "environment": "prod",
+      "releaseTag": "2026-12-02-09-24-50",
+      "packageSha256": "5a23f00b2db15daa399f3bf3973234af08426cecaac87c99742fddcbe107c2f7",
+      "jobId": "JOB-974b9f97d6",
+      "source": "pages-prod/menu-page.private.json",
+      "sourceSha256": "93acf68203a6291af02d31e6975e19436d9a4b95de25aa4920d4ef4928655de9",
+      "reviewSha256": "ad4b27bcc1d274930cf64dcfa4861e7bfadfa678f61e7862b0ebecce921eed1a",
+      "script": "pages-prod/menu-page-check.cjs",
+      "scriptSha256": "bd034799fcf1033fc2a1fd2a5971e50ac5997ff78504b845d577a48f2f00fb89",
+      "startedAt": "2026-12-02T04:43:45.364Z",
+      "endedAt": "2026-12-02T04:43:54.493Z",
+      "reviewer": "Codex",
+      "status": "PASS_WITH_OBSERVATIONS",
+      "scope": "Readonly release smoke and print integration; no full business E2E or physical printing",
+      "checks": [
+        {
+          "name": "real-login",
+          "status": "PASS"
+        },
+        {
+          "name": "menu-navigation-and-real-data",
+          "status": "PASS",
+          "path": "/mes/pro/schedule-order",
+          "total": 0,
+          "rows": 0,
+          "latestStatus": 0
+        },
+        {
+          "name": "process-navigation-grouping",
+          "status": "PASS",
+          "path": "/mes/pro/route",
+          "parent": 991514,
+          "settingsPaths": [
+            "/mes/md/item-type",
+            "/mes/md/unit-measure",
+            "/mes/md/item",
+            "/mes/pro/route",
+            "/mes/pro/craft",
+            "/mes/pro/process",
+            "/mes/pro/mes-process"
+          ]
+        },
+        {
+          "name": "loss-reason-navigation-grouping",
+          "status": "PASS",
+          "path": "/mes/pro/loss-reason",
+          "parent": 991516,
+          "executionPaths": [
+            "/mes/pro/in-process-order",
+            "/mes/pro/process-pool/production-leader",
+            "/mes/pro/feedback/edhr-batch-production-fill",
+            "/mes/pro/feedback/edhr-batch-pqc-fill",
+            "/mes/pro/process-pool/pqc-leader",
+            "/mes/production-release/pqc",
+            "/mes/pro/loss-reason",
+            "/mes/pro/feedback/edhr-batch-execution",
+            "/mes/pro/feedback/edhr-work-task",
+            "/mes/pro/feedback/edhr-nonconformance-review",
+            "/mes/pro/feedback/edhr-deviation"
+          ]
+        },
+        {
+          "name": "operation-log-navigation-and-real-data",
+          "status": "PASS",
+          "path": "/system/log/operate-log",
+          "total": 2157,
+          "rows": 20
+        },
+        {
+          "name": "certificate-download-audit-navigation-and-read",
+          "status": "PASS",
+          "path": "/system/log/operate-log",
+          "total": 0,
+          "rows": 0
+        },
+        {
+          "name": "page-version-and-changelog",
+          "status": "PASS",
+          "releaseTag": "2026-12-02-09-24-50",
+          "sourceCommit": "96c5802730548369802acf9966aada1647c8783e",
+          "changes": [
+            "96c580273 fix(release): register certificate number label notification migration",
+            "8fd80e7a9 Merge remote-tracking branch 'origin/int_main' into int_main",
+            "838c56610 fix: 完善反向追溯展示与注册证通知审计",
+            "fec078e97 fix(release): register permission and operation log migrations",
+            "8daaf0634 feat(mes): 完善批记录反向追溯统一搜索与来源查询",
+            "a27ef04b7 fix: 完善生产订单操作、批记录展示与日志导航",
+            "ffd107ed6 fix: 修复日志来源拆分与查询失败状态并完善权限操作记录",
+            "5db994f95 merge: integrate latest int_qms into int_main",
+            "5c5831569 fix(release): use historical production release menu path",
+            "9279a55d2 fix(dcc): show latest uploader as default relation responsible person"
+          ]
+        }
+      ],
+      "observations": [
+        {
+          "index": 0,
+          "kind": "requestfailed",
+          "source": "https://hm.baidu.com/hm.js",
+          "reason": "External analytics connection closed; analytics not required for verified authentication, navigation or print integration.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 1,
+          "kind": "console",
+          "source": "https://hm.baidu.com/hm.js",
+          "reason": "External analytics connection closed; analytics not required for verified authentication, navigation or print integration.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 2,
+          "kind": "interception",
+          "source": "/admin-api/workbench/context",
+          "reason": "Predeclared readonly workbench context interception; this unrelated workbench POST is outside required paths; all observed required data and ticket responses passed.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 3,
+          "kind": "requestfailed",
+          "source": "http://172.30.30.57:8081/admin-api/workbench/context",
+          "reason": "Predeclared readonly workbench context interception; this unrelated workbench POST is outside required paths; all observed required data and ticket responses passed.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 4,
+          "kind": "console",
+          "source": "http://172.30.30.57:8081/admin-api/workbench/context",
+          "reason": "Predeclared readonly workbench context interception; this unrelated workbench POST is outside required paths; all observed required data and ticket responses passed.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 5,
+          "kind": "http",
+          "source": "/user/avatar/20251220/blob_1766215463801.jpg",
+          "reason": "Decorative external avatar502; identity verified independently by real login and permission response; all seven menu checks passed.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 6,
+          "kind": "console",
+          "source": "http://test.yudao.iocoder.cn/user/avatar/20251220/blob_1766215463801.jpg",
+          "reason": "Decorative external avatar502; identity verified independently by real login and permission response; all seven menu checks passed.",
+          "disposition": "nonblocking"
+        }
+      ]
+    },
+    {
+      "environment": "prod",
+      "releaseTag": "2026-12-02-09-24-50",
+      "packageSha256": "5a23f00b2db15daa399f3bf3973234af08426cecaac87c99742fddcbe107c2f7",
+      "jobId": "JOB-974b9f97d6",
+      "source": "pages-prod/print-page.private.json",
+      "sourceSha256": "4d46716ffb53bc1d1d722db6052aec945db78e300a8f2f38c242577d2730f713",
+      "reviewSha256": "d093e6e1af225754790e47980f4f2f813f0fbc57c09174964a386ec61550c204",
+      "script": "pages-prod/print-page-check.cjs",
+      "scriptSha256": "8eb60756d3520d05cbb228f52b2955feecf808a369d41f087d248bd9dbc22d8f",
+      "startedAt": "2026-12-02T04:44:32.453Z",
+      "endedAt": "2026-12-02T04:44:38.560Z",
+      "reviewer": "Codex",
+      "status": "PASS_WITH_OBSERVATIONS",
+      "scope": "Readonly release smoke and print integration; no full business E2E or physical printing",
+      "checks": [
+        {
+          "name": "real-login",
+          "status": "PASS"
+        },
+        {
+          "name": "runtime-public-url",
+          "status": "PASS",
+          "publicUrl": "http://172.30.30.57:18733/"
+        },
+        {
+          "name": "real-ticket-and-authenticated-iframe",
+          "status": "PASS",
+          "frameOrigin": "http://172.30.30.57:18733",
+          "framePath": "/"
+        },
+        {
+          "name": "bound-release",
+          "status": "PASS",
+          "releaseTag": "2026-12-02-09-24-50",
+          "sourceCommit": "96c5802730548369802acf9966aada1647c8783e"
+        }
+      ],
+      "observations": [
+        {
+          "index": 0,
+          "kind": "requestfailed",
+          "source": "https://hm.baidu.com/hm.js",
+          "reason": "External analytics connection closed; analytics not required for verified authentication, navigation or print integration.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 1,
+          "kind": "console",
+          "source": "https://hm.baidu.com/hm.js",
+          "reason": "External analytics connection closed; analytics not required for verified authentication, navigation or print integration.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 2,
+          "kind": "interception",
+          "source": "/admin-api/workbench/context",
+          "reason": "Predeclared readonly workbench context interception; this unrelated workbench POST is outside required paths; all observed required data and ticket responses passed.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 3,
+          "kind": "requestfailed",
+          "source": "http://172.30.30.57:8081/admin-api/workbench/context",
+          "reason": "Predeclared readonly workbench context interception; this unrelated workbench POST is outside required paths; all observed required data and ticket responses passed.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 4,
+          "kind": "console",
+          "source": "http://172.30.30.57:8081/admin-api/workbench/context",
+          "reason": "Predeclared readonly workbench context interception; this unrelated workbench POST is outside required paths; all observed required data and ticket responses passed.",
+          "disposition": "nonblocking"
+        }
+      ]
+    },
+    {
+      "environment": "test",
+      "releaseTag": "2026-12-02-09-24-50",
+      "packageSha256": "5a23f00b2db15daa399f3bf3973234af08426cecaac87c99742fddcbe107c2f7",
+      "jobId": "JOB-01425529b5",
+      "source": "scheduler-control-startupfix-test-pause.private.json",
+      "sourceSha256": "cc354c6b8e58652c15f1882186142074bb6b93cdcfe42c656b0fe7515f115897",
+      "reviewSha256": "4a21acf895a11d7f0a67a25290aed2222f1c28ef47fa52a26d3168e186185483",
+      "script": "scheduler-control-startupfix.cjs",
+      "scriptSha256": "b38947b67f479575abf87c45de9bb08a2ff11436d41f7485d44179940e4b5c47",
+      "startedAt": "2026-12-02T02:54:43.990Z",
+      "endedAt": "2026-12-02T02:54:54.310Z",
+      "reviewer": "Codex",
+      "status": "PASS_WITH_OBSERVATIONS",
+      "scope": "pause original enabled schedulers via real frontend",
+      "checks": [
+        {
+          "name": "real-login",
+          "status": "PASS"
+        },
+        {
+          "name": "scheduler-page",
+          "status": "PASS",
+          "path": "/infra/job"
+        },
+        {
+          "name": "all-job-pages",
+          "status": "PASS",
+          "total": 36
+        },
+        {
+          "name": "pause-original-enabled-jobs",
+          "status": "PASS",
+          "ids": [
+            5624,
+            5623,
+            5621,
+            5620,
+            5610,
+            5609,
+            5601,
+            5600
+          ]
+        }
+      ],
+      "observations": [
+        {
+          "index": 0,
+          "kind": "requestfailed",
+          "source": "https://hm.baidu.com/hm.js",
+          "reason": "外部百度统计脚本连接关闭；本轮真实登录及调度页、36项盘点和8项状态变更/读回均成功，统计不承担调度功能。",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 1,
+          "kind": "console",
+          "source": "https://hm.baidu.com/hm.js",
+          "reason": "上一条统计资源失败对应console，来源和错误一致，必要调度动作已通过。",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 2,
+          "kind": "interception",
+          "source": "/admin-api/workbench/context",
+          "reason": "执行前只读规则主动阻止非必需工作台context POST；本轮不验工作台，登录/调度页和授权状态写入均通过。",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 3,
+          "kind": "requestfailed",
+          "source": "http://172.30.30.58:8081/admin-api/workbench/context",
+          "reason": "上述context拦截的requestfailed，不是调度更新请求；调度更新全部有真实成功响应及读回。",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 4,
+          "kind": "console",
+          "source": "http://172.30.30.58:8081/admin-api/workbench/context",
+          "reason": "上述context拦截的console，因果和必要动作证据同上。",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 5,
+          "kind": "http",
+          "source": "/user/avatar/20251220/blob_1766215463801.jpg",
+          "reason": "外部测试头像502；仅个人头像展示，本轮登录、调度行识别及状态读回成功，不影响被验动作。",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 6,
+          "kind": "console",
+          "source": "http://test.yudao.iocoder.cn/user/avatar/20251220/blob_1766215463801.jpg",
+          "reason": "上述外部头像502对应console；仅头像未修，必要调度检查通过。",
+          "disposition": "nonblocking"
+        }
+      ]
+    },
+    {
+      "environment": "test",
+      "releaseTag": "2026-12-02-09-24-50",
+      "packageSha256": "5a23f00b2db15daa399f3bf3973234af08426cecaac87c99742fddcbe107c2f7",
+      "jobId": "JOB-01425529b5",
+      "source": "scheduler-control-startupfix-test-restore.private.json",
+      "sourceSha256": "e8dc2f9a82135173a49b82db9caa496b8772f751c97e1d1bb5ee2287b10352a2",
+      "reviewSha256": "caeacb86a4df46f9b02861241a234e213b31798e61b28bd43bb2cd5e9f06bdac",
+      "script": "scheduler-control-startupfix.cjs",
+      "scriptSha256": "b38947b67f479575abf87c45de9bb08a2ff11436d41f7485d44179940e4b5c47",
+      "startedAt": "2026-12-02T03:42:18.306Z",
+      "endedAt": "2026-12-02T03:42:29.354Z",
+      "reviewer": "Codex",
+      "status": "PASS_WITH_OBSERVATIONS",
+      "scope": "Real scheduler operation with readback",
+      "checks": [
+        {
+          "name": "real-login",
+          "status": "PASS"
+        },
+        {
+          "name": "scheduler-page",
+          "status": "PASS",
+          "path": "/infra/job"
+        },
+        {
+          "name": "all-job-pages",
+          "status": "PASS",
+          "total": 36
+        },
+        {
+          "name": "restore-original-enabled-jobs",
+          "status": "PASS",
+          "ids": [
+            5624,
+            5623,
+            5621,
+            5620,
+            5610,
+            5609,
+            5601,
+            5600
+          ]
+        }
+      ],
+      "observations": [
+        {
+          "index": 0,
+          "kind": "requestfailed",
+          "source": "https://hm.baidu.com/hm.js",
+          "reason": "External analytics script connection closed; no authentication, data or rendering dependency in the verified paths.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 1,
+          "kind": "console",
+          "source": "https://hm.baidu.com/hm.js",
+          "reason": "External analytics script connection closed; no authentication, data or rendering dependency in the verified paths.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 2,
+          "kind": "interception",
+          "source": "/admin-api/workbench/context",
+          "reason": "Predeclared read-only interception of workbench context POST; not a required path, all actual menu/data or print ticket checks succeeded.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 3,
+          "kind": "requestfailed",
+          "source": "http://172.30.30.58:8081/admin-api/workbench/context",
+          "reason": "Predeclared read-only interception of workbench context POST; not a required path, all actual menu/data or print ticket checks succeeded.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 4,
+          "kind": "console",
+          "source": "http://172.30.30.58:8081/admin-api/workbench/context",
+          "reason": "Predeclared read-only interception of workbench context POST; not a required path, all actual menu/data or print ticket checks succeeded.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 5,
+          "kind": "http",
+          "source": "/user/avatar/20251220/blob_1766215463801.jpg",
+          "reason": "External profile avatar returned 502; decorative image only, actual identity verified by permission response and all seven menu checks passed.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 6,
+          "kind": "console",
+          "source": "http://test.yudao.iocoder.cn/user/avatar/20251220/blob_1766215463801.jpg",
+          "reason": "External profile avatar returned 502; decorative image only, actual identity verified by permission response and all seven menu checks passed.",
+          "disposition": "nonblocking"
+        }
+      ]
+    },
+    {
+      "environment": "prod",
+      "releaseTag": "2026-12-02-09-24-50",
+      "packageSha256": "5a23f00b2db15daa399f3bf3973234af08426cecaac87c99742fddcbe107c2f7",
+      "jobId": "JOB-78497d264b",
+      "source": "scheduler-control-startupfix-prod-pause.private.json",
+      "sourceSha256": "b0d3521ad4a10e31fc9d31420f3e8716531863abbe9f89af80b41546b7ca9707",
+      "reviewSha256": "7b91fac7e4ceb04ec3aacc0a0b81dbb04c73f13e5442e7d280e618cd1085e363",
+      "script": "scheduler-control-startupfix.cjs",
+      "scriptSha256": "b38947b67f479575abf87c45de9bb08a2ff11436d41f7485d44179940e4b5c47",
+      "startedAt": "2026-12-02T03:56:05.747Z",
+      "endedAt": "2026-12-02T03:56:15.855Z",
+      "reviewer": "Codex",
+      "status": "PASS_WITH_OBSERVATIONS",
+      "scope": "Pause original seven schedulers only",
+      "checks": [
+        {
+          "name": "real-login",
+          "status": "PASS"
+        },
+        {
+          "name": "scheduler-page",
+          "status": "PASS",
+          "path": "/infra/job"
+        },
+        {
+          "name": "all-job-pages",
+          "status": "PASS",
+          "total": 36
+        },
+        {
+          "name": "pause-original-enabled-jobs",
+          "status": "PASS",
+          "ids": [
+            5624,
+            5623,
+            5621,
+            5620,
+            5610,
+            5609,
+            5601
+          ]
+        }
+      ],
+      "observations": [
+        {
+          "index": 0,
+          "kind": "requestfailed",
+          "source": "https://hm.baidu.com/hm.js",
+          "reason": "External analytics connection closed; actual login and scheduler operations passed.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 1,
+          "kind": "console",
+          "source": "https://hm.baidu.com/hm.js",
+          "reason": "Console tied to analytics failure; nonessential statistics.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 2,
+          "kind": "interception",
+          "source": "/admin-api/workbench/context",
+          "reason": "Predeclared readonly workbench context interception, unrelated to scheduler path.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 3,
+          "kind": "requestfailed",
+          "source": "http://172.30.30.57:8081/admin-api/workbench/context",
+          "reason": "Request failure from preceding context interception, required job update succeeded.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 4,
+          "kind": "console",
+          "source": "http://172.30.30.57:8081/admin-api/workbench/context",
+          "reason": "Console from preceding context interception, all update responses/readbacks passed.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 5,
+          "kind": "http",
+          "source": "/user/avatar/20251220/blob_1766215463801.jpg",
+          "reason": "Decorative external avatar502; authenticated identity and required scheduler controls verified.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 6,
+          "kind": "console",
+          "source": "http://test.yudao.iocoder.cn/user/avatar/20251220/blob_1766215463801.jpg",
+          "reason": "Console tied to avatar502; same nonessential decorative resource.",
+          "disposition": "nonblocking"
+        }
+      ]
+    },
+    {
+      "environment": "prod",
+      "releaseTag": "2026-12-02-09-24-50",
+      "packageSha256": "5a23f00b2db15daa399f3bf3973234af08426cecaac87c99742fddcbe107c2f7",
+      "jobId": "JOB-78497d264b",
+      "source": "scheduler-control-startupfix-prod-restore.private.json",
+      "sourceSha256": "869c46cabaff5333229eb4d6703c8c029f3ee3f3e274f102bbe2f0f9e507ee20",
+      "reviewSha256": "353836507f5810330d5ecafc5106e62df5ec71ef71aae1217a0295dcb8602735",
+      "script": "scheduler-control-startupfix.cjs",
+      "scriptSha256": "b38947b67f479575abf87c45de9bb08a2ff11436d41f7485d44179940e4b5c47",
+      "startedAt": "2026-12-02T04:45:50.550Z",
+      "endedAt": "2026-12-02T04:46:01.017Z",
+      "reviewer": "Codex",
+      "status": "PASS_WITH_OBSERVATIONS",
+      "scope": "Restore exact original seven schedulers; each update and readback passed",
+      "checks": [
+        {
+          "name": "real-login",
+          "status": "PASS"
+        },
+        {
+          "name": "scheduler-page",
+          "status": "PASS",
+          "path": "/infra/job"
+        },
+        {
+          "name": "all-job-pages",
+          "status": "PASS",
+          "total": 36
+        },
+        {
+          "name": "restore-original-enabled-jobs",
+          "status": "PASS",
+          "ids": [
+            5624,
+            5623,
+            5621,
+            5620,
+            5610,
+            5609,
+            5601
+          ]
+        }
+      ],
+      "observations": [
+        {
+          "index": 0,
+          "kind": "requestfailed",
+          "source": "https://hm.baidu.com/hm.js",
+          "reason": "External analytics connection closed; actual login and scheduler operations passed.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 1,
+          "kind": "console",
+          "source": "https://hm.baidu.com/hm.js",
+          "reason": "Console tied to analytics failure; nonessential statistics.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 2,
+          "kind": "interception",
+          "source": "/admin-api/workbench/context",
+          "reason": "Predeclared readonly workbench context interception, unrelated to scheduler path.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 3,
+          "kind": "requestfailed",
+          "source": "http://172.30.30.57:8081/admin-api/workbench/context",
+          "reason": "Request failure from preceding context interception, required job update succeeded.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 4,
+          "kind": "console",
+          "source": "http://172.30.30.57:8081/admin-api/workbench/context",
+          "reason": "Console from preceding context interception, all update responses/readbacks passed.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 5,
+          "kind": "http",
+          "source": "/user/avatar/20251220/blob_1766215463801.jpg",
+          "reason": "Decorative external avatar502; authenticated identity and required scheduler controls verified.",
+          "disposition": "nonblocking"
+        },
+        {
+          "index": 6,
+          "kind": "console",
+          "source": "http://test.yudao.iocoder.cn/user/avatar/20251220/blob_1766215463801.jpg",
+          "reason": "Console tied to avatar502; same nonessential decorative resource.",
+          "disposition": "nonblocking"
+        }
+      ]
+    }
+  ]
+}

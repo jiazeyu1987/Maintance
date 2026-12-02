@@ -6322,3 +6322,20 @@ Runtime clarification: user asked whether agent can start it directly. Checked e
 - 结果：同包2026-12-01-22-41-09；测试JOB-33a050e49f、正式JOB-5df9b4f437/开放JOB-3fa7be536f成功。两服同镜像/版本/结构、UP/200，完整9项数据库合同和菜单/日志/版本/打印认证通过；无开放或来源绑定pending。
 - 收尾：原8/7调度恢复、2专属worktree已删，无自有新提交需融合，稳定执行器保持。封包后清理超时已按原包正式续办成功，原失败保留；页面外部统计/头像及只读保护观察逐项记录。不声称物理打印或完整业务E2E。
 - 证据：doc/tasks/20261201-release-goal-reaudit/release-verification.md、release-result.json、page-acceptance.json和execution-log.md。凭据与私密原件不入Git。
+
+## 2026-12-02 release-completion-audit
+- 活动目标继续：更新IntRuoyi并发布测试58/正式57。远端新增8fd80e7a9已经7890同步；两服224109/fec正常。
+- 独立worktree全量登记测试及实际migration_inputs均发现新注册证通知SQL未登记；两服目标只读预检PASS。按既有分工通知更新Git代码修复，等待验证/推送后继续。未停服、未新构建或发布，不含凭据。
+
+2026-12-02：继续更新并发布两服；固定96c580273，独立登记与两服只读预检通过，唯一build-release JOB-e18ba6a089已运行，未操作59或补业务数据。
+
+## 2026-12-02 release-completion-audit continuation
+- Request: continue latest fixed-code test/prod release; preserve same tested package.
+- Commands: observe original JOB-01425529b5; run actual menu/print UI smoke, exact scheduler restore and final-runtime; submit production check-prerequisites JOB-575c795941.
+- Evidence: test succeeded, tag2026-12-02-09-24-50/source96c580273, seven menu and four print checks passed with reviewed noncritical observations; original8 schedulers restored. Production prerequisites running; no prod success claim. Protected credentials never printed.
+
+## 2026-12-02 release-completion-audit 完成
+- 结果：同包092450/96c580273已发布测试58和正式57；真实页面、打印认证、全部数据库契约、双镜像、UP/200/非维护和来源绑定通过，原8/7调度恢复。
+- 原构建清理超时由15499原包续办；正式78497独立登录取证失败由5f0ec技术复核及974b9正式开放核销，失败记录保留，未重部署。
+- 两专属工作区已删、无新源码提交、稳定执行器保留；最终完整证据审计PASS。未操作59、未补业务数据，不声称完整业务E2E或物理打印。
+- 证据：doc/tasks/20261202-release-completion-audit/release-result.json、page-acceptance.json、release-verification.md、execution-log.md；凭据私密原件不入Git。
