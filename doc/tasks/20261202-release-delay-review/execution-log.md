@@ -13,3 +13,12 @@
 - JOB-d642790fbc：running / build-complete-images，releaseTag=2026-12-02-16-34-34，error=null。前后端编译已结束，仍未进入测试服部署。
 - 修复证据：c748a41 探针修复38项测试及真实镜像通过并安装；516dafd 登录修复49项回归及真实登录通过并安装。首次冷启动超时根因未完全证实，保留不确定性。
 - GREEN: read-only release delay review -> PASS。消息、原任务日志与持久状态相互吻合；剩余步骤为镜像校验、封包、测试部署与验收。本核查无自有进程/worktree需收尾。
+
+## Follow-up: 校验超时原因
+- 用户需求：校验超时是什么原因。
+- 执行意图：只读git show c748a41^的旧实现、c748a41修复差异、实际result/observations及split-lifecycle证据；不运行诊断容器或干扰现有构建。
+- 直接原因：docker start --attach 命令总等待超过45秒，由subprocess.TimeoutExpired触发失败；不是报告内容比较得出失败。
+- 证据缺口：旧finally先删除原探针，TemporaryDirectory清理临时文件；没有原失败阶段/状态/时序证据，不能区分Docker启动、Java执行与attach/退出等待耗时。
+- 后续实测：原命令同镜像5.547秒exit3，容器运行约1.846秒；新探针start3.750秒、wait1.235秒，完整镜像检查21.234秒。均属于后续镜像诊断，不作为首次超时原因或新发布成功证明。
+- 已安装修复：启动命令120秒、退出等待45秒、真实容器退出码验证、失败清理前保存脱敏状态及时序。run_offline_probe与record_probe_failure代码交叉核对通过。
+- GREEN: timeout cause evidence review -> PASS；已明确直接机制、缺失原现场导致的未知底层原因和修复实际边界。本任务无自有进程/worktree待清理。
