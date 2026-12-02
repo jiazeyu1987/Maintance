@@ -1,0 +1,5 @@
+{
+  "file": "pages-test/menu-page-check.cjs",
+  "sha256": "a89a684283aa60c804f121ac27b1391ccf018a71a9dcb5258cfb6e912b3b5768",
+  "reason": "Expand actual role menu ancestors; scope profile menu to the opened avatar dropdown; persist all raw checks/observations"
+}

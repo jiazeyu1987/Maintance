@@ -1,0 +1,17 @@
+{
+  "environment": "test",
+  "commit": "82e01988789eadbbcf567637fcbb77ee17246f81",
+  "observedAt": "2026-12-02T13:22:25.668461+00:00",
+  "sha256": {
+    "20261202_bpm_lifecycle_handover": "07d79c41053c7f170abf3ffefb3e8685916a8a19708b5b56860260d19084e2bf",
+    "20261202_bpm_lifecycle_handover_domains": "8905aadc7cab5ae9beafbd00df9a8a244a1407723113a6ea2f1e7c901fcfedee",
+    "20261202_mes_process_navigation_permission_identity": "0e17a5e7b186c76b161c182f5a8a63a0ec87cdac8fb42d8bafb4ba5083409da6",
+    "20261202_system_tenant_common_menu": "280a7e2483223e17c7b9cec14a6d4e5bc0ebc15d911633b7dff9b8e045223a41"
+  },
+  "results": {
+    "20261202_bpm_lifecycle_handover": "TARGET_PREFLIGHT_PASS:20261202_bpm_lifecycle_handover",
+    "20261202_bpm_lifecycle_handover_domains": "TARGET_PREFLIGHT_PASS:20261202_bpm_lifecycle_handover_domains",
+    "20261202_mes_process_navigation_permission_identity": "TARGET_PREFLIGHT_PASS:20261202_mes_process_navigation_permission_identity",
+    "20261202_system_tenant_common_menu": "TARGET_PREFLIGHT_PASS:20261202_system_tenant_common_menu"
+  }
+}

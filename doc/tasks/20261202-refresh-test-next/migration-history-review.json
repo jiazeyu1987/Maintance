@@ -1,0 +1,38 @@
+{
+  "migrationId": "20261201_mes_process_navigation_grouping",
+  "previousRelease": "2026-12-02-16-34-34",
+  "sealed": [
+    {
+      "migrationId": "20261201_mes_process_navigation_grouping",
+      "file": "sql/mysql/20261201_mes_process_navigation_grouping.sql",
+      "sha256": "d4c560ce44c804bd6416a647151d712038695671d5cc7abda80dd5919819fb3e",
+      "type": "menu",
+      "allowedEnvironments": [
+        "test",
+        "backup",
+        "prod"
+      ],
+      "dependsOn": [
+        "20261130_mes_loss_reason_menu",
+        "20261026_rename_production_execution_menus"
+      ],
+      "riskLevel": "low",
+      "requiresTargetPreflight": true,
+      "supersedes": [],
+      "allowedPublishScopes": [],
+      "applyOrder": null,
+      "sessionProfile": "",
+      "approvedHook": "",
+      "resultAssertion": "",
+      "targetPreflight": {
+        "reference": "sql/mysql/target-preflight/20261201_mes_process_navigation_grouping.preflight.sql",
+        "sha256": "1e6b6d884cd6bdacca553e43c5cd8a4539fd781c9b458a7fcd1e413541efec63",
+        "readOnly": true
+      }
+    }
+  ],
+  "newGitSha256": "d0d6dd9f44a1541526a90e3f3439bd83c35fbd632e05a63b9a1c47e11482d458",
+  "newCheckoutCRLFSha256": "11a0e16394b35281ebf8b3729565465b7234eb517ee3ca5ea90ee5ffcfbe6d07",
+  "oldCheckoutCRLFSha256": "d4c560ce44c804bd6416a647151d712038695671d5cc7abda80dd5919819fb3e",
+  "semanticChange": true
+}
