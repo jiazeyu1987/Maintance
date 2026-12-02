@@ -122,6 +122,7 @@ class ArtifactGuardTest(unittest.TestCase):
                 return b''
             executor = SimpleNamespace(run=run)
             with patch('build_artifact_guard.subprocess.run', side_effect=subprocess.TimeoutExpired('probe',45)), \
+                    patch('offline_probe_diagnostics.capture', return_value={'status':'timeout'}), \
                     self.assertRaisesRegex(ValueError, 'timed out'):
                 function(executor, {'id':'job','releaseTag':'tag'}, {'id':'sha256:'+'b'*64}, root/'compiled.jar', root/'proof')
             probes = [c for c in commands if c[1] == 'create' and '--read-only' in c]

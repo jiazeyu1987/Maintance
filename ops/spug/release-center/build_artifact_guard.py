@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 import time
 import zipfile
+from offline_probe_diagnostics import ProbeEvidence, sanitize
 
 from executor import digest, require
 
@@ -80,38 +81,39 @@ def validate_offline_cli_report(report, binding, exit_code):
     require('updatedCount' not in report, 'Offline CLI must not report database updates')
 
 
-def record_probe_failure(path, probe, binding, trace):
-    """Retain only bounded state fields, never Docker/Java output or config."""
-    proof = dict(container=probe, binding=binding, trace=trace)
-    try:
-        inspected = subprocess.run(['docker', 'inspect', '--format', '{{json .State}}', probe],
-                                   capture_output=True, timeout=10)
-        require(inspected.returncode == 0, 'State inspection failed')
-        state = json.loads(inspected.stdout)
-        require(isinstance(state, dict), 'State inspection is invalid')
-        proof['state'] = {key: state[key] for key in
-                          ('Status', 'Running', 'ExitCode', 'OOMKilled', 'StartedAt', 'FinishedAt') if key in state}
-        proof['stateInspection'] = 'passed'
-    except (subprocess.TimeoutExpired, OSError, ValueError) as error:
-        # Diagnostic failure is explicit; the original probe still fails closed.
-        proof['stateInspection'] = type(error).__name__
-    Path(path).write_text(json.dumps(proof, indent=2), encoding='utf-8')
-
-
-def run_offline_probe(probe, trace=None):
+def run_offline_probe(probe, trace=None, evidence=None):
     """Separate daemon startup from bounded CLI execution; expose no raw logs."""
     for phase, timeout in (('start', 120), ('wait', 45)):
         started = time.monotonic()
         if trace is not None:
             trace['phase'] = phase
+        if evidence:
+            evidence.event(phase, 'started', timeoutSeconds=timeout)
         try:
             completed = subprocess.run(['docker', phase, probe], capture_output=True, timeout=timeout)
-        except subprocess.TimeoutExpired:
-            raise ValueError('Offline packaged CLI '+phase+' timed out; package was not sealed') from None
+        except subprocess.TimeoutExpired as timeout_error:
+            journal_error = ''
+            if evidence:
+                evidence.command_output(phase, timeout_error)
+                try:
+                    evidence.event(phase, 'timeout', timeoutSeconds=timeout)
+                except OSError as error:
+                    journal_error = '; evidence write failed: '+type(error).__name__
+            raise ValueError('Offline packaged CLI '+phase+' timed out; package was not sealed'+journal_error) from None
         finally:
             if trace is not None:
                 trace['elapsedSeconds'] = round(time.monotonic()-started, 3)
                 trace[phase+'Seconds'] = trace['elapsedSeconds']
+        if evidence:
+            evidence.command_output(phase, completed)
+            try:
+                evidence.event(phase, 'finished', commandExitCode=completed.returncode,
+                               commandSeconds=round(time.monotonic()-started, 3))
+            except OSError as error:
+                if completed.returncode:
+                    raise ValueError('Offline packaged CLI Docker '+phase+
+                        ' failed; package was not sealed; evidence write failed: '+type(error).__name__) from None
+                raise
         require(completed.returncode == 0, 'Offline packaged CLI Docker '+phase+' failed; package was not sealed')
     # docker wait itself exits zero even when the contained Java command fails.
     value = completed.stdout.strip()
@@ -159,19 +161,58 @@ def verify_backend_image(executor, job, image, source_jar, evidence_root):
         probe = executor.run(command, timeout=30).decode().strip()
         require(probe, 'Offline CLI probe container was not created')
         trace = {}
+        evidence = ProbeEvidence(evidence_root/(root.name+'-diagnostics.json'), probe, binding)
+        failure = None
+        evidence_error = None
+        cleanup_error = None
+        # Publish a stable location before starting Java; no output or credentials go into job history.
         try:
+            evidence.event('probe', 'created')
+            if hasattr(executor, 'log'):
+                executor.log(job, 'Offline CLI diagnostic evidence: '+str(evidence.path))
+            exit_code = run_offline_probe(probe, trace, evidence)
+            evidence.data['containerExitCode'] = exit_code
+            trace['phase'] = 'report'
+            evidence.event('report', 'started')
+            require(report_file.is_file(), 'Offline packaged CLI did not produce its report')
+            require(report_file.stat().st_size <= 65536, 'Offline packaged CLI report exceeds size limit')
             try:
-                exit_code = run_offline_probe(probe, trace)
-            except (ValueError, OSError):
-                record_probe_failure(evidence_root/(root.name+'-failure.json'), probe, binding, trace)
-                raise
+                report = json.loads(report_file.read_text(encoding='utf-8'))
+            except (ValueError, UnicodeError):
+                raise ValueError('Offline packaged CLI report is invalid') from None
+            validate_offline_cli_report(report, binding, exit_code)
+            evidence.data['report'] = {key: report[key] for key in
+                ('schemaVersion', 'mode', 'status', 'errorCode')}
+            evidence.event('report', 'passed')
+            evidence.state('stateAtCompletion', time.monotonic()+5)
+        except Exception as error:
+            failure = error
+            try:
+                evidence.failure(error, trace)
+            except Exception as diagnostic_error:
+                evidence_error = type(diagnostic_error).__name__
         finally:
-            executor.run(['docker', 'rm', '--force', probe], timeout=30)
-        require(report_file.is_file(), 'Offline packaged CLI did not produce its report')
-        try:
-            report = json.loads(report_file.read_text(encoding='utf-8'))
-        except (ValueError, UnicodeError):
-            raise ValueError('Offline packaged CLI report is invalid') from None
-        validate_offline_cli_report(report, binding, exit_code)
+            try:
+                executor.run(['docker', 'rm', '--force', probe], timeout=30)
+                evidence.data['cleanup'] = {'status':'passed'}
+            except Exception as error:
+                cleanup_error = type(error).__name__
+                evidence.data['cleanup'] = dict(status='failed', errorType=cleanup_error)
+            try:
+                evidence.data['trace'] = dict(trace)
+                evidence.event('cleanup', evidence.data['cleanup']['status'])
+            except Exception as error:
+                evidence_error = type(error).__name__
+        if failure or cleanup_error or evidence_error:
+            # Keep the primary cause even when diagnostics or cleanup also fails.
+            reason = sanitize(str(failure)) if isinstance(failure, ValueError) else (
+                'Offline CLI probe '+type(failure).__name__ if failure else 'Offline CLI cleanup/evidence failed')
+            detail = '; diagnostic evidence: '+str(evidence.path)
+            if evidence_error:
+                detail += '; evidence collection/write failed: '+evidence_error
+            if cleanup_error:
+                detail += '; container cleanup failed: '+cleanup_error
+            raise ValueError(reason+detail) from None
         return dict(result, imageId=image['id'], offlineCli='passed', network='none', databaseCredentials=False,
-                    probeBinding=binding, expectedExitCode=3, probeTiming=trace)
+                    probeBinding=binding, expectedExitCode=3, probeTiming=trace,
+                    diagnosticEvidence=str(evidence.path))
