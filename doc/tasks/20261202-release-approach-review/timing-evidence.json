@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 1,
+  "releaseTag": "2026-12-02-09-24-50",
+  "timezone": "Asia/Shanghai",
+  "collectedAt": "2026-12-02T11:37:35.003847+08:00",
+  "cutoffAt": "2026-12-02T11:36:49.849153+08:00",
+  "source": "read-only local release_state SQLite; step-start log intervals",
+  "jobs": [
+    {
+      "id": "JOB-e18ba6a089",
+      "action": "build-release",
+      "status": "failed",
+      "createdAt": "2026-12-02-09-20-41",
+      "finishedAt": "2026-12-02-10-40-18",
+      "currentStep": "publish-original-package-to-nas",
+      "steps": [
+        {
+          "startedAt": "2026-12-02-09-21-58",
+          "name": "check-committed-release-contract"
+        },
+        {
+          "startedAt": "2026-12-02-09-22-27",
+          "name": "capture-saved-gxp-mode"
+        },
+        {
+          "startedAt": "2026-12-02-09-24-11",
+          "name": "check-local-build-storage"
+        },
+        {
+          "startedAt": "2026-12-02-09-24-37",
+          "name": "authenticate-package-storage"
+        },
+        {
+          "startedAt": "2026-12-02-09-25-04",
+          "name": "freeze-source"
+        },
+        {
+          "startedAt": "2026-12-02-09-26-41",
+          "name": "migration-policy-and-history"
+        },
+        {
+          "startedAt": "2026-12-02-09-27-58",
+          "name": "compile-backend"
+        },
+        {
+          "startedAt": "2026-12-02-09-36-31",
+          "name": "install-frontend-dependencies"
+        },
+        {
+          "startedAt": "2026-12-02-09-41-11",
+          "name": "compile-frontend"
+        },
+        {
+          "startedAt": "2026-12-02-09-55-51",
+          "name": "build-complete-images"
+        },
+        {
+          "startedAt": "2026-12-02-10-05-31",
+          "name": "verify-image-release-identity"
+        },
+        {
+          "startedAt": "2026-12-02-10-06-17",
+          "name": "verify-packaged-backend-contract"
+        },
+        {
+          "startedAt": "2026-12-02-10-08-39",
+          "name": "export-original-package"
+        },
+        {
+          "startedAt": "2026-12-02-10-13-04",
+          "name": "publish-original-package-to-nas"
+        }
+      ]
+    },
+    {
+      "id": "JOB-15499ef5aa",
+      "action": "resolve-task",
+      "status": "succeeded",
+      "createdAt": "2026-12-02-10-41-43",
+      "finishedAt": "2026-12-02-10-45-37",
+      "currentStep": "republish-original-package-to-nas",
+      "steps": [
+        {
+          "startedAt": "2026-12-02-10-43-03",
+          "name": "verify-original-sealed-package"
+        },
+        {
+          "startedAt": "2026-12-02-10-44-06",
+          "name": "republish-original-package-to-nas"
+        }
+      ]
+    },
+    {
+      "id": "JOB-d4b441d410",
+      "action": "check-prerequisites",
+      "status": "succeeded",
+      "createdAt": "2026-12-02-10-46-43",
+      "finishedAt": "2026-12-02-10-53-19",
+      "currentStep": "目标起点、迁移计划与已验证升级路径",
+      "steps": [
+        {
+          "startedAt": "2026-12-02-10-47-55",
+          "name": "发布包原件及全部摘要"
+        },
+        {
+          "startedAt": "2026-12-02-10-48-28",
+          "name": "NAS 发布目录认证及读写"
+        },
+        {
+          "startedAt": "2026-12-02-10-49-02",
+          "name": "所选操作的流程前置条件"
+        },
+        {
+          "startedAt": "2026-12-02-10-49-43",
+          "name": "SSH、SCP 工具及连接配置"
+        },
+        {
+          "startedAt": "2026-12-02-10-50-15",
+          "name": "测试服：SSH、程序版本与数据库状态读取"
+        },
+        {
+          "startedAt": "2026-12-02-10-51-35",
+          "name": "测试服：前后端健康与维护状态"
+        },
+        {
+          "startedAt": "2026-12-02-10-52-10",
+          "name": "测试服：发布空间与资源前置条件"
+        },
+        {
+          "startedAt": "2026-12-02-10-53-01",
+          "name": "目标起点、迁移计划与已验证升级路径"
+        }
+      ]
+    },
+    {
+      "id": "JOB-01425529b5",
+      "action": "publish-test",
+      "status": "running",
+      "createdAt": "2026-12-02-11-00-48",
+      "finishedAt": null,
+      "currentStep": "remote-deploy-starting-side-effects",
+      "steps": [
+        {
+          "startedAt": "2026-12-02-11-02-03",
+          "name": "verify-package"
+        },
+        {
+          "startedAt": "2026-12-02-11-02-34",
+          "name": "check-target-origin"
+        },
+        {
+          "startedAt": "2026-12-02-11-04-41",
+          "name": "check-migration-plan"
+        },
+        {
+          "startedAt": "2026-12-02-11-05-41",
+          "name": "prepare-original-package"
+        },
+        {
+          "startedAt": "2026-12-02-11-07-09",
+          "name": "check-executor-acceptance-ingress"
+        },
+        {
+          "startedAt": "2026-12-02-11-08-27",
+          "name": "remote-deploy-starting-side-effects"
+        }
+      ]
+    }
+  ],
+  "schedulerPause": {
+    "startedAt": "2026-12-02T02:54:43.990Z",
+    "endedAt": "2026-12-02T02:54:54.310Z",
+    "status": "NEEDS_REVIEW"
+  },
+  "drainObservations": [
+    {
+      "observedAt": "2026-12-02T02:55:39.017459+00:00",
+      "transactions": "1",
+      "fired": "0",
+      "enabled": "0"
+    },
+    {
+      "observedAt": "2026-12-02T02:56:32.438299+00:00",
+      "transactions": "1",
+      "fired": "0",
+      "enabled": "0"
+    },
+    {
+      "observedAt": "2026-12-02T03:00:15.663768+00:00",
+      "transactions": "0",
+      "fired": "0",
+      "enabled": "0"
+    }
+  ],
+  "remoteProgress": {
+    "observedAt": "2026-12-02T11:32:54.072075+08:00",
+    "operations": [
+      {
+        "operationId": "OP-79ddabcf5f39e358df91",
+        "action": "deploy",
+        "startedAt": "2026-12-02T03:08:59.394362+00:00",
+        "finishedAt": null,
+        "status": "running"
+      }
+    ],
+    "containers": {
+      "backend": {
+        "running": true,
+        "candidateImage": true
+      },
+      "frontend": {
+        "running": false,
+        "candidateImage": true
+      }
+    },
+    "contracts": [
+      {
+        "phase": "after-migrations",
+        "scope": "all",
+        "status": "PASS"
+      },
+      {
+        "phase": "prospective-precheck",
+        "scope": "selected",
+        "status": "PASS"
+      },
+      {
+        "phase": "prospective-readiness",
+        "scope": "all",
+        "status": "PASS"
+      },
+      {
+        "phase": "prospective-precheck",
+        "scope": "selected",
+        "status": "PASS"
+      }
+    ]
+  }
+}
