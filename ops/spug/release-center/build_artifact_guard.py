@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import subprocess
 import tempfile
+import time
 import zipfile
 
 from executor import digest, require
@@ -79,6 +80,47 @@ def validate_offline_cli_report(report, binding, exit_code):
     require('updatedCount' not in report, 'Offline CLI must not report database updates')
 
 
+def record_probe_failure(path, probe, binding, trace):
+    """Retain only bounded state fields, never Docker/Java output or config."""
+    proof = dict(container=probe, binding=binding, trace=trace)
+    try:
+        inspected = subprocess.run(['docker', 'inspect', '--format', '{{json .State}}', probe],
+                                   capture_output=True, timeout=10)
+        require(inspected.returncode == 0, 'State inspection failed')
+        state = json.loads(inspected.stdout)
+        require(isinstance(state, dict), 'State inspection is invalid')
+        proof['state'] = {key: state[key] for key in
+                          ('Status', 'Running', 'ExitCode', 'OOMKilled', 'StartedAt', 'FinishedAt') if key in state}
+        proof['stateInspection'] = 'passed'
+    except (subprocess.TimeoutExpired, OSError, ValueError) as error:
+        # Diagnostic failure is explicit; the original probe still fails closed.
+        proof['stateInspection'] = type(error).__name__
+    Path(path).write_text(json.dumps(proof, indent=2), encoding='utf-8')
+
+
+def run_offline_probe(probe, trace=None):
+    """Separate daemon startup from bounded CLI execution; expose no raw logs."""
+    for phase, timeout in (('start', 120), ('wait', 45)):
+        started = time.monotonic()
+        if trace is not None:
+            trace['phase'] = phase
+        try:
+            completed = subprocess.run(['docker', phase, probe], capture_output=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            raise ValueError('Offline packaged CLI '+phase+' timed out; package was not sealed') from None
+        finally:
+            if trace is not None:
+                trace['elapsedSeconds'] = round(time.monotonic()-started, 3)
+                trace[phase+'Seconds'] = trace['elapsedSeconds']
+        require(completed.returncode == 0, 'Offline packaged CLI Docker '+phase+' failed; package was not sealed')
+    # docker wait itself exits zero even when the contained Java command fails.
+    value = completed.stdout.strip()
+    require(value.isdigit() and len(value) <= 3, 'Offline packaged CLI exit status is invalid')
+    exit_code = int(value)
+    require(exit_code <= 255, 'Offline packaged CLI exit status is invalid')
+    return exit_code
+
+
 def verify_backend_image(executor, job, image, source_jar, evidence_root):
     """Inspect bytes from the real image and exercise its Java with no network.
 
@@ -116,11 +158,13 @@ def verify_backend_image(executor, job, image, source_jar, evidence_root):
         # Never copy raw Java/Docker output into public job errors.
         probe = executor.run(command, timeout=30).decode().strip()
         require(probe, 'Offline CLI probe container was not created')
+        trace = {}
         try:
             try:
-                completed = subprocess.run(['docker', 'start', '--attach', probe], capture_output=True, timeout=45)
-            except subprocess.TimeoutExpired:
-                raise ValueError('Offline packaged CLI timed out; package was not sealed') from None
+                exit_code = run_offline_probe(probe, trace)
+            except (ValueError, OSError):
+                record_probe_failure(evidence_root/(root.name+'-failure.json'), probe, binding, trace)
+                raise
         finally:
             executor.run(['docker', 'rm', '--force', probe], timeout=30)
         require(report_file.is_file(), 'Offline packaged CLI did not produce its report')
@@ -128,6 +172,6 @@ def verify_backend_image(executor, job, image, source_jar, evidence_root):
             report = json.loads(report_file.read_text(encoding='utf-8'))
         except (ValueError, UnicodeError):
             raise ValueError('Offline packaged CLI report is invalid') from None
-        validate_offline_cli_report(report, binding, completed.returncode)
+        validate_offline_cli_report(report, binding, exit_code)
         return dict(result, imageId=image['id'], offlineCli='passed', network='none', databaseCredentials=False,
-                    probeBinding=binding, expectedExitCode=3)
+                    probeBinding=binding, expectedExitCode=3, probeTiming=trace)
