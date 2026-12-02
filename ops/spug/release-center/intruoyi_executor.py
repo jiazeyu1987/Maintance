@@ -78,7 +78,7 @@ def backup_rehearsal_schema(package, observation):
 from rollback_mixin import RollbackMixin
 
 class _IntRuoyiExecutor(Executor):
-    TECHNICAL_ACTIONS = {'mark-tested':'test','accept-rehearsal':'rehearsal','verify-prod':'prod','verify-backup':'backup'}
+    TECHNICAL_ACTIONS = {'mark-tested':'test','verify-test':'test','accept-rehearsal':'rehearsal','verify-prod':'prod','verify-backup':'backup'}
 
     def run(self, args, data=None, cwd=None, timeout=900, env=None):
         if self.c.get('executionMode') == 'windows-service' and Path(args[0]).name.lower() in ('git', 'git.exe'):
@@ -290,6 +290,10 @@ class _IntRuoyiExecutor(Executor):
                 self.state['environments'][env] = dict(opened, observedAt=stamp(), baselineStatus='registered', maintenanceUnknown=False)
                 technical['opening'] = {'status':'passed'}
             stage = {'test':'tested','rehearsal':'rehearsal-passed','prod':'prod-deployed','backup':'backup-deployed'}[env]
+            if job['action'] == 'verify-test':
+                # A test-only recheck records technical evidence without granting
+                # the explicit tested stage required for later promotion.
+                stage = 'test-deployed'
             if opening:
                 stage = 'prod-accepted' if env == 'prod' else 'completed'
             if env == 'rehearsal':

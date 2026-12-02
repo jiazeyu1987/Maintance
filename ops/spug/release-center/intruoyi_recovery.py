@@ -5,7 +5,8 @@ import threading
 
 from executor import require, stamp
 
-RECOVERY_ACTIONS = frozenset(('inspect-release-recovery','recover-release','accept-recovery','verify-prod','verify-backup'))
+TECHNICAL_TARGETS = {'verify-test':'test','verify-prod':'prod','verify-backup':'backup'}
+RECOVERY_ACTIONS = frozenset(('inspect-release-recovery','recover-release','accept-recovery',*TECHNICAL_TARGETS))
 DEPLOYMENTS = {'publish-test':'test','promote-prod':'prod','promote-backup':'backup'}
 
 
@@ -33,8 +34,8 @@ def submit_recovery(executor, action, payload, actor):
         require(not any(j['status']=='running' for j in executor.state['jobs']), 'Another task is still executing')
         package,_ = executor.manifest(payload.get('releaseTag'))
         require(not package.get('baseline'), 'A baseline cannot be recovered as a deployment')
-        if action in ('verify-prod','verify-backup'):
-            env = 'prod' if action == 'verify-prod' else 'backup'
+        if action in TECHNICAL_TARGETS:
+            env = TECHNICAL_TARGETS[action]
             require(package['stage'] == env+'-deployed' and not package.get('abandoned'), 'Pending formal deployment required')
             require(not executor.state['environments'][env].get('recoveryPending'), 'Recovery is awaiting acceptance')
             require(package.get('outcomes',{}).get(env,{}).get('deployment',{}).get('status') == 'succeeded',
@@ -81,7 +82,7 @@ def execute_recovery(executor,job):
         executor.log(job,'Started '+job['action'])
         package,manifest=executor.package(job['releaseTag'])
         action=job['action']
-        if action in ('verify-prod','verify-backup'):
+        if action in TECHNICAL_TARGETS:
             executor.verify_technical(env,package,manifest,job)
         else:
             original=original_deployment(executor,package,job['payload'])

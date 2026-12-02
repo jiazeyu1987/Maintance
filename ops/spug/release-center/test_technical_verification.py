@@ -13,6 +13,49 @@ from intruoyi_login import LoginVerificationError
 
 
 class TechnicalVerificationTest(unittest.TestCase):
+    def test_test_only_recheck_preserves_failure_without_granting_promotion(self):
+        self.login.side_effect=LoginVerificationError('Login evidence unavailable')
+        original=self.run_action('publish-test')
+        self.assertEqual(original['status'],'failed')
+        self.assertEqual(self.package['stage'],'test-deployed')
+        self.login.side_effect=lambda config,target,evidence,binding:dict(status='passed',authenticated=True,binding=binding)
+        self.executor.deploy.reset_mock()
+        recheck=self.run_action('verify-test')
+        self.assertEqual(recheck['status'],'succeeded')
+        self.assertEqual(recheck['target'],'test')
+        self.assertEqual(self.package['stage'],'test-deployed')
+        self.assertEqual(original['status'],'failed')
+        self.assertEqual(original['reconciledBy'],recheck['id'])
+        self.assertTrue(self.executor.technical_passed(self.package,'test'))
+        self.executor.deploy.assert_not_called()
+        self.executor.maintenance.assert_not_called()
+        self.executor.runtime.call.assert_not_called()
+        with self.assertRaises(ValueError):
+            self.run_action('promote-prod')
+        from test_direct_release import POLICY
+        self.executor.c['releaseWorkflow']=dict(POLICY)
+        with self.assertRaises(ValueError):
+            self.run_action('promote-prod')
+
+    def test_test_only_recheck_requires_deployed_stage_and_complete_original_deployment(self):
+        with self.assertRaises(ValueError):
+            self.run_action('verify-test')
+        self.package['stage']='test-deployed'
+        with self.assertRaisesRegex(ValueError,'Completed deployment'):
+            self.run_action('verify-test')
+
+    def test_test_only_failed_login_stays_failed_and_unrelated_failure_blocks(self):
+        self.login.side_effect=LoginVerificationError('Login failed')
+        original=self.run_action('publish-test')
+        retry=self.run_action('verify-test')
+        self.assertEqual(retry['status'],'failed')
+        self.assertNotIn('reconciledBy',original)
+        self.assertEqual(self.package['stage'],'test-deployed')
+        self.executor.state['jobs'].append(dict(id='unknown',requestId='unknown',status='failed',
+            action='publish-test',releaseTag=self.tag,target='test'))
+        with self.assertRaisesRegex(ValueError,'Unresolved failure'):
+            self.run_action('verify-test')
+
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
