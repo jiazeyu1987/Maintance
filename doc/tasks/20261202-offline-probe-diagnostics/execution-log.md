@@ -1,0 +1,32 @@
+# Execution Log
+
+- 用户需求：在必要位置增加日志，以后可以知道校验超时原因。
+- 初始范围：维护仓离线镜像探针诊断，先独立工作区实现测试；不干扰当前构建，不操作远端。
+- Bootstrap：UTF-8读取AGENTS、前序completed任务、experience-index和powershell-memory。
+- Worktree：原生工具创建因git config discovery 60秒超时失败；确认未创建同任务登记后，标准git worktree add -b codex/offline-probe-diagnostics-20261202 C:/SpugHandoff/release/maint-probe-diagnostics-20261202 f8504ac成功。初始status干净。
+- 设计：持久JSON时间线；原容器state/启动退出时间/OOM、受限脱敏stdout/stderr；仅匹配原image且PID1入口java的运行中探针请求SIGQUIT线程栈，再读取日志。诊断采集总预算20秒，单次命令及输出大小有界。原错误、诊断失败、清理失败分别保存，不改变原120/45秒预算。Oracle Java诊断文档确认SIGQUIT打印线程栈并继续运行，实际隔离JVM验证仍必须执行。
+- BDD: timeout evidence -> Given an identity-bound offline container, When startup or exit waiting times out, Then persist phase timings, pre-cleanup state, bounded program output and available thread evidence before exact cleanup; original failure remains explicit.
+- BDD: invalid result -> Given a container exits but its exit/report contract fails, When verification rejects it, Then persistent evidence explains the exit/report reason and survives temporary directory removal.
+- BDD: diagnostics fail -> Given Docker diagnostic or storage errors, When collecting failure evidence, Then expose collection failures and preserve the original verifier failure; never report success.
+- RED: python -X utf8 -B -m unittest test_probe_diagnostics -> FAIL 7子场景，缺offline_probe_diagnostics模块。
+- GREEN初轮：新增6方法通过；追加磁盘写失败覆盖原timeout场景RED，证明原timeout会被OSError替代，随后修正为同时报告原timeout与evidence write failed。
+- 真实验证前：GREEN: experience-preflight -> PASS。仅本任务独立worktree与本地临时无网络/只读/无凭据Java探针，使用既有实际镜像；精确容器ID清理，线程信号只作用于绑定镜像且入口为java的自有探针。无业务应用启动、无远端操作。
+- RED追加：Docker非零退出输出原本未持久保存，commands字段缺失；修复为分阶段记录脱敏stdout/stderr与退出码。另证实phase journal写失败会以OSError覆盖Docker原失败，追加失败测试后修正，原失败和写失败同时暴露。
+- GREEN / REGRESSION：在独立worktree的ops/spug/release-center运行Python312-3.12.14/python.exe -X utf8 -B -m unittest test_probe_diagnostics test_offline_probe_lifecycle test_build_recurrence_guards test_intruoyi_build test_release_precheck，57 tests PASS，6.369秒。
+- GREEN真实最终代码：python -X utf8 -B verify_probe_diagnostics_docker.py --image intruoyi-backend:2026-12-02-14-21-43 --jar C:/SpugHandoff/release/state/packages/2026-12-02-14-21-43/build-context/app.jar --evidence C:/SpugHandoff/release/private/offline-probe-diagnostics-20261202/final，PASS。正常路径exit3、真实wait45超时、线程栈及main调用位置、信号后Java仍运行、敏感哨兵脱敏、原探针清理均通过。
+- 安装预检：SQLite mode=ro只读核JOB-de001b6889仍running；稳定目录offline_probe_diagnostics.py不存在。BLOCKER: activation-preflight -> active publish-test job，安装/重启不执行。源码验证与安装状态独立记录，已向用户说明。
+- 融合预检：GREEN: experience-preflight -> PASS。提交只含本任务8个源码/测试/经验文档；主工作区无这些路径的未提交修改，无已暂存内容。保存其他任务dirty/untracked，融合后在独立worktree验证相同提交，清理只操作本任务明确路径和分支。
+- 实现提交：5f1708cd37f81d11a13ce3353ac6a4f8b3951233（8文件），git diff --cached --check PASS，提交后普通/ignored状态为空。
+- 融合：主工作区int_main从f8504ac快进到5f1708c；目标8路径无本地改动，未暂存无关内容。融合后独立worktree运行同一57项测试PASS（5.605秒）。状态ready_for_closeout。
+- 清理预检：GREEN: experience-preflight -> PASS。待删路径固定C:/SpugHandoff/release/maint-probe-diagnostics-20261202，登记分支codex/offline-probe-diagnostics-20261202，HEAD5f1708c已融合int_main且验证通过；本任务命令均已退出，无需恢复控制台；外部回执位于本任务worktree-cleanup.json。执行正式integration_worktree_cleanup入口，不使用强制递归删除。
+- 首次清理被process consumer门禁拦截，目录保留：调用PowerShell自身inline命令参数包含目标绝对路径，被识别为消费者。只读核对匹配进程均为本次检查的pwsh/python，cwd均在主仓，未发现工作区长期消费者。改为在任务目录保存同参数调用入口，父shell仅传入口路径；保持原消费者/归属/源码检查全部生效，不修改清理器、不停止进程。
+- 开发worktree清理PASS：5482受控文件核验、Git移除exit0、登记与物理目录均不存在，结果见worktree-cleanup-result.json。
+- 安装重新准入：10:54:24 UTC本机SQLite已无running/queued；原JOB-de001b6889为failed（仅安装空闲依据，不是发布成功）。唯一普通执行器PID34624/create1796200019.395811，唯一子进程conhost，无活动任务进程。新建仅用于安装的临时worktree检出已验证5f1708c；只从该提交安装2个文件，保留原配置/历史/其它源文件。安装前再次核空闲与进程身份，原失败历史不重写。
+- 安装worktree：C:/SpugHandoff/release/maint-probe-log-install-20261202，detached5f1708c，无新提交，git status干净。安装命令为python -X utf8 -B doc/tasks/20261202-offline-probe-diagnostics/install-committed-diagnostics.py --apply；预检模式已PASS（installation-plan.json）。首次预检因实际listenHost=0.0.0.0被过严的127.0.0.1断言拒绝，无写入；只读核明确为通配监听后仍固定以127.0.0.1访问本机接口，未改配置。
+- GREEN: experience-preflight -> PASS。只更新已验证2文件；PID/创建时间/稳定目录/唯一conhost/无活动任务、候选与原文件内容、545源文件pins、私密目录ACL（当前用户/SYSTEM/Administrators）及本机认证identity均通过。再次空闲核对后，暂停接收并复核payload再停止原进程，原位置CREATE_NO_WINDOW启动，配置和历史原件只存私密目录。未操作远端服务或其他任务工作区。
+- 首次安装FAIL：Windows PowerShell5在当前环境无法加载Microsoft.PowerShell.Security（只读Get-ExecutionPolicy复核同类模块错误）；原guard逐字节未改、新模块不存在，替换未发生，执行器已在原稳定目录恢复（PID29516/create1796210470.7957172）。暂存两文件按候选SHA核对后移动到原私密备份保留，未丢弃失败记录。
+- 修正操作入口为当前已验证PowerShell7（Get-Acl可用），安装脚本补保存替换stdout/stderr至私密目录；不改宿主执行策略或全局模块配置。使用新install-pwsh私密目录及当前PID重新进行完整预检，原失败备份保持。GREEN: experience-preflight -> PASS，仅在重核空闲、原文件、配置和历史后继续安装。
+- INSTALL GREEN：PID70704/create1796210797.1759722，原稳定入口及参数/环境，认证identity与原一致；2文件内容SHA与5f1708c一致，配置/payload逐字节保持、其它544文件保持。详见installation-result.json。安装原件仅私存install-pwsh目录。
+- INSTALLED VERIFICATION：隔离安装worktree运行候选test_probe_diagnostics/test_offline_probe_lifecycle，显式从稳定目录导入已安装build_artifact_guard/offline_probe_diagnostics，13 tests PASS、0 skip，installed-verification.json记录实际SHA。无业务发布任务创建。
+- GREEN: experience-preflight -> PASS。安装worktree固定detached5f1708c，无新增提交，源码已融合且实际安装验证通过；唯一长期执行器cwd是稳定source目录，非待删worktree。通过正式cleanup_build_worktree核归属/完整性/消费者后删除，仅清理本任务安装checkout，持久保存检查点和最终回执。
+- 安装worktree清理PASS：5482受控文件、Git exit0、无残留、登记/物理目录不存在、producedNewCommits=false，install-worktree-cleanup-result.json。开发与安装两个自有worktree均清理完成，长期执行器稳定路径已恢复；任务completed，最终任务记录单独提交。未修改历史失败或执行远端发布操作。

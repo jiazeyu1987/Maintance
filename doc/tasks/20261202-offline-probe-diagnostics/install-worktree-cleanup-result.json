@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "path": "C:\\SpugHandoff\\release\\maint-probe-log-install-20261202",
+  "commit": "5f1708cd37f81d11a13ce3353ac6a4f8b3951233",
+  "verifiedTrackedFiles": 5482,
+  "gitRemovalExitCode": 0,
+  "residualRemoved": false,
+  "ownershipVerified": true,
+  "generatedLinksDetached": 0,
+  "registeredAfter": false,
+  "physicalPathExists": false,
+  "producedNewCommits": false
+}

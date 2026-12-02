@@ -1,0 +1,7 @@
+{
+  "status": "failed-retained",
+  "cause": "Windows PowerShell 5 cannot load Microsoft.PowerShell.Security in this process environment",
+  "installedSourceUnchanged": true,
+  "stagedFilesRetained": true,
+  "originalRuntimeRestoredPid": 29516
+}

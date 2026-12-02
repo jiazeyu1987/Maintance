@@ -6339,3 +6339,11 @@ Runtime clarification: user asked whether agent can start it directly. Checked e
 - 原构建清理超时由15499原包续办；正式78497独立登录取证失败由5f0ec技术复核及974b9正式开放核销，失败记录保留，未重部署。
 - 两专属工作区已删、无新源码提交、稳定执行器保留；最终完整证据审计PASS。未操作59、未补业务数据，不声称完整业务E2E或物理打印。
 - 证据：doc/tasks/20261202-release-completion-audit/release-result.json、page-acceptance.json、release-verification.md、execution-log.md；凭据私密原件不入Git。
+
+## 2026-12-02 offline-probe-diagnostics
+
+- 用户需求：增加日志，以后能够分析离线校验超时原因。
+- 执行意图：隔离worktree实现持久阶段/状态/脱敏输出/Java线程栈证据，保留原失败并精确清理自有探针。
+- 验证：57项回归通过，真实Docker正常exit3和实际wait45秒超时通过，线程位置/脱敏/清理验证通过；已安装代码13项针对验证通过。
+- 生效：等待活动任务终态后安装5f1708c的2文件，本机执行器PID70704正常；配置/历史逐字节及其他544文件保持。首次PowerShell5模块失败原件保留，改用已验证PowerShell7完成。未执行远端操作。
+- 收尾：实现已融合int_main，开发/安装两个自有worktree均删除，任务completed；证据doc/tasks/20261202-offline-probe-diagnostics/。

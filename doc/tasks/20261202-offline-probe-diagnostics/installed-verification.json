@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "tests": 13,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "installedModules": {
+    "build_artifact_guard.py": "4efc8af2bdb0e612cf8459cdccbb54d9475462bb133ae7df813db142b558ebd8",
+    "offline_probe_diagnostics.py": "1e5fb238993018540b785a9e79785d132ba719efa5fd061b7858b45f1538d587"
+  }
+}
