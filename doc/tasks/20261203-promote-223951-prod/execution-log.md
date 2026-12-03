@@ -1,0 +1,33 @@
+# 执行记录
+
+- GREEN: restore original7 via realUI -> PASS; all36 inventory retained, exact changed==restored IDs, seven raw observations individually reviewed. Final runtime and verify-final.py -> PASS: actual dual images/manifest/env/source identity, UP200, maintenancefalse, source/opening pendingfalse, three phases all10 contracts, raw page evidence hashes. Status ready_for_closeout.
+- GREEN: experience-preflight -> PASS for owned maintenance worktree cleanup only. No new commits, no builds performed this round (original sealed package promoted). Execution cwd was C:/SpugHandoff/release/prod-223951-20261203 for actions.py check-prerequisites/promote-prod/accept-prod, menu-page-check.cjs, print-page-check.cjs, scheduler-control.cjs, progress/runtime/final verification. Cleanup uses formal cleanup_build_worktree from stable main cwd, validates clean tracked bytes/ownership/no consumers and removes only owned path; no slots or servers started locally.
+
+- GREEN: accept-prod JOB-f914e35d37 -> succeeded; public realUI nine page checks and four print checks PASS_WITH_OBSERVATIONS. Actual public raw events reviewed (menu10, print5); screenshots inspected and excluded signature initialization warning retained. GREEN: experience-preflight -> PASS for restoring only original7 scheduler IDs via realUI and private receipt; no originally paused job enabled.
+
+- GREEN: opening OP-597ff8915df82af27cf9 -> succeeded/stopped00:50:54Z; backend/frontend running exact candidate; before-backend-open and before-public-open all10 PASS same manifest/catalog. GREEN: experience-preflight -> PASS for same predeclared public readonly page and print authentication checks; do not expand to physical printing or business writes.
+
+- GREEN: accept-prod submitted once -> JOB-f914e35d37; verified package and technical checks progressed to open-business; remote opening OP-597ff8915df82af27cf9 running with before-backend-open all10 PASS. Readonly observer initially required nonexistent accept-prod.target and failed KeyError before SSH; corrected private observer to require action+exact tag+verified prod host, no runtime/state mutation or second submission.
+
+- GREEN: promote-prod JOB-d518e78825 -> succeeded; maintenance nine page checks plus four print checks PASS_WITH_OBSERVATIONS. Raw screenshots inspected: release dialog exact223951/source82e, print authenticated service connected; visible signature-image Network Error belongs to predeclared blocked POST, excluded scope retained. Individual observations reviewed and raw hashes bound in pages-prod-maintenance/*.review.json. GREEN: experience-preflight -> PASS for one accept-prod with truthful scope note, explicit user authorization, original7 paused and same package unchanged.
+
+- GREEN: deploy OP-cd9243050532478568e6 -> succeeded/stopped at00:38:09Z; job advanced technical-version. GREEN: experience-preflight -> PASS for predeclared maintenance readonly realUI acceptance (nine page checks and print authentication only), exact tag/source, no business writes or physical printing.
+
+- GREEN: remote deploy OP-cd9243050532478568e6 -> running; prospective-readiness and after-migrations full ten contracts PASS, same canonical manifest70ef/catalog773f. Candidate backend running and starting; maintenance remains enabled. No public acceptance claimed while backend health is not yet UP.
+
+- GREEN: promote-prod submitted once -> JOB-d518e78825 running; submission response succeeded. Original same223951 package verified, stage advanced verify-package -> check-target-origin. Original7 schedulers remain paused; maintenance and public realUI/full runtime checks required before restore and closeout.
+
+- GREEN: real scheduler pause -> all36 inventory and exact original7 IDs5624/5623/5621/5620/5610/5609/5601 paused/readback. Seven observations read individually: analytics2, predeclared nonrequired workbench3, cosmetic external avatar502+console2; no required failure. Fresh drain00:26:16Z fired0/runsEmpty/trx0/enabled0. GREEN: experience-preflight -> PASS for one same-package promote-prod after fresh drain recheck and formal prerequisites succeeded; explicit user PROD authorization and unchanged external recovery policy retained. Do not duplicate if HTTP times out; inspect original requestId.
+
+- GREEN: prod prerequisites JOB-d46f726d3a -> succeeded, same223951. Initial HTTP timeout did not mean job failure, original retained and no duplicate. GREEN: experience-preflight -> PASS for real prod infra/job UI exact original enabled inventory pause; baseline authentication reviewed, helpers pinned and syntax checked, private receipt before mutations, no business-data changes. Fresh zero-fired/no-active-sync/zero-transactions/zero-enabled drain required before promote-prod.
+
+- RED: prerequisites submission HTTP response timed out45s, but authoritative state confirms JOB-d46f726d3a running with exact requestId/promote-prod/tag223951. Do not resubmit; follow original job. Baseline real login PASS; five observations individually identified as external analytics connection failure+console and predeclared nonrequired workbench POST interception+requestfailed+console. Screenshot confirms authenticated shell/old092450; loading workbench excluded, not claimed as business acceptance. PASS_WITH_OBSERVATIONS for baseline authentication only.
+
+- GREEN: same-package preflight -> PASS; stage tested, test JOB-95ecb3f957 technicalpassed + nine realUI checks with reviewed observations, exact package/manifestSHA and source82e. Actual prod old092450 UP200/open/no pending, no activejob. Fresh worktree clean at9bc, no newcommits. Existing direct-three-server-v1 externalRecoveryConfirmed=true retained; not a fresh external backup verification. GREEN: experience-preflight -> PASS for formal prod prerequisites and independent real readonly baseline login; no pause/deployment yet. Acceptance scope fixed before UI.
+
+- GREEN: experience-preflight -> PASS for fresh maintenance execution worktree C:/SpugHandoff/release/prod-223951-20261203 at committed maintenance9bc882398a536c869dd8dba447f7f50e22581b22; source package fixed82e/tag223951. Read applicable server/login/release/worktree/page rules; no rebuild, no source changes, stable executor preserved. All deployment execution uses this new worktree as cwd; private helpers remain external.
+
+- 用户授权：再晋级到正式服务器；绑定刚完成测试的 2026-12-02-22-39-51 / 82e019887。
+- 前序任务 completed，正式新任务尚未写服务器；先核原包、流程与当前状态。
+
+- GREEN: formal cleanup.py -> PASS, owned maintenance worktree physically absent/unregistered, no newcommits, no integration needed. Stable executor PID68024 creation/cwd unchanged; no own local service/slot to restore. Final evidence hashes recorded; task completed, final records scoped commit only.

@@ -1,0 +1,69 @@
+{
+  "status": "completed",
+  "releaseTag": "2026-12-02-22-39-51",
+  "sourceCommit": "82e01988789eadbbcf567637fcbb77ee17246f81",
+  "runtime": {
+    "status": "PASS",
+    "jobId": "JOB-f914e35d37",
+    "operation": "SUCCESS",
+    "releaseTag": "2026-12-02-22-39-51",
+    "gitCommit": "82e01988789eadbbcf567637fcbb77ee17246f81",
+    "packageSha256": "883161ceb98c3d6e93e865af7a10a3306bd926b4f70a8e42d1959fb5ac82750d",
+    "manifestSha256": "98538d76867f9c146f74a59afc891c47ad670d1c7f24c24ec6b9df239218c00a",
+    "IMAGE_TAG": "2026-12-02-22-39-51",
+    "images": {
+      "backend": {
+        "imageId": "sha256:830a775ffa41804d0aa3845a5f60545074007e39bffee1ed769ee73354eff402",
+        "name": "intruoyi-backend:2026-12-02-22-39-51",
+        "running": true
+      },
+      "frontend": {
+        "imageId": "sha256:0beffa4b79f68a6ea9ea4af077de2e86bcbb8be83cc148fb2bd0b9ae4341ed35",
+        "name": "intruoyi-frontend:2026-12-02-22-39-51",
+        "running": true
+      }
+    },
+    "backendHealth": "UP",
+    "frontendHttpStatus": 200,
+    "maintenance": false,
+    "runtimeOpeningPending": false,
+    "technicalStatus": "passed"
+  },
+  "databasePhases": [
+    "after-migrations",
+    "before-backend-open",
+    "before-public-open"
+  ],
+  "fullContractCount": 10,
+  "schedulerRestored": [
+    5601,
+    5609,
+    5610,
+    5620,
+    5621,
+    5623,
+    5624
+  ],
+  "backupSourceBindingPending": false,
+  "runtimeOpeningPending": false,
+  "recoveryPolicy": "Previously authorized external recovery; not newly verified external backup",
+  "scope": "Readonly page acceptance and print authentication; no physical printing or business writes",
+  "cleanup": {
+    "status": "passed",
+    "path": "C:\\SpugHandoff\\release\\prod-223951-20261203",
+    "commit": "9bc882398a536c869dd8dba447f7f50e22581b22",
+    "verifiedTrackedFiles": 5540,
+    "gitRemovalExitCode": 0,
+    "residualRemoved": false,
+    "ownershipVerified": true,
+    "generatedLinksDetached": 0,
+    "registeredAfter": false,
+    "physicalPathExists": false,
+    "producedNewCommits": false
+  },
+  "stableExecutor": {
+    "pid": 68024,
+    "createdAt": 1796215283.485823,
+    "cwd": "C:\\SpugHandoff\\release\\source\\ops\\spug\\release-center"
+  }
+}

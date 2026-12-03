@@ -6361,3 +6361,9 @@ Runtime clarification: user asked whether agent can start it directly. Checked e
 - 执行：正式构建及同包续办、目标预检、publish-test、真实页面只读验收、原 8 项调度恢复、三处自有工作区清理、槽位 10 释放和最终实测审计。
 - 结果：测试 58 的 2026-12-02-22-39-51 发布成功，真实镜像/manifest/IMAGE_TAG 一致、UP/200、非维护、无 pending。9 项页面检查通过，10 条观察逐条评审；签名图片初始化等完整业务未验收，不作扩大声明。正式服与审查服未发布。原失败构建和清理超时记录保留。
 - 证据：doc/tasks/20261202-refresh-test-next/verification-report.md、release-result.json、execution-log.md。任务 completed，最终记录单独提交。
+
+## 2026-12-03 promote-223951-prod
+- 需求：用户要求将刚完成测试的同一包晋级正式服，固定 2026-12-02-22-39-51 / 82e019887；不重建、不发布审查服。
+- 意图：独立维护 worktree、核包与测试验收、正式目标预检、真实页面暂停/恢复原调度、同包晋级与维护/公开入口验收。
+- 初始结果：包已 tested，正式旧版092450正常；预检 JOB-d46f726d3a已创建并运行，HTTP响应超时保留且未重派；登录基线通过并逐项评审5条观察。后续结果见 doc/tasks/20261203-promote-223951-prod。
+- 最终结果：同包正式晋级和开放均成功；9项只读页面/打印认证及3阶段全量10契约通过，UP/200/镜像与manifest一致，无pending，原7调度恢复。工作区已清理，稳定执行器不变；保留已审定观察，不声明完整业务写入或物理打印。任务 completed。
