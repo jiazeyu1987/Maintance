@@ -1,0 +1,133 @@
+[
+  {
+    "oid": "7ddd87da05d40874e8416aafd4f6d98f895a4fb1",
+    "file": "docs/request-command-log.md",
+    "line": 957,
+    "rule": "literal-credential",
+    "alreadyInRemote": true,
+    "placeholder": true,
+    "redactedContext": "- 执行命令：`$env:POST_RELEASE_ROLE_E2E_PASSWORD=[REDACTED]; node doc/tasks/20260618-post-release-role-e2e-gate/scripts/post-release-role-e2e.cjs` -> FAIL，证据 `post-release-role-e2e-1781858432621.json`，仅剩 `zhaojie` smoke 失败。"
+  },
+  {
+    "oid": "7ddd87da05d40874e8416aafd4f6d98f895a4fb1",
+    "file": "docs/request-command-log.md",
+    "line": 994,
+    "rule": "literal-credential",
+    "alreadyInRemote": true,
+    "placeholder": true,
+    "redactedContext": "- 执行命令：`$env:POST_RELEASE_ROLE_E2E_PASSWORD=[REDACTED]; node doc/tasks/20260618-post-release-role-e2e-gate/scripts/post-release-role-e2e.cjs` -> FAIL，证据 `post-release-role-e2e-1781877963367.json`；`gaomin` 与 `wangsiyu` 通过，`zhaojie` 仍失败。"
+  },
+  {
+    "oid": "7ddd87da05d40874e8416aafd4f6d98f895a4fb1",
+    "file": "docs/request-command-log.md",
+    "line": 1002,
+    "rule": "literal-credential",
+    "alreadyInRemote": true,
+    "placeholder": true,
+    "redactedContext": "- 执行命令：`$env:POST_RELEASE_ROLE_E2E_PASSWORD=[REDACTED]; node doc/tasks/20260618-post-release-role-e2e-gate/scripts/post-release-role-e2e.cjs` -> PASS，证据 `post-release-role-e2e-1781882555897.json`，三账号全部通过。"
+  },
+  {
+    "oid": "48efc9f14e05c9eeefcbbc94f3d70c340429b5b6",
+    "file": "ops/spug/release-center/test_probe_diagnostics.py",
+    "line": 53,
+    "rule": "private-key",
+    "classification": "synthetic sanitizer fixture"
+  },
+  {
+    "oid": "48efc9f14e05c9eeefcbbc94f3d70c340429b5b6",
+    "file": "ops/spug/release-center/test_probe_diagnostics.py",
+    "line": 128,
+    "rule": "literal-credential",
+    "redactedContext": "        for report in [None, {'status':'ERROR','password':[REDACTED]}]:",
+    "syntheticUnitFixture": true
+  },
+  {
+    "oid": "481d4a0690563aa4f8d093acd66ffc6061025ad2",
+    "file": "ops/spug/release-center/test_technical_verification.py",
+    "line": 65,
+    "rule": "literal-credential",
+    "redactedContext": "        self.executor.password=[REDACTED]",
+    "syntheticUnitFixture": true
+  },
+  {
+    "oid": "c11f543745a68e265366a7bf52f5e842f08a49ef",
+    "file": "docs/request-command-log.md",
+    "line": 957,
+    "rule": "literal-credential",
+    "alreadyInRemote": true,
+    "placeholder": true,
+    "redactedContext": "- 执行命令：`$env:POST_RELEASE_ROLE_E2E_PASSWORD=[REDACTED]; node doc/tasks/20260618-post-release-role-e2e-gate/scripts/post-release-role-e2e.cjs` -> FAIL，证据 `post-release-role-e2e-1781858432621.json`，仅剩 `zhaojie` smoke 失败。"
+  },
+  {
+    "oid": "c11f543745a68e265366a7bf52f5e842f08a49ef",
+    "file": "docs/request-command-log.md",
+    "line": 994,
+    "rule": "literal-credential",
+    "alreadyInRemote": true,
+    "placeholder": true,
+    "redactedContext": "- 执行命令：`$env:POST_RELEASE_ROLE_E2E_PASSWORD=[REDACTED]; node doc/tasks/20260618-post-release-role-e2e-gate/scripts/post-release-role-e2e.cjs` -> FAIL，证据 `post-release-role-e2e-1781877963367.json`；`gaomin` 与 `wangsiyu` 通过，`zhaojie` 仍失败。"
+  },
+  {
+    "oid": "c11f543745a68e265366a7bf52f5e842f08a49ef",
+    "file": "docs/request-command-log.md",
+    "line": 1002,
+    "rule": "literal-credential",
+    "alreadyInRemote": true,
+    "placeholder": true,
+    "redactedContext": "- 执行命令：`$env:POST_RELEASE_ROLE_E2E_PASSWORD=[REDACTED]; node doc/tasks/20260618-post-release-role-e2e-gate/scripts/post-release-role-e2e.cjs` -> PASS，证据 `post-release-role-e2e-1781882555897.json`，三账号全部通过。"
+  },
+  {
+    "oid": "06d87b4f18c29db042ae0ae5442a4188fc3cb711",
+    "file": "docs/request-command-log.md",
+    "line": 957,
+    "rule": "literal-credential",
+    "alreadyInRemote": true,
+    "placeholder": true,
+    "redactedContext": "- 执行命令：`$env:POST_RELEASE_ROLE_E2E_PASSWORD=[REDACTED]; node doc/tasks/20260618-post-release-role-e2e-gate/scripts/post-release-role-e2e.cjs` -> FAIL，证据 `post-release-role-e2e-1781858432621.json`，仅剩 `zhaojie` smoke 失败。"
+  },
+  {
+    "oid": "06d87b4f18c29db042ae0ae5442a4188fc3cb711",
+    "file": "docs/request-command-log.md",
+    "line": 994,
+    "rule": "literal-credential",
+    "alreadyInRemote": true,
+    "placeholder": true,
+    "redactedContext": "- 执行命令：`$env:POST_RELEASE_ROLE_E2E_PASSWORD=[REDACTED]; node doc/tasks/20260618-post-release-role-e2e-gate/scripts/post-release-role-e2e.cjs` -> FAIL，证据 `post-release-role-e2e-1781877963367.json`；`gaomin` 与 `wangsiyu` 通过，`zhaojie` 仍失败。"
+  },
+  {
+    "oid": "06d87b4f18c29db042ae0ae5442a4188fc3cb711",
+    "file": "docs/request-command-log.md",
+    "line": 1002,
+    "rule": "literal-credential",
+    "alreadyInRemote": true,
+    "placeholder": true,
+    "redactedContext": "- 执行命令：`$env:POST_RELEASE_ROLE_E2E_PASSWORD=[REDACTED]; node doc/tasks/20260618-post-release-role-e2e-gate/scripts/post-release-role-e2e.cjs` -> PASS，证据 `post-release-role-e2e-1781882555897.json`，三账号全部通过。"
+  },
+  {
+    "oid": "e1b3d817b80d14ac6a44ab625c05c16f4cbe1247",
+    "file": "docs/request-command-log.md",
+    "line": 957,
+    "rule": "literal-credential",
+    "alreadyInRemote": true,
+    "placeholder": true,
+    "redactedContext": "- 执行命令：`$env:POST_RELEASE_ROLE_E2E_PASSWORD=[REDACTED]; node doc/tasks/20260618-post-release-role-e2e-gate/scripts/post-release-role-e2e.cjs` -> FAIL，证据 `post-release-role-e2e-1781858432621.json`，仅剩 `zhaojie` smoke 失败。"
+  },
+  {
+    "oid": "e1b3d817b80d14ac6a44ab625c05c16f4cbe1247",
+    "file": "docs/request-command-log.md",
+    "line": 994,
+    "rule": "literal-credential",
+    "alreadyInRemote": true,
+    "placeholder": true,
+    "redactedContext": "- 执行命令：`$env:POST_RELEASE_ROLE_E2E_PASSWORD=[REDACTED]; node doc/tasks/20260618-post-release-role-e2e-gate/scripts/post-release-role-e2e.cjs` -> FAIL，证据 `post-release-role-e2e-1781877963367.json`；`gaomin` 与 `wangsiyu` 通过，`zhaojie` 仍失败。"
+  },
+  {
+    "oid": "e1b3d817b80d14ac6a44ab625c05c16f4cbe1247",
+    "file": "docs/request-command-log.md",
+    "line": 1002,
+    "rule": "literal-credential",
+    "alreadyInRemote": true,
+    "placeholder": true,
+    "redactedContext": "- 执行命令：`$env:POST_RELEASE_ROLE_E2E_PASSWORD=[REDACTED]; node doc/tasks/20260618-post-release-role-e2e-gate/scripts/post-release-role-e2e.cjs` -> PASS，证据 `post-release-role-e2e-1781882555897.json`，三账号全部通过。"
+  }
+]

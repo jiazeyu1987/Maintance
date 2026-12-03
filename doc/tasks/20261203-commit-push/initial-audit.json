@@ -1,0 +1,242 @@
+{
+  "branch": "int_main",
+  "head": "65af032f5a85f8240d152bfa8a8e1f1c1b227fad",
+  "upstream": "origin/int_main",
+  "remote": "https://github.com/jiazeyu1987/Maintance.git",
+  "aheadBehind": "12\t0",
+  "commits": [
+    "65af032 任务: 完成223951原包正式晋级与验收",
+    "9bc8823 任务: 完成最新代码测试服发布及收尾",
+    "8bc173e Merge commit 'aac8e94' into codex/offline-cli-probe",
+    "aac8e94 任务: 核实测试发布登录验收失败",
+    "ee54076 任务: 记录超时诊断日志安装与验收",
+    "3421a29 修复: 支持仅测试发布的独立技术复核",
+    "5f1708c 任务: 增加离线校验超时诊断日志",
+    "f8504ac 任务: 保全超时原日志并还原容器时序",
+    "cd59d60 任务: 澄清镜像校验超时原因与证据边界",
+    "96e2ef0 任务: 记录发布耗时与当前阻塞核查",
+    "516dafd 修复: 登录验收稳定打开租户选择框",
+    "c748a41 修复: 分离离线探针启动与执行超时并保留诊断"
+  ],
+  "committedPaths": [
+    "A\tdoc/tasks/20261202-offline-probe-diagnostics/activation-preflight.json",
+    "A\tdoc/tasks/20261202-offline-probe-diagnostics/cleanup-install-worktree.py",
+    "A\tdoc/tasks/20261202-offline-probe-diagnostics/cleanup-owned-worktree.py",
+    "A\tdoc/tasks/20261202-offline-probe-diagnostics/docker-verification.json",
+    "A\tdoc/tasks/20261202-offline-probe-diagnostics/execution-log.md",
+    "A\tdoc/tasks/20261202-offline-probe-diagnostics/install-committed-diagnostics.py",
+    "A\tdoc/tasks/20261202-offline-probe-diagnostics/install-worktree-cleanup-checkpoint.json",
+    "A\tdoc/tasks/20261202-offline-probe-diagnostics/install-worktree-cleanup-result.json",
+    "A\tdoc/tasks/20261202-offline-probe-diagnostics/installation-attempt1.json",
+    "A\tdoc/tasks/20261202-offline-probe-diagnostics/installation-plan.json",
+    "A\tdoc/tasks/20261202-offline-probe-diagnostics/installation-result.json",
+    "A\tdoc/tasks/20261202-offline-probe-diagnostics/installed-verification.json",
+    "A\tdoc/tasks/20261202-offline-probe-diagnostics/task.md",
+    "A\tdoc/tasks/20261202-offline-probe-diagnostics/worktree-cleanup-result.json",
+    "A\tdoc/tasks/20261202-offline-probe-diagnostics/worktree-cleanup.json",
+    "A\tdoc/tasks/20261202-promote-confirmed-package/execution-log.md",
+    "A\tdoc/tasks/20261202-promote-confirmed-package/inspect-state.py",
+    "A\tdoc/tasks/20261202-promote-confirmed-package/task.md",
+    "A\tdoc/tasks/20261202-refresh-test-next/acceptance-scope.md",
+    "A\tdoc/tasks/20261202-refresh-test-next/audit-closeout.py",
+    "A\tdoc/tasks/20261202-refresh-test-next/candidate-preflight.json",
+    "A\tdoc/tasks/20261202-refresh-test-next/check-history.py",
+    "A\tdoc/tasks/20261202-refresh-test-next/check-test-target.py",
+    "A\tdoc/tasks/20261202-refresh-test-next/cleanup-owned-worktrees.py",
+    "A\tdoc/tasks/20261202-refresh-test-next/cleanup-probe.py",
+    "A\tdoc/tasks/20261202-refresh-test-next/execution-log.md",
+    "A\tdoc/tasks/20261202-refresh-test-next/inspect-current.py",
+    "A\tdoc/tasks/20261202-refresh-test-next/inspect-deploy-files.py",
+    "A\tdoc/tasks/20261202-refresh-test-next/inspect-remote.py",
+    "A\tdoc/tasks/20261202-refresh-test-next/migration-history-review.json",
+    "A\tdoc/tasks/20261202-refresh-test-next/preflight-candidate.py",
+    "A\tdoc/tasks/20261202-refresh-test-next/prepare-actions-2.py",
+    "A\tdoc/tasks/20261202-refresh-test-next/prepare-actions.py",
+    "A\tdoc/tasks/20261202-refresh-test-next/prepare-closeout.py",
+    "A\tdoc/tasks/20261202-refresh-test-next/prepare-verification.py",
+    "A\tdoc/tasks/20261202-refresh-test-next/progress.py",
+    "A\tdoc/tasks/20261202-refresh-test-next/recheck-docker-probe.py",
+    "A\tdoc/tasks/20261202-refresh-test-next/record-closeout.py",
+    "A\tdoc/tasks/20261202-refresh-test-next/record-docker-probe.py",
+    "A\tdoc/tasks/20261202-refresh-test-next/release-result.json",
+    "A\tdoc/tasks/20261202-refresh-test-next/release-slot.ps1",
+    "A\tdoc/tasks/20261202-refresh-test-next/repair-profile-selector.py",
+    "A\tdoc/tasks/20261202-refresh-test-next/repair-role-navigation.py",
+    "A\tdoc/tasks/20261202-refresh-test-next/request-log-entry.md",
+    "A\tdoc/tasks/20261202-refresh-test-next/resume-sealed.py",
+    "A\tdoc/tasks/20261202-refresh-test-next/review-final-page.py",
+    "A\tdoc/tasks/20261202-refresh-test-next/review-scheduler-pause.py",
+    "A\tdoc/tasks/20261202-refresh-test-next/submit-build.py",
+    "A\tdoc/tasks/20261202-refresh-test-next/task.md",
+    "A\tdoc/tasks/20261202-refresh-test-next/test-target-preflight.json",
+    "A\tdoc/tasks/20261202-refresh-test-next/verification-helper-current-pins.json",
+    "A\tdoc/tasks/20261202-refresh-test-next/verification-helper-pins.json",
+    "A\tdoc/tasks/20261202-refresh-test-next/verification-page-final-pin.json",
+    "A\tdoc/tasks/20261202-refresh-test-next/verification-report.md",
+    "A\tdoc/tasks/20261202-release-delay-review/docker-timeout-evidence.json",
+    "A\tdoc/tasks/20261202-release-delay-review/execution-log.md",
+    "A\tdoc/tasks/20261202-release-delay-review/task.md",
+    "A\tdoc/tasks/20261202-release-delay-review/timeout-log-analysis.md",
+    "A\tdoc/tasks/20261202-test-deploy-failure-review/execution-log.md",
+    "A\tdoc/tasks/20261202-test-deploy-failure-review/job-evidence.json",
+    "A\tdoc/tasks/20261202-test-deploy-failure-review/task.md",
+    "A\tdoc/tasks/20261202-test-deploy-failure-review/technical-checks.json",
+    "A\tdoc/tasks/20261203-promote-223951-prod/acceptance-scope.md",
+    "A\tdoc/tasks/20261203-promote-223951-prod/cleanup.py",
+    "A\tdoc/tasks/20261203-promote-223951-prod/closeout.py",
+    "A\tdoc/tasks/20261203-promote-223951-prod/evidence-index.json",
+    "A\tdoc/tasks/20261203-promote-223951-prod/execution-log.md",
+    "A\tdoc/tasks/20261203-promote-223951-prod/final-audit.json",
+    "A\tdoc/tasks/20261203-promote-223951-prod/helper-pins.json",
+    "A\tdoc/tasks/20261203-promote-223951-prod/inspect-state.py",
+    "A\tdoc/tasks/20261203-promote-223951-prod/maintenance-cleanup.json",
+    "A\tdoc/tasks/20261203-promote-223951-prod/preflight.py",
+    "A\tdoc/tasks/20261203-promote-223951-prod/prepare.py",
+    "A\tdoc/tasks/20261203-promote-223951-prod/prod-final-runtime-verification.json",
+    "A\tdoc/tasks/20261203-promote-223951-prod/release-result.json",
+    "A\tdoc/tasks/20261203-promote-223951-prod/review-baseline.py",
+    "A\tdoc/tasks/20261203-promote-223951-prod/review-pages.py",
+    "A\tdoc/tasks/20261203-promote-223951-prod/review-scheduler.py",
+    "A\tdoc/tasks/20261203-promote-223951-prod/stable-executor.json",
+    "A\tdoc/tasks/20261203-promote-223951-prod/task.md",
+    "A\tdoc/tasks/20261203-promote-223951-prod/verification-report.md",
+    "A\tdoc/tasks/20261203-promote-223951-prod/verify-final.py",
+    "M\tdocs/experience-index.md",
+    "M\tdocs/release-agent-checklist.md",
+    "M\tdocs/request-command-log.md",
+    "M\tops/spug/release-center/README.md",
+    "M\tops/spug/release-center/build_artifact_guard.py",
+    "M\tops/spug/release-center/intruoyi_executor.py",
+    "M\tops/spug/release-center/intruoyi_login.py",
+    "M\tops/spug/release-center/intruoyi_recovery.py",
+    "A\tops/spug/release-center/offline_probe_diagnostics.py",
+    "M\tops/spug/release-center/test_build_recurrence_guards.py",
+    "A\tops/spug/release-center/test_offline_probe_lifecycle.py",
+    "A\tops/spug/release-center/test_probe_diagnostics.py",
+    "M\tops/spug/release-center/test_technical_verification.py",
+    "A\tops/spug/release-center/verify_probe_diagnostics_docker.py"
+  ],
+  "actualUnstaged": [
+    "3\t0\tdoc/tasks/20261117-sixstep-routine-scope/execution-log.md",
+    "5\t2\tdoc/tasks/20261117-sixstep-routine-scope/task.md",
+    "6261\t22\tdocs/request-command-log.md"
+  ],
+  "untrackedOutsideTasks": [],
+  "priorStatusDigest": "d3cdd02b736acfdb454fd6f67360f0d2d6758dcd75203a54515e0faf93983e6b",
+  "priorStatusCount": 9972,
+  "blobCount": 105,
+  "largestBlobs": [
+    {
+      "oid": "7ddd87da05d40874e8416aafd4f6d98f895a4fb1",
+      "type": "blob",
+      "bytes": 1318174,
+      "file": "docs/request-command-log.md"
+    },
+    {
+      "oid": "c11f543745a68e265366a7bf52f5e842f08a49ef",
+      "type": "blob",
+      "bytes": 1317272,
+      "file": "docs/request-command-log.md"
+    },
+    {
+      "oid": "06d87b4f18c29db042ae0ae5442a4188fc3cb711",
+      "type": "blob",
+      "bytes": 1316426,
+      "file": "docs/request-command-log.md"
+    }
+  ],
+  "oversizedBlobs": [],
+  "nonUtf8": [],
+  "secretCandidateHits": [
+    {
+      "oid": "7ddd87da05d40874e8416aafd4f6d98f895a4fb1",
+      "file": "docs/request-command-log.md",
+      "line": 957,
+      "rule": "literal-credential"
+    },
+    {
+      "oid": "7ddd87da05d40874e8416aafd4f6d98f895a4fb1",
+      "file": "docs/request-command-log.md",
+      "line": 994,
+      "rule": "literal-credential"
+    },
+    {
+      "oid": "7ddd87da05d40874e8416aafd4f6d98f895a4fb1",
+      "file": "docs/request-command-log.md",
+      "line": 1002,
+      "rule": "literal-credential"
+    },
+    {
+      "oid": "48efc9f14e05c9eeefcbbc94f3d70c340429b5b6",
+      "file": "ops/spug/release-center/test_probe_diagnostics.py",
+      "line": 53,
+      "rule": "private-key"
+    },
+    {
+      "oid": "48efc9f14e05c9eeefcbbc94f3d70c340429b5b6",
+      "file": "ops/spug/release-center/test_probe_diagnostics.py",
+      "line": 128,
+      "rule": "literal-credential"
+    },
+    {
+      "oid": "481d4a0690563aa4f8d093acd66ffc6061025ad2",
+      "file": "ops/spug/release-center/test_technical_verification.py",
+      "line": 65,
+      "rule": "literal-credential"
+    },
+    {
+      "oid": "c11f543745a68e265366a7bf52f5e842f08a49ef",
+      "file": "docs/request-command-log.md",
+      "line": 957,
+      "rule": "literal-credential"
+    },
+    {
+      "oid": "c11f543745a68e265366a7bf52f5e842f08a49ef",
+      "file": "docs/request-command-log.md",
+      "line": 994,
+      "rule": "literal-credential"
+    },
+    {
+      "oid": "c11f543745a68e265366a7bf52f5e842f08a49ef",
+      "file": "docs/request-command-log.md",
+      "line": 1002,
+      "rule": "literal-credential"
+    },
+    {
+      "oid": "06d87b4f18c29db042ae0ae5442a4188fc3cb711",
+      "file": "docs/request-command-log.md",
+      "line": 957,
+      "rule": "literal-credential"
+    },
+    {
+      "oid": "06d87b4f18c29db042ae0ae5442a4188fc3cb711",
+      "file": "docs/request-command-log.md",
+      "line": 994,
+      "rule": "literal-credential"
+    },
+    {
+      "oid": "06d87b4f18c29db042ae0ae5442a4188fc3cb711",
+      "file": "docs/request-command-log.md",
+      "line": 1002,
+      "rule": "literal-credential"
+    },
+    {
+      "oid": "e1b3d817b80d14ac6a44ab625c05c16f4cbe1247",
+      "file": "docs/request-command-log.md",
+      "line": 957,
+      "rule": "literal-credential"
+    },
+    {
+      "oid": "e1b3d817b80d14ac6a44ab625c05c16f4cbe1247",
+      "file": "docs/request-command-log.md",
+      "line": 994,
+      "rule": "literal-credential"
+    },
+    {
+      "oid": "e1b3d817b80d14ac6a44ab625c05c16f4cbe1247",
+      "file": "docs/request-command-log.md",
+      "line": 1002,
+      "rule": "literal-credential"
+    }
+  ]
+}
