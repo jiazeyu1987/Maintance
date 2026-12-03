@@ -1,0 +1,409 @@
+[
+  {
+    "id": "JOB-0737a74061",
+    "action": "build-release",
+    "status": "failed",
+    "createdAt": "2026-12-02-22-35-36",
+    "finishedAt": "2026-12-03-00-19-28",
+    "seconds": 6232,
+    "steps": [
+      {
+        "step": "check-committed-release-contract",
+        "start": "2026-12-02-22-36-43",
+        "end": "2026-12-02-22-37-15",
+        "seconds": 32
+      },
+      {
+        "step": "capture-saved-gxp-mode",
+        "start": "2026-12-02-22-37-15",
+        "end": "2026-12-02-22-39-07",
+        "seconds": 112
+      },
+      {
+        "step": "check-local-build-storage",
+        "start": "2026-12-02-22-39-07",
+        "end": "2026-12-02-22-39-35",
+        "seconds": 28
+      },
+      {
+        "step": "authenticate-package-storage",
+        "start": "2026-12-02-22-39-35",
+        "end": "2026-12-02-22-40-07",
+        "seconds": 32
+      },
+      {
+        "step": "freeze-source",
+        "start": "2026-12-02-22-40-07",
+        "end": "2026-12-02-22-48-27",
+        "seconds": 500
+      },
+      {
+        "step": "migration-policy-and-history",
+        "start": "2026-12-02-22-48-27",
+        "end": "2026-12-02-22-50-12",
+        "seconds": 105
+      },
+      {
+        "step": "compile-backend",
+        "start": "2026-12-02-22-50-12",
+        "end": "2026-12-02-23-04-16",
+        "seconds": 844
+      },
+      {
+        "step": "install-frontend-dependencies",
+        "start": "2026-12-02-23-04-16",
+        "end": "2026-12-02-23-09-33",
+        "seconds": 317
+      },
+      {
+        "step": "compile-frontend",
+        "start": "2026-12-02-23-09-33",
+        "end": "2026-12-02-23-24-24",
+        "seconds": 891
+      },
+      {
+        "step": "build-complete-images",
+        "start": "2026-12-02-23-24-24",
+        "end": "2026-12-02-23-42-41",
+        "seconds": 1097
+      },
+      {
+        "step": "verify-image-release-identity",
+        "start": "2026-12-02-23-42-41",
+        "end": "2026-12-02-23-43-22",
+        "seconds": 41
+      },
+      {
+        "step": "verify-packaged-backend-contract",
+        "start": "2026-12-02-23-43-22",
+        "end": "2026-12-02-23-45-40",
+        "seconds": 138
+      },
+      {
+        "step": "export-original-package",
+        "start": "2026-12-02-23-45-40",
+        "end": "2026-12-02-23-52-02",
+        "seconds": 382
+      },
+      {
+        "step": "publish-original-package-to-nas",
+        "start": "2026-12-02-23-52-02",
+        "end": "2026-12-03-00-19-28",
+        "seconds": 1646
+      }
+    ],
+    "beforeFirstStepSeconds": 67
+  },
+  {
+    "id": "JOB-895ad6b3f6",
+    "action": "resolve-task",
+    "status": "succeeded",
+    "createdAt": "2026-12-03-00-27-04",
+    "finishedAt": "2026-12-03-00-30-56",
+    "seconds": 232,
+    "steps": [
+      {
+        "step": "verify-original-sealed-package",
+        "start": "2026-12-03-00-28-21",
+        "end": "2026-12-03-00-29-28",
+        "seconds": 67
+      },
+      {
+        "step": "republish-original-package-to-nas",
+        "start": "2026-12-03-00-29-28",
+        "end": "2026-12-03-00-30-56",
+        "seconds": 88
+      }
+    ],
+    "beforeFirstStepSeconds": 77
+  },
+  {
+    "id": "JOB-c3c88a210c",
+    "action": "check-prerequisites",
+    "status": "succeeded",
+    "createdAt": "2026-12-03-00-33-08",
+    "finishedAt": "2026-12-03-00-39-16",
+    "seconds": 368,
+    "steps": [
+      {
+        "step": "发布包原件及全部摘要",
+        "start": "2026-12-03-00-34-19",
+        "end": "2026-12-03-00-34-54",
+        "seconds": 35
+      },
+      {
+        "step": "NAS 发布目录认证及读写",
+        "start": "2026-12-03-00-34-54",
+        "end": "2026-12-03-00-35-32",
+        "seconds": 38
+      },
+      {
+        "step": "所选操作的流程前置条件",
+        "start": "2026-12-03-00-35-32",
+        "end": "2026-12-03-00-36-08",
+        "seconds": 36
+      },
+      {
+        "step": "SSH、SCP 工具及连接配置",
+        "start": "2026-12-03-00-36-08",
+        "end": "2026-12-03-00-36-39",
+        "seconds": 31
+      },
+      {
+        "step": "测试服：SSH、程序版本与数据库状态读取",
+        "start": "2026-12-03-00-36-39",
+        "end": "2026-12-03-00-37-17",
+        "seconds": 38
+      },
+      {
+        "step": "测试服：前后端健康与维护状态",
+        "start": "2026-12-03-00-37-17",
+        "end": "2026-12-03-00-37-49",
+        "seconds": 32
+      },
+      {
+        "step": "测试服：发布空间与资源前置条件",
+        "start": "2026-12-03-00-37-49",
+        "end": "2026-12-03-00-38-47",
+        "seconds": 58
+      },
+      {
+        "step": "目标起点、迁移计划与已验证升级路径",
+        "start": "2026-12-03-00-38-47",
+        "end": "2026-12-03-00-39-16",
+        "seconds": 29
+      }
+    ],
+    "beforeFirstStepSeconds": 71
+  },
+  {
+    "id": "JOB-95ecb3f957",
+    "action": "publish-test",
+    "status": "succeeded",
+    "createdAt": "2026-12-03-00-45-33",
+    "finishedAt": "2026-12-03-01-27-31",
+    "seconds": 2518,
+    "steps": [
+      {
+        "step": "verify-package",
+        "start": "2026-12-03-00-46-50",
+        "end": "2026-12-03-00-47-16",
+        "seconds": 26
+      },
+      {
+        "step": "check-target-origin",
+        "start": "2026-12-03-00-47-16",
+        "end": "2026-12-03-00-49-15",
+        "seconds": 119
+      },
+      {
+        "step": "check-migration-plan",
+        "start": "2026-12-03-00-49-15",
+        "end": "2026-12-03-00-50-23",
+        "seconds": 68
+      },
+      {
+        "step": "prepare-original-package",
+        "start": "2026-12-03-00-50-23",
+        "end": "2026-12-03-00-51-59",
+        "seconds": 96
+      },
+      {
+        "step": "check-executor-acceptance-ingress",
+        "start": "2026-12-03-00-51-59",
+        "end": "2026-12-03-00-53-30",
+        "seconds": 91
+      },
+      {
+        "step": "remote-deploy-starting-side-effects",
+        "start": "2026-12-03-00-53-30",
+        "end": "2026-12-03-01-22-56",
+        "seconds": 1766
+      },
+      {
+        "step": "technical-version",
+        "start": "2026-12-03-01-22-56",
+        "end": "2026-12-03-01-23-36",
+        "seconds": 40
+      },
+      {
+        "step": "technical-upgrade",
+        "start": "2026-12-03-01-23-36",
+        "end": "2026-12-03-01-24-53",
+        "seconds": 77
+      },
+      {
+        "step": "technical-login",
+        "start": "2026-12-03-01-24-53",
+        "end": "2026-12-03-01-27-31",
+        "seconds": 158
+      }
+    ],
+    "beforeFirstStepSeconds": 77
+  },
+  {
+    "id": "JOB-d46f726d3a",
+    "action": "check-prerequisites",
+    "status": "succeeded",
+    "createdAt": "2026-12-03-08-14-13",
+    "finishedAt": "2026-12-03-08-24-48",
+    "seconds": 635,
+    "steps": [
+      {
+        "step": "发布包原件及全部摘要",
+        "start": "2026-12-03-08-17-26",
+        "end": "2026-12-03-08-20-10",
+        "seconds": 164
+      },
+      {
+        "step": "NAS 发布目录认证及读写",
+        "start": "2026-12-03-08-20-10",
+        "end": "2026-12-03-08-21-02",
+        "seconds": 52
+      },
+      {
+        "step": "所选操作的流程前置条件",
+        "start": "2026-12-03-08-21-02",
+        "end": "2026-12-03-08-21-34",
+        "seconds": 32
+      },
+      {
+        "step": "SSH、SCP 工具及连接配置",
+        "start": "2026-12-03-08-21-34",
+        "end": "2026-12-03-08-22-06",
+        "seconds": 32
+      },
+      {
+        "step": "正式服：SSH、程序版本与数据库状态读取",
+        "start": "2026-12-03-08-22-06",
+        "end": "2026-12-03-08-22-51",
+        "seconds": 45
+      },
+      {
+        "step": "正式服：前后端健康与维护状态",
+        "start": "2026-12-03-08-22-51",
+        "end": "2026-12-03-08-23-21",
+        "seconds": 30
+      },
+      {
+        "step": "正式服：发布空间与资源前置条件",
+        "start": "2026-12-03-08-23-21",
+        "end": "2026-12-03-08-24-16",
+        "seconds": 55
+      },
+      {
+        "step": "目标起点、迁移计划与已验证升级路径",
+        "start": "2026-12-03-08-24-16",
+        "end": "2026-12-03-08-24-48",
+        "seconds": 32
+      }
+    ],
+    "beforeFirstStepSeconds": 193
+  },
+  {
+    "id": "JOB-d518e78825",
+    "action": "promote-prod",
+    "status": "succeeded",
+    "createdAt": "2026-12-03-08-27-26",
+    "finishedAt": "2026-12-03-08-42-08",
+    "seconds": 882,
+    "steps": [
+      {
+        "step": "verify-package",
+        "start": "2026-12-03-08-28-26",
+        "end": "2026-12-03-08-29-07",
+        "seconds": 41
+      },
+      {
+        "step": "check-target-origin",
+        "start": "2026-12-03-08-29-07",
+        "end": "2026-12-03-08-30-49",
+        "seconds": 102
+      },
+      {
+        "step": "check-migration-plan",
+        "start": "2026-12-03-08-30-49",
+        "end": "2026-12-03-08-31-33",
+        "seconds": 44
+      },
+      {
+        "step": "prepare-original-package",
+        "start": "2026-12-03-08-31-33",
+        "end": "2026-12-03-08-32-55",
+        "seconds": 82
+      },
+      {
+        "step": "check-executor-acceptance-ingress",
+        "start": "2026-12-03-08-32-55",
+        "end": "2026-12-03-08-34-28",
+        "seconds": 93
+      },
+      {
+        "step": "remote-deploy-starting-side-effects",
+        "start": "2026-12-03-08-34-28",
+        "end": "2026-12-03-08-38-51",
+        "seconds": 263
+      },
+      {
+        "step": "technical-version",
+        "start": "2026-12-03-08-38-51",
+        "end": "2026-12-03-08-39-41",
+        "seconds": 50
+      },
+      {
+        "step": "technical-upgrade",
+        "start": "2026-12-03-08-39-41",
+        "end": "2026-12-03-08-40-46",
+        "seconds": 65
+      },
+      {
+        "step": "technical-login",
+        "start": "2026-12-03-08-40-46",
+        "end": "2026-12-03-08-42-08",
+        "seconds": 82
+      }
+    ],
+    "beforeFirstStepSeconds": 60
+  },
+  {
+    "id": "JOB-f914e35d37",
+    "action": "accept-prod",
+    "status": "succeeded",
+    "createdAt": "2026-12-03-08-42-33",
+    "finishedAt": "2026-12-03-08-52-11",
+    "seconds": 578,
+    "steps": [
+      {
+        "step": "verify-package",
+        "start": "2026-12-03-08-43-52",
+        "end": "2026-12-03-08-44-19",
+        "seconds": 27
+      },
+      {
+        "step": "technical-version",
+        "start": "2026-12-03-08-44-19",
+        "end": "2026-12-03-08-45-07",
+        "seconds": 48
+      },
+      {
+        "step": "technical-upgrade",
+        "start": "2026-12-03-08-45-07",
+        "end": "2026-12-03-08-46-25",
+        "seconds": 78
+      },
+      {
+        "step": "technical-login",
+        "start": "2026-12-03-08-46-25",
+        "end": "2026-12-03-08-47-33",
+        "seconds": 68
+      },
+      {
+        "step": "open-business",
+        "start": "2026-12-03-08-47-33",
+        "end": "2026-12-03-08-52-11",
+        "seconds": 278
+      }
+    ],
+    "beforeFirstStepSeconds": 79
+  }
+]
