@@ -1,0 +1,22 @@
+[
+  {
+    "source": "C:\\SpugHandoff\\release\\private\\refresh-test-20261202\\scheduler-control.cjs",
+    "path": "C:\\SpugHandoff\\release\\private\\update-test-20261203\\scheduler-control.cjs",
+    "sha256": "3aec824adbb8b7238c11fc16efa7f79997f9a386b1b6297b5d467f1f901d142a"
+  },
+  {
+    "source": "C:\\SpugHandoff\\release\\private\\refresh-test-20261202\\drain-poll.py",
+    "path": "C:\\SpugHandoff\\release\\private\\update-test-20261203\\drain-poll.py",
+    "sha256": "b2de86c9f1db55cef4249b66f12c581af43706f822255609ce87f3094d2032cc"
+  },
+  {
+    "source": "C:\\SpugHandoff\\release\\private\\refresh-test-20261202\\final-runtime.py",
+    "path": "C:\\SpugHandoff\\release\\private\\update-test-20261203\\final-runtime.py",
+    "sha256": "535a8be70ba7675068fc89ac8f217a96d2804e896e87e522c105d62461e5537b"
+  },
+  {
+    "source": "C:\\SpugHandoff\\release\\private\\update-test-20261203\\pages-baseline-2\\menu-page-check.cjs",
+    "path": "C:\\SpugHandoff\\release\\private\\update-test-20261203\\pages-test\\menu-page-check.cjs",
+    "sha256": "8808e02fb4998dc88437a98e2a1c659661f30899c5f0d8c0762b4a82ca680299"
+  }
+]

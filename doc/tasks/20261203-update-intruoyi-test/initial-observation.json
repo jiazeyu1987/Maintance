@@ -1,0 +1,64 @@
+{
+  "test": {
+    "releaseTag": "2026-12-02-22-39-51",
+    "backendHealth": {
+      "status": "UP"
+    },
+    "frontendHttpStatus": 200,
+    "maintenance": false,
+    "runtimeOpeningPending": false,
+    "images": {
+      "backend": "sha256:830a775ffa41804d0aa3845a5f60545074007e39bffee1ed769ee73354eff402",
+      "frontend": "sha256:0beffa4b79f68a6ea9ea4af077de2e86bcbb8be83cc148fb2bd0b9ae4341ed35"
+    },
+    "schemaSha256": "42648f3c5797f0376ff8e18289d66748e19cd378f359e4e9470db3d31274b81f",
+    "ledgerSha256": "4cc956dfafd27517ed24aed9f4c927a3e4ae330d1142da16d69ce2b9460bb1b8",
+    "observedAt": "2026-12-03T10:19:06.311827+00:00"
+  },
+  "executors": [
+    {
+      "pid": 68024,
+      "created": 1796215283.485823,
+      "cwd": "C:\\SpugHandoff\\release\\source\\ops\\spug\\release-center",
+      "entry": "C:\\SpugHandoff\\release\\source\\ops\\spug\\release-center\\intruoyi_executor.py",
+      "children": [
+        {
+          "pid": 15012,
+          "name": "conhost.exe"
+        }
+      ]
+    }
+  ],
+  "sourceComparison": {
+    "intruoyi_build.py": {
+      "committed": "0ad0395e59bdc57b7b06cb940daf3aef570df31df85824976c6604dc06f21f5d",
+      "installed": "0dd6de5a748dd4a8d87dc32612654138c0b6beacbc4ccb1771f9c0c709683bb8",
+      "equal": false
+    },
+    "intruoyi_runtime.py": {
+      "committed": "4da9a232a97699c951ebe27baacece9b2422b652b2bb111ddfb95befca780c90",
+      "installed": "590701b88d7dac86bd5b77b9f3792300d7cdbf73c758f29b79f9abfcf798465f",
+      "equal": false
+    },
+    "intruoyi_runtime_agent.py": {
+      "committed": "63d1673ed208f4c3343453f157d34bdde7eba74a512af06ab83208f867607868",
+      "installed": "a5fa9d47364dda9273c90fd505bade21082b0b220b358df9616997c93e77627c",
+      "equal": false
+    },
+    "intruoyi_recovery_agent.py": {
+      "committed": "a47e2300932c51ba4688b66b34d607151ff915eca5a51920c628365a4eef08b3",
+      "installed": "b3911c755d8814d233d638422a359b55c29d23888fe6af3c7ec292a38e15938e",
+      "equal": false
+    },
+    "executor.py": {
+      "committed": "a76f4b5452ac5084f776c428fd5bb2ee20de6512f151c28c5e9348dba8f3226e",
+      "installed": "49218aee42636aa3b094375513762a7b4e569c711d46f78e32ab944e5949cfc5",
+      "equal": false
+    },
+    "build_worktree_cleanup.py": {
+      "committed": "a0ac98d8bb3ebc0d380eef0cf1391980b15f07cfe12d3ff054c843ec12cd6637",
+      "installed": "a0ac98d8bb3ebc0d380eef0cf1391980b15f07cfe12d3ff054c843ec12cd6637",
+      "equal": true
+    }
+  }
+}

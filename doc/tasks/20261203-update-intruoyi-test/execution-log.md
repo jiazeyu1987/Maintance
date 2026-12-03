@@ -1,0 +1,42 @@
+# 执行日志
+- 用户目标：更新intruoyi最新代码，发布到测试服。范围不含正式与备份服。
+- 前序本线程发布性能修复task已completed，分支7b82bdf；当前任务先按真实配置与运行状态决定发布执行器来源，不凭历史推断安装状态。
+- 本目标首轮：正在预检，尚未构建/发布或访问服务器。
+- 源仓配置确认C:/Users/D01021/Documents/ChatGPT/IntRuoyi，前后端共用实际Git根；主线82e019887。经127.0.0.1:7890 fetch，origin/int_main更新到fd0eaafc5b6af1c282b5dd7a7050059dd7ecbe47。主工作区既有文档/报告未提交内容保持，不能进入构建。
+- 当前发布任务列表running/queued为空。GREEN: experience-preflight -> PASS for read-only test58 observation and dedicated worktree creation. 已读取测试发布、备份恢复、工作区、SQL登记/历史、数据库合同、登录身份与失败续办门禁；本阶段不写服务器、不安装/重启执行器。下一步以实际观察验证测试基线，并固定应用fd0eaafc5及维护已提交基线到新worktree。
+- BDD: 测试发布 -> Given 最新已提交目标SHA及可恢复测试基线，When 本次专用worktree构建并publish-test，Then 同一tag运行态、真实页面、版本及变更说明一致且自有工作区完成清理。
+- 实际测试58观察：223951/UP/200/非维护/无opening pending；执行器68024、原稳定source路径、无活动工作子进程。维护d5f834f关键模块与已安装源码文本一致，字节差异为换行，未安装前轮性能修复分支。
+- worktree：维护C:/SpugHandoff/release/mt-test-1203@d5f834f已checkout；应用C:/SpugHandoff/release/app-test-1203@fd0eaafc5原checkout进程仍在运行，不因慢进度重建。当前均无新提交。
+- GREEN: experience-preflight -> PASS for test58 real browser login baseline only. 已读release-page-acceptance，固定旧223951、芋道源码/admin受保护凭据；使用既有Playwright1.63.0及本机Edge，登录外POST事前阻断，保留所有观察并逐项归因。不改账号或业务数据，不把旧版登录当候选验收。
+- RED: candidate-preflight.py -> FAIL，fd0eaafc5新增两项SQL未登记；既有5项登记测试中1失败。进一步审查物料登记target-preflight只有两条SELECT，缺元数据、单SELECT及成功标记合同；未构建或发布。
+- BDD: 新迁移可发布 -> Given 已提交新DDL且历史包不可变，When 发布源登记和真实目标只读前检，Then 两项新迁移唯一登记，物料表未存在/来源字段有效才PASS，历史SQL摘要保持。
+- 计划修复：在自有应用worktree新分支补release-sources登记及物料登记前检合同；先读真实DESCRIBE，保留DDL原件和历史，不修改业务库。验证后提交/融合已授权最新源码，再由正式builder新建干净工作区。应用自有槽位10登记，无服务启动。
+- 登录基线原轮失败：page.goto等待networkidle超时，保留2条hm.baidu.com分析脚本连接关闭观察；尚无登录PASS。将导航等待绑定必要页面DOM和实际登录响应，仍监听全部异常，不屏蔽失败资源。
+- RED: 实际release_target_preflight_contract.py -> FAIL，exactly one release-target-preflight metadata line is required。测试58真实DESCRIBE已核id/tenant_id/pick_selection_json/pick_source_referenced及promise_date；新material_revision表不存在，InnoDB/utf8mb4符合预期。
+- GREEN: experience-preflight -> PASS for isolated local MySQL admission tests only. 已核int-ruoyi-mysql运行；测试只创建随机material_admission_*空schema并finally精确删除，不连接远端写入、不复制业务数据、密码仅容器环境读取。BDD覆盖真实DDL前允许、DDL后拒绝、来源缺失及字符集不符拒绝。
+- RED: 新增真实MySQL准入4测试 -> FAIL/4，原前检不产出标记、缺登记、缺来源时SQL异常及错误字符集不拒绝；原始失败已保留。
+- GREEN: 修复登记和单SELECT前检后，登记5项+真实MySQL4项 -> PASS/9/20.138秒；正式前检validator PASS。未改两个新DDL字节或任何历史SQL，测试自有schema均精确删除。
+- 登录基线第二轮 -> 真实登录及身份PASS，保留2个同一统计脚本hm.baidu.com连接关闭事件；该脚本为外部统计资源，必要登录请求和菜单shell通过，不属登录验收必要路径。主agent按发布页面规则评估PASS_WITH_OBSERVATIONS，非候选业务验收。
+- 应用修复已提交7f5d393e283d00bce4ef25b44c623a9812aeb602，分支codex/update-intruoyi-test-20261203；登记回归、真实MySQL回归、正式前检合同及提交菜单/端口门禁通过，worktree干净。
+- 候选预检PASS：962项迁移、历史摘要完整、旧包manifest摘要98538d76867f9c146f74a59afc891c47ad670d1c7f24c24ec6b9df239218c00a。测试服实际只读前检返回TARGET_PREFLIGHT_PASS:20261203_mes_order_material_registration，记录绑定同一候选提交。
+- GREEN: experience-preflight -> PASS for fast-forward integration of verified application commit. 主工作区int_main=82e019887，仅既有文档及报告脏文件；融合前校验改动路径无交叉，保持原有文件字节，不stash/reset。合并结果必须等于已测试候选SHA。
+- 融合PASS：int_main已快进7f5d393e283d00bce4ef25b44c623a9812aeb602，与已验证候选完全相同；93个既有未提交文件SHA256均保持，312个提交路径更新。
+- GREEN: experience-preflight -> PASS for build-release only. 目标固定7f5d393e283d00bce4ef25b44c623a9812aeb602，隔离源码工作区干净，来源登记/历史包/真实测试目标前检PASS，稳定执行器身份及无活动任务将提交前重核；正式builder创建本轮专用构建worktree，磁盘和本地基础镜像不满足即停止。唯一requestId先落盘再提交，超时按原ID续查，禁止重复发起。
+- build-release已提交原任务JOB-f05a5b35d5，releaseTag=2026-12-03-18-44-40，专用构建路径C:/SpugHandoff/release/build/2026-12-03-18-44-40，目标7f5d393e；来源合同/GxP/空间/包存储步骤已推进。完整构建命令遵循已提交intruoyi_build.py：Maven -B -ntp -f <worktree>/IntRuoyiBackend/pom.xml -pl yudao-server -am -DskipTests clean package；隔离pnpm frozen lock依赖；node node_modules/vite/bin/vite.js build --mode prod；Docker固定本地基础镜像构建并验证镜像内元数据及backend artifact contract。Maven跳测试仅构建行为，不替代前述9项实际回归。
+- 原构建JOB-f05a5b35d5于20:05:58 FAILED：封包后的git worktree remove超过180秒。后端/前端构建、镜像元数据、backend artifact contract均PASS；sealedPackage包摘要596b13c470a604dfd6eb08807849d29e4134d8e39528aa1b61bbdb26f45851b6，manifest摘要014f8d19689b414782184693d6ef685ec6d86aaad6617a5ae38ac5a7f6085572。原失败保留，不重编、不换tag，尚无服务器写入。
+- GREEN: experience-preflight -> PASS for resolve-task retry of sealed original only. 依正式同包续办门禁，核原failed job、唯一tag/commit、ownershipVerified、无活动发布任务及无路径消费者；续办负责重新核全部原包成员并仅完成清理/NAS，不直接部署。
+- 同包续办JOB-01193f6b8d SUCCEEDED，原包校验和存档完成，无重编无目标部署。原失败JOB-f05a5b35d5保留并关联resolution；下一步仅test58准入。
+- GREEN: experience-preflight -> PASS for test publish prerequisite checks. 固定tag2026-12-03-18-44-40、commit7f5d393e、包摘要596b13c470a604dfd6eb08807849d29e4134d8e39528aa1b61bbdb26f45851b6；同包built及manifest绑定由提交脚本重核，目标仅172.30.30.58，准入通过前不执行停写/部署。
+- 准入JOB-52178a756b SUCCEEDED：包/NAS/目标状态/健康/空间/迁移升级路径通过。
+- GREEN: experience-preflight -> PASS for test58 scheduler pause via real frontend and publish-test. 仅本次测试发布运行控制：真实admin登录，逐页读取完整定时任务清单；对原启用任务逐项保存intent、前端暂停、响应及读回状态，精确记录ID，发布验收后恢复原状态。禁止数据库/API绕过、沿用旧ID或修改业务数据。包/tag/SHA及验收范围固定，页面监听所有异常，不丢弃；暂停后只读核Quartz执行项、ERP运行、事务和启用作业均归零并在120秒内提交发布；正式发布器仍执行恢复备份及停写门禁。
+- 真实调度页清单36项，原启用8项5624/5623/5621/5620/5610/5609/5601/5600逐项暂停PASS；4项必要检查通过，7个观察逐条审核PASS_WITH_OBSERVATIONS（统计脚本连接关闭2，事前只读拦截workbench context3，外部头像502及console2）。完整证据保留。
+- 排空读取2026-12-03T12:19:12Z：fired=0、ERP runs空、transactions=0、enabled=0；120秒内提交publish-test JOB-e769cf9e35，固定同一tag2026-12-03-18-44-40。真实运行态与页面尚待发布完成后验收，8项作业待恢复。
+- 远端部署OP-79ff8ba8544842c22eea SUCCEEDED（12:27:48Z至12:58:15Z）；recovery.sql.gz=8764000582字节、两数据卷归档33628160/9686691840字节，恢复记录已闭合；after-migrations/before-backend-open/before-public-open证明已生成，business-opened存在。执行器正在technical-version/upgrade/login验收，尚未宣告任务完成。
+- GREEN: experience-preflight -> PASS for candidate real frontend smoke. 固定test58/tag2026-12-03-18-44-40/commit7f5d393e/包摘要596b13c470a604dfd6eb08807849d29e4134d8e39528aa1b61bbdb26f45851b6/jobJOB-e769cf9e35；脚本身份见verification-helper-pins.json，按acceptance-scope.md九项只读真实路径验证，保留全部异常；版本或必要接口失败即停止验收，不临时扩大产品范围。
+- publish-test JOB-e769cf9e35 SUCCEEDED；运行态复核PASS：manifest/.env/镜像name和ID一致，backend UP、frontend200、maintenance=false、runtimeOpeningPending=false。
+- 页面attempt1/2均在角色祖先菜单误折叠后超时，原脚本/JSON/PNG已归档；恢复等待仍复现，确认class判断错误关闭已可见分支。改为子菜单实际可见性及trial actionability后，完整第三轮9项PASS（真实操作日志2162条/本页20条，排产和下载流水真实返回空列表，未伪造数据）。10个观察逐项审核PASS_WITH_OBSERVATIONS：统计脚本2、头像502相关2、事前拦截workbench3、签名图片初始化3。签名凭据GET/控件通过，图片初始化/写入及工作台完整业务未验收；截图中的Network Error保留，归属只读验证器拦截。
+- GREEN: experience-preflight -> PASS for restoring only this task's eight paused scheduler jobs. 部署/运行态/九项页面必要检查通过；凭本轮原始receipt逐ID恢复，原已暂停项不动，全部动作经真实前端及请求/列表读回，完成后再次核实际运行态。
+- 调度恢复8/8 PASS，原其他28项保持；恢复页7个观察逐条审核，实际身份/完整清单/逐项状态恢复通过。恢复后运行态再次PASS，同tag/镜像/.env/manifest、UP/200、非维护无opening pending。
+- GREEN: experience-preflight -> PASS for owned worktree closeout. 应用修复提交已融合int_main并与已测提交一致，维护工作区无新提交；只核验并删除app-test-1203、mt-test-1203，检查干净、提交/注册/物理路径、进程消费者及归属证明，保留其他工作区。build/tag路径已由同包续办清理。任务ready_for_closeout，清理/槽位/稳定执行器身份及最终审计通过后才completed。
+
+GREEN: audit-closeout.py -> PASS；所有自有工作区物理/登记均已删除、槽位10释放、执行器稳定，任务ready_for_closeout -> completed，最终记录独立提交。

@@ -1,0 +1,6 @@
+{
+  "source": "C:\\SpugHandoff\\release\\private\\refresh-test-20261202\\pages-test\\menu-page-check.cjs",
+  "destination": "C:\\SpugHandoff\\release\\private\\update-test-20261203\\pages-baseline\\menu-page-check.cjs",
+  "sha256": "a89a684283aa60c804f121ac27b1391ccf018a71a9dcb5258cfb6e912b3b5768",
+  "scope": "login-only old test version 2026-12-02-22-39-51; no candidate acceptance"
+}

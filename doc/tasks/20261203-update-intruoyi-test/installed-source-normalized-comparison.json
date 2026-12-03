@@ -1,0 +1,26 @@
+[
+  {
+    "file": "intruoyi_build.py",
+    "normalizedEqual": true
+  },
+  {
+    "file": "intruoyi_runtime.py",
+    "normalizedEqual": true
+  },
+  {
+    "file": "intruoyi_runtime_agent.py",
+    "normalizedEqual": true
+  },
+  {
+    "file": "intruoyi_recovery_agent.py",
+    "normalizedEqual": true
+  },
+  {
+    "file": "executor.py",
+    "normalizedEqual": true
+  },
+  {
+    "file": "build_worktree_cleanup.py",
+    "normalizedEqual": true
+  }
+]

@@ -6376,3 +6376,15 @@ Runtime clarification: user asked whether agent can start it directly. Checked e
 - 验证：fetch/ls-remote确认12ahead且无分叉；105blob无超大对象，敏感模式候选均为脱敏占位符或单元测试样例；159项相关回归通过，12.246秒。
 - 结果：已有12个提交已推送至origin/int_main，远端65af032与本地代码HEAD一致。本次最终记录单独提交推送并再次核对远端。
 - 收尾：无worktree、运行控制台、新依赖或服务器操作；其他任务未提交改动保持。
+
+## 2026-12-03 更新IntRuoyi并发布测试服（20261203-update-intruoyi-test）
+- 用户需求：更新intruoyi最新代码，发布到测试服。
+- 意图：经配置确认源仓与代理fetch，固定已提交来源，在本轮专用worktree构建并发布测试58；逐项核manifest、运行态、真实页面和清理。不执行正式或审查服动作。
+- 初始证据：源仓HEAD82e019887，fetch后origin/int_main=fd0eaafc5；无queued/running本机发布任务。后续结果见任务execution-log.md。
+
+
+## 2026-12-03 update-intruoyi-test 发布收尾
+- 需求：更新IntRuoyi最新代码并仅发布测试服。
+- 执行：同步origin/int_main，补齐两迁移登记/物料目标前检并9项回归；修复提交7f5d393e融合主线；固定同包构建、清理超时后的正式续办、目标准入、publish-test、真实页面和运行态验收、8项调度恢复、三处自有工作区清理和槽位释放。
+- 结果：测试58的2026-12-03-18-44-40成功，UP/200、manifest/.env/实际镜像一致，9项页面基础冒烟通过并逐条保留10观察。构建和前两次页面脚本失败原件保留。未执行正式/备份晋级，未声称完整业务E2E。
+- 证据：doc/tasks/20261203-update-intruoyi-test/verification-report.md、release-result.json、execution-log.md。任务completed，最终记录独立提交。

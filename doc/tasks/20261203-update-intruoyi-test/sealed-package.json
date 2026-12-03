@@ -1,0 +1,28 @@
+{
+  "releaseTag": "2026-12-03-18-44-40",
+  "commit": "7f5d393e283d00bce4ef25b44c623a9812aeb602",
+  "buildJobId": "JOB-f05a5b35d5",
+  "jobStatus": "failed",
+  "packageSha256": "596b13c470a604dfd6eb08807849d29e4134d8e39528aa1b61bbdb26f45851b6",
+  "manifestSha256": "014f8d19689b414782184693d6ef685ec6d86aaad6617a5ae38ac5a7f6085572",
+  "images": {
+    "backend": {
+      "name": "intruoyi-backend:2026-12-03-18-44-40",
+      "id": "sha256:915d76f3a8998455d411cd8db52450861f6da92370731a409a8fdcf7cff405cf",
+      "localImageId": "sha256:21c09feadb678291df01d09d1daaef1687917f90bf0087ea682d42b24a21cc12"
+    },
+    "frontend": {
+      "name": "intruoyi-frontend:2026-12-03-18-44-40",
+      "id": "sha256:3ccb162267c65a608b2865d74f73b264e8a663e83f48dc04eacc56a03ee07102",
+      "localImageId": "sha256:72267be95727c0fd30bf5bd61025f399c7dc7cb0a30b3c3f742d543f591655c9"
+    }
+  },
+  "buildWorktreeCleanup": {
+    "status": "blocked",
+    "path": "C:\\SpugHandoff\\release\\build\\2026-12-03-18-44-40",
+    "commit": "7f5d393e283d00bce4ef25b44c623a9812aeb602",
+    "ownershipVerified": true,
+    "reason": "Owned checkout cleanup failed; sealed original preserved, verify and retry without compilation"
+  },
+  "backendArtifactStatus": "passed"
+}

@@ -1,0 +1,87 @@
+{
+  "status": "PASS",
+  "observedAt": "2026-12-03T13:36:54.803888+00:00",
+  "environment": "test",
+  "host": "172.30.30.58",
+  "runtime": {
+    "status": "PASS",
+    "jobId": "JOB-e769cf9e35",
+    "operation": "SUCCESS",
+    "releaseTag": "2026-12-03-18-44-40",
+    "gitCommit": "7f5d393e283d00bce4ef25b44c623a9812aeb602",
+    "packageSha256": "596b13c470a604dfd6eb08807849d29e4134d8e39528aa1b61bbdb26f45851b6",
+    "manifestSha256": "014f8d19689b414782184693d6ef685ec6d86aaad6617a5ae38ac5a7f6085572",
+    "IMAGE_TAG": "2026-12-03-18-44-40",
+    "images": {
+      "backend": {
+        "imageId": "sha256:915d76f3a8998455d411cd8db52450861f6da92370731a409a8fdcf7cff405cf",
+        "name": "intruoyi-backend:2026-12-03-18-44-40",
+        "running": true
+      },
+      "frontend": {
+        "imageId": "sha256:3ccb162267c65a608b2865d74f73b264e8a663e83f48dc04eacc56a03ee07102",
+        "name": "intruoyi-frontend:2026-12-03-18-44-40",
+        "running": true
+      }
+    },
+    "backendHealth": "UP",
+    "frontendHttpStatus": 200,
+    "maintenance": false,
+    "runtimeOpeningPending": false,
+    "technicalStatus": "passed"
+  },
+  "operationId": "OP-79ff8ba8544842c22eea",
+  "databaseContractPhases": [
+    "after-migrations",
+    "before-backend-open",
+    "before-public-open"
+  ],
+  "pageChecks": 9,
+  "reviewedObservations": 10,
+  "pageStatus": "PASS_WITH_OBSERVATIONS",
+  "schedulerRestored": [
+    5600,
+    5601,
+    5609,
+    5610,
+    5620,
+    5621,
+    5623,
+    5624
+  ],
+  "cleanup": [
+    {
+      "status": "passed",
+      "path": "C:\\SpugHandoff\\release\\app-test-1203",
+      "commit": "7f5d393e283d00bce4ef25b44c623a9812aeb602",
+      "verifiedTrackedFiles": 25665,
+      "gitRemovalExitCode": 0,
+      "residualRemoved": false,
+      "ownershipVerified": true,
+      "generatedLinksDetached": 0,
+      "registeredAfter": false,
+      "physicalPathExists": false,
+      "producedNewCommits": true,
+      "mergedInto": "int_main",
+      "mergedCommit": "7f5d393e283d00bce4ef25b44c623a9812aeb602"
+    },
+    {
+      "status": "passed",
+      "path": "C:\\SpugHandoff\\release\\mt-test-1203",
+      "commit": "d5f834fc4b4c1a0f34fd1b8f4dbe070a805a40ea",
+      "verifiedTrackedFiles": 5572,
+      "gitRemovalExitCode": 0,
+      "residualRemoved": false,
+      "ownershipVerified": true,
+      "generatedLinksDetached": 0,
+      "registeredAfter": false,
+      "physicalPathExists": false,
+      "producedNewCommits": false
+    }
+  ],
+  "slotReleased": 10,
+  "executorUnchanged": true,
+  "producedSourceCommit": "7f5d393e283d00bce4ef25b44c623a9812aeb602",
+  "mergedInto": "int_main",
+  "limitations": "Nine predeclared readonly release-smoke checks only; no workbench, signature-image initialization, writing signatures, handover full lifecycle or physical printing acceptance."
+}

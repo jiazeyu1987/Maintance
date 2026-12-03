@@ -1,0 +1,5 @@
+{
+  "path": "C:\\SpugHandoff\\release\\private\\update-test-20261203\\pages-test\\menu-page-check.cjs",
+  "sha256": "74a862aefef3022b3bbef18aa379a584cce9571a6ce5f5e4fb7d433abd4788bb",
+  "reason": "Use actual child visibility and Playwright trial actionability before expanding menu, rather than CSS class state that caused an already visible branch to be collapsed. No force click or route bypass."
+}
