@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "releaseTag": "2026-12-04-10-07-17",
+  "gitCommit": "e72db17db409b32230987c178be703f882dff845",
+  "operation": "SUCCESS",
+  "jobs": [
+    "JOB-57a31d17cd",
+    "JOB-7f92ed6cb8"
+  ],
+  "packageSha256": "05d7eb2c22e907b18a96d22e9809afeb15135dd22501c493b076fd5e59e52725",
+  "manifestSha256": "9f51a6a4e58356690b3d92e491b583056c5233b791275c568f81b52a8fc104a2",
+  "IMAGE_TAG": "2026-12-04-10-07-17",
+  "images": {
+    "backend": {
+      "name": "intruoyi-backend:2026-12-04-10-07-17",
+      "imageId": "sha256:221457470e6f7c9da08732224d25d9788884cee31c3c383fa62613ae9f3537e2"
+    },
+    "frontend": {
+      "name": "intruoyi-frontend:2026-12-04-10-07-17",
+      "imageId": "sha256:5d6e3e7a72c0cc317a71cce7e47e9de47f25010f6462fd20fd959b1f31d34cd5"
+    }
+  },
+  "backendHealth": "UP",
+  "frontendHttpStatus": 200,
+  "maintenance": false,
+  "runtimeOpeningPending": false,
+  "backupSourceBindingPending": false
+}

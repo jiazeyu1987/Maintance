@@ -1,0 +1,14 @@
+[
+  {
+    "path": "C:\\SpugHandoff\\release\\private\\promote-100717-prod-20261204\\scheduler-control.cjs",
+    "sha256": "ecc06443879b139499f2aab5c4e3454e6667d3a19336a8b46159d4ddcd66468c"
+  },
+  {
+    "path": "C:\\SpugHandoff\\release\\private\\promote-100717-prod-20261204\\drain-poll.py",
+    "sha256": "3a4be4cf045c8203c5976fe50cb95a694108fad79428f9aa9138675da16ac7ce"
+  },
+  {
+    "path": "C:\\SpugHandoff\\release\\private\\promote-100717-prod-20261204\\pages-prod\\menu-page-check.cjs",
+    "sha256": "1807465663a624cfdce2bebffeb9fa69997b347ecb2f9c4e090eb237661e37bf"
+  }
+]
