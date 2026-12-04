@@ -1,0 +1,203 @@
+{
+  "test": {
+    "infra_release_migration": {
+      "columns": [
+        "id",
+        "release_tag",
+        "migration_id",
+        "file_name",
+        "sha256",
+        "target_environment",
+        "status",
+        "started_at",
+        "finished_at",
+        "error_message",
+        "operation_id",
+        "creator",
+        "create_time",
+        "updater",
+        "update_time",
+        "deleted",
+        "tenant_id"
+      ],
+      "matches": [
+        {
+          "id": "10987",
+          "release_tag": "2026-11-16-17-52-43",
+          "migration_id": "20261104_dcc_independent_libraries",
+          "file_name": "sql/mysql/20261104_dcc_independent_libraries.sql",
+          "sha256": "ee8458b6327e6ea304ee0c5c3916e2669768f351df3ca0547600118bc1e2ce6f",
+          "target_environment": "test",
+          "status": "APPLIED",
+          "started_at": "2026-11-16 10:34:34",
+          "finished_at": "2026-11-16 10:34:35",
+          "error_message": "NULL",
+          "operation_id": "2026-11-16-17-52-43-test",
+          "creator": "release-center",
+          "create_time": "2026-11-16 10:34:34",
+          "updater": "release-center",
+          "update_time": "2026-11-16 10:34:35",
+          "deleted": "\u0000",
+          "tenant_id": "0"
+        },
+        {
+          "id": "10992",
+          "release_tag": "2026-11-16-17-52-43",
+          "migration_id": "20261105_dcc_library_role_permissions",
+          "file_name": "sql/mysql/20261105_dcc_library_role_permissions.sql",
+          "sha256": "aeca6256be2f0b85abe3807b4d0b960fa203795af6aec2f1f227230efe5269b9",
+          "target_environment": "test",
+          "status": "APPLIED",
+          "started_at": "2026-11-16 10:34:40",
+          "finished_at": "2026-11-16 10:34:40",
+          "error_message": "NULL",
+          "operation_id": "2026-11-16-17-52-43-test",
+          "creator": "release-center",
+          "create_time": "2026-11-16 10:34:40",
+          "updater": "release-center",
+          "update_time": "2026-11-16 10:34:40",
+          "deleted": "\u0000",
+          "tenant_id": "0"
+        }
+      ]
+    }
+  },
+  "prod": {
+    "infra_release_migration": {
+      "columns": [
+        "id",
+        "release_tag",
+        "migration_id",
+        "file_name",
+        "sha256",
+        "target_environment",
+        "status",
+        "started_at",
+        "finished_at",
+        "error_message",
+        "operation_id",
+        "creator",
+        "create_time",
+        "updater",
+        "update_time",
+        "deleted",
+        "tenant_id"
+      ],
+      "matches": [
+        {
+          "id": "10983",
+          "release_tag": "2026-11-16-18-57-58",
+          "migration_id": "20261104_dcc_independent_libraries",
+          "file_name": "sql/mysql/20261104_dcc_independent_libraries.sql",
+          "sha256": "ee8458b6327e6ea304ee0c5c3916e2669768f351df3ca0547600118bc1e2ce6f",
+          "target_environment": "prod",
+          "status": "APPLIED",
+          "started_at": "2026-11-16 19:51:39",
+          "finished_at": "2026-11-16 19:51:40",
+          "error_message": "NULL",
+          "operation_id": "2026-11-16-18-57-58-prod",
+          "creator": "release-center",
+          "create_time": "2026-11-16 19:51:39",
+          "updater": "release-center",
+          "update_time": "2026-11-16 19:51:40",
+          "deleted": "\u0000",
+          "tenant_id": "0"
+        },
+        {
+          "id": "10988",
+          "release_tag": "2026-11-16-18-57-58",
+          "migration_id": "20261105_dcc_library_role_permissions",
+          "file_name": "sql/mysql/20261105_dcc_library_role_permissions.sql",
+          "sha256": "aeca6256be2f0b85abe3807b4d0b960fa203795af6aec2f1f227230efe5269b9",
+          "target_environment": "prod",
+          "status": "APPLIED",
+          "started_at": "2026-11-16 19:51:45",
+          "finished_at": "2026-11-16 19:51:45",
+          "error_message": "NULL",
+          "operation_id": "2026-11-16-18-57-58-prod",
+          "creator": "release-center",
+          "create_time": "2026-11-16 19:51:45",
+          "updater": "release-center",
+          "update_time": "2026-11-16 19:51:45",
+          "deleted": "\u0000",
+          "tenant_id": "0"
+        }
+      ]
+    }
+  },
+  "manifest": [
+    {
+      "migrationId": "20261104_dcc_independent_libraries",
+      "file": "sql/mysql/20261104_dcc_independent_libraries.sql",
+      "sha256": "ee8458b6327e6ea304ee0c5c3916e2669768f351df3ca0547600118bc1e2ce6f",
+      "type": "data",
+      "allowedEnvironments": [
+        "test",
+        "backup",
+        "prod"
+      ],
+      "dependsOn": [
+        "20261001_dcc_b_manual_project_folder_origin",
+        "20261102_dcc_controlled_import_edit_permissions",
+        "20261104_dcc_archive_download_request",
+        "20261104_dcc_project_reviewer_approval_center_access"
+      ],
+      "riskLevel": "medium",
+      "requiresTargetPreflight": false,
+      "supersedes": [],
+      "allowedPublishScopes": [],
+      "applyOrder": null,
+      "sessionProfile": "",
+      "approvedHook": "",
+      "resultAssertion": "",
+      "targetPreflight": {
+        "reference": "sql/mysql/target-preflight/20261104_dcc_independent_libraries.preflight.sql",
+        "sha256": "4e5cd84994c582ee2f48ba3f3e30cb2f4f16d622a19bf1d3332fed1873eee13f",
+        "readOnly": true
+      }
+    },
+    {
+      "migrationId": "20261105_dcc_library_role_permissions",
+      "file": "sql/mysql/20261105_dcc_library_role_permissions.sql",
+      "sha256": "aeca6256be2f0b85abe3807b4d0b960fa203795af6aec2f1f227230efe5269b9",
+      "type": "data",
+      "allowedEnvironments": [
+        "test",
+        "backup",
+        "prod"
+      ],
+      "dependsOn": [
+        "20261104_dcc_independent_libraries"
+      ],
+      "riskLevel": "medium",
+      "requiresTargetPreflight": false,
+      "supersedes": [],
+      "allowedPublishScopes": [],
+      "applyOrder": null,
+      "sessionProfile": "",
+      "approvedHook": "",
+      "resultAssertion": "",
+      "targetPreflight": {
+        "reference": "sql/mysql/target-preflight/20261105_dcc_library_role_permissions.preflight.sql",
+        "sha256": "0171742d299783bafb3d667696481ed46481f61ad8155bee5760b8041191b9bb",
+        "readOnly": true
+      }
+    },
+    {
+      "name": "sql/mysql/20261104_dcc_independent_libraries.sql",
+      "sha256": "ee8458b6327e6ea304ee0c5c3916e2669768f351df3ca0547600118bc1e2ce6f"
+    },
+    {
+      "name": "sql/mysql/20261105_dcc_library_role_permissions.sql",
+      "sha256": "aeca6256be2f0b85abe3807b4d0b960fa203795af6aec2f1f227230efe5269b9"
+    },
+    {
+      "name": "sql/mysql/target-preflight/20261104_dcc_independent_libraries.preflight.sql",
+      "sha256": "4e5cd84994c582ee2f48ba3f3e30cb2f4f16d622a19bf1d3332fed1873eee13f"
+    },
+    {
+      "name": "sql/mysql/target-preflight/20261105_dcc_library_role_permissions.preflight.sql",
+      "sha256": "0171742d299783bafb3d667696481ed46481f61ad8155bee5760b8041191b9bb"
+    }
+  ]
+}
