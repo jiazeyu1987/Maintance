@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "path": "C:\\SpugHandoff\\release\\app-latest-1204",
+  "slot": 10,
+  "frontendPort": 8091,
+  "backendPort": 48091,
+  "active": false,
+  "otherEntriesPreserved": true,
+  "time": "2026-12-04T13:15:50.9849900+08:00"
+}

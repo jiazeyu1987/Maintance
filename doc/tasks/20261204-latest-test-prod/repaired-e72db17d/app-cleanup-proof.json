@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "path": "C:\\SpugHandoff\\release\\app-latest-1204",
+  "commit": "e72db17db409b32230987c178be703f882dff845",
+  "verifiedTrackedFiles": 25680,
+  "gitRemovalExitCode": 0,
+  "residualRemoved": false,
+  "ownershipVerified": true,
+  "generatedLinksDetached": 3128,
+  "registeredAfter": false,
+  "physicalPathExists": false
+}

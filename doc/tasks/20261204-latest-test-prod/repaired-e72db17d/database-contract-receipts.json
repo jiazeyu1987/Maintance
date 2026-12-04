@@ -1,0 +1,110 @@
+[
+  {
+    "schemaVersion": "ApplicationDatabaseContract/v1",
+    "status": "PASS",
+    "catalogSha256": "773f6f879e64493d5ee137866bfdf65214a5acb6877a96c9b60863d6a2bab406",
+    "scope": "all",
+    "checks": [
+      "mes-pqc-rule-key",
+      "dcc-certificate-retained-delete",
+      "erp-kingdee-sync-target-code",
+      "mes-route-snapshot-prospective",
+      "mes-released-revisions",
+      "mes-released-attachment-file",
+      "dcc-preview-reading-balance",
+      "mes-active-order-pick-source",
+      "permission-command-operate-log",
+      "mes-stage1-event-signature-scope"
+    ],
+    "phase": "before-public-open",
+    "releaseTag": "2026-12-04-10-07-17",
+    "manifestSha256": "b957ea411695501a8ee40ac70d5826a4c106c0cafe4ad09cb5c8ab034aca36bb"
+  },
+  {
+    "schemaVersion": "ApplicationDatabaseContract/v1",
+    "status": "PASS",
+    "catalogSha256": "773f6f879e64493d5ee137866bfdf65214a5acb6877a96c9b60863d6a2bab406",
+    "scope": "selected",
+    "checks": [
+      "mes-route-snapshot-prospective"
+    ],
+    "phase": "prospective-precheck",
+    "releaseTag": "2026-12-04-10-07-17",
+    "manifestSha256": "b957ea411695501a8ee40ac70d5826a4c106c0cafe4ad09cb5c8ab034aca36bb"
+  },
+  {
+    "schemaVersion": "ApplicationDatabaseContract/v1",
+    "status": "PASS",
+    "catalogSha256": "773f6f879e64493d5ee137866bfdf65214a5acb6877a96c9b60863d6a2bab406",
+    "scope": "all",
+    "checks": [
+      "mes-pqc-rule-key",
+      "dcc-certificate-retained-delete",
+      "erp-kingdee-sync-target-code",
+      "mes-route-snapshot-prospective",
+      "mes-released-revisions",
+      "mes-released-attachment-file",
+      "dcc-preview-reading-balance",
+      "mes-active-order-pick-source",
+      "permission-command-operate-log",
+      "mes-stage1-event-signature-scope"
+    ],
+    "phase": "after-migrations",
+    "releaseTag": "2026-12-04-10-07-17",
+    "manifestSha256": "b957ea411695501a8ee40ac70d5826a4c106c0cafe4ad09cb5c8ab034aca36bb"
+  },
+  {
+    "schemaVersion": "ApplicationDatabaseContract/v1",
+    "status": "PASS",
+    "catalogSha256": "773f6f879e64493d5ee137866bfdf65214a5acb6877a96c9b60863d6a2bab406",
+    "scope": "selected",
+    "checks": [
+      "mes-route-snapshot-prospective"
+    ],
+    "phase": "prospective-precheck",
+    "releaseTag": "2026-12-04-10-07-17",
+    "manifestSha256": "b957ea411695501a8ee40ac70d5826a4c106c0cafe4ad09cb5c8ab034aca36bb"
+  },
+  {
+    "schemaVersion": "ApplicationDatabaseContract/v1",
+    "status": "PASS",
+    "catalogSha256": "773f6f879e64493d5ee137866bfdf65214a5acb6877a96c9b60863d6a2bab406",
+    "scope": "all",
+    "checks": [
+      "mes-pqc-rule-key",
+      "dcc-certificate-retained-delete",
+      "erp-kingdee-sync-target-code",
+      "mes-route-snapshot-prospective",
+      "mes-released-revisions",
+      "mes-released-attachment-file",
+      "dcc-preview-reading-balance",
+      "mes-active-order-pick-source",
+      "permission-command-operate-log",
+      "mes-stage1-event-signature-scope"
+    ],
+    "phase": "prospective-readiness",
+    "releaseTag": "2026-12-04-10-07-17",
+    "manifestSha256": "b957ea411695501a8ee40ac70d5826a4c106c0cafe4ad09cb5c8ab034aca36bb"
+  },
+  {
+    "schemaVersion": "ApplicationDatabaseContract/v1",
+    "status": "PASS",
+    "catalogSha256": "773f6f879e64493d5ee137866bfdf65214a5acb6877a96c9b60863d6a2bab406",
+    "scope": "all",
+    "checks": [
+      "mes-pqc-rule-key",
+      "dcc-certificate-retained-delete",
+      "erp-kingdee-sync-target-code",
+      "mes-route-snapshot-prospective",
+      "mes-released-revisions",
+      "mes-released-attachment-file",
+      "dcc-preview-reading-balance",
+      "mes-active-order-pick-source",
+      "permission-command-operate-log",
+      "mes-stage1-event-signature-scope"
+    ],
+    "phase": "before-backend-open",
+    "releaseTag": "2026-12-04-10-07-17",
+    "manifestSha256": "b957ea411695501a8ee40ac70d5826a4c106c0cafe4ad09cb5c8ab034aca36bb"
+  }
+]
