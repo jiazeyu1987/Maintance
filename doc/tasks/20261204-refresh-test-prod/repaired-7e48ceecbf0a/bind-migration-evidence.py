@@ -1,0 +1,20 @@
+"""Reuse the executed migration check only when both exact inputs are unchanged."""
+import hashlib
+import json
+import subprocess
+from pathlib import Path
+task=Path(__file__).parent
+app=Path('C:/SpugHandoff/release/app-refresh-1204')
+old='aa59d211c5ae27f55cf4623a14f0510a24b35afe'
+new='7e48ceecbf0aa7b1c13f3e30b9250dea607a10f8'
+receipt=json.loads((task.parent/'mysql-migration-pass.json').read_text(encoding='utf-8'))
+assert receipt['commit']==old and receipt['exitCode']==0
+pins={}
+for path in ['IntRuoyiBackend/sql/mysql/20261204_mes_pqc_inspection_groups.sql','scripts/tests/pqc_inspection_groups_mysql_check.py']:
+    before=subprocess.check_output(['git','-C',str(app),'show',old+':'+path])
+    after=subprocess.check_output(['git','-C',str(app),'show',new+':'+path])
+    assert before==after, 'Migration or executable test changed: '+path
+    pins[path]=hashlib.sha256(after).hexdigest()
+receipt.update(commit=new,executedCommit=old,identityVerified=pins,reuseReason='Repair changes only frontend tests and documentation; migration and its standalone executable test bytes are unchanged.')
+(task/'mysql-migration-pass.json').write_text(json.dumps(receipt,indent=2),encoding='utf-8')
+print(json.dumps(receipt))

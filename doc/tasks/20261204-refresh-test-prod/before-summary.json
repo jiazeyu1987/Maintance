@@ -1,0 +1,22 @@
+{
+  "test": {
+    "releaseTag": "2026-12-04-10-07-17",
+    "backendHealth": {
+      "status": "UP"
+    },
+    "frontendHttpStatus": 200,
+    "maintenance": false,
+    "runtimeOpeningPending": false,
+    "backupSourceBindingPending": false
+  },
+  "prod": {
+    "releaseTag": "2026-12-04-10-07-17",
+    "backendHealth": {
+      "status": "UP"
+    },
+    "frontendHttpStatus": 200,
+    "maintenance": false,
+    "runtimeOpeningPending": false,
+    "backupSourceBindingPending": false
+  }
+}

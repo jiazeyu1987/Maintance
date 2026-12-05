@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "path": "C:\\SpugHandoff\\release\\app-refresh-1204",
+  "commit": "7e48ceecbf0aa7b1c13f3e30b9250dea607a10f8",
+  "verifiedTrackedFiles": 6684,
+  "gitRemovalExitCode": null,
+  "residualRemoved": true,
+  "ownershipVerified": true,
+  "generatedLinksDetached": 0,
+  "registeredAfter": false,
+  "physicalPathExists": false,
+  "producedNewCommits": false
+}

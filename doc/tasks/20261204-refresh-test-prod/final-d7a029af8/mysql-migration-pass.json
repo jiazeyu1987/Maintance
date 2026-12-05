@@ -1,0 +1,16 @@
+{
+  "commit": "d7a029af8f0f920c486e783ae964cbdc31a736d5",
+  "command": "python -X utf8 -B scripts/tests/pqc_inspection_groups_mysql_check.py",
+  "sessionId": 69033,
+  "exitCode": 0,
+  "tests": 1,
+  "seconds": 125.164,
+  "result": "OK",
+  "scope": "Isolated MySQL 8.0.39: repeat migration, preserve history, group uniqueness, positive group check, submitted event uniqueness. No server business data.",
+  "executedCommit": "aa59d211c5ae27f55cf4623a14f0510a24b35afe",
+  "identityVerified": {
+    "IntRuoyiBackend/sql/mysql/20261204_mes_pqc_inspection_groups.sql": "68f0c9546e7f592248a461dca108c23959843a4a6f0f50d194e907512bca0e1b",
+    "scripts/tests/pqc_inspection_groups_mysql_check.py": "d6fe7a4cee85c317b9255bc28c1a9d0457ba55bf1909f8a3d5fcb311ff6e0d7e"
+  },
+  "reuseReason": "Latest candidate changes application behavior; migration and its standalone executable test bytes are independently unchanged. Reuses only original executed migration test, not application acceptance."
+}

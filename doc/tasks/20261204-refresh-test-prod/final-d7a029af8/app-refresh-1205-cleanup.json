@@ -1,0 +1,16 @@
+{
+  "status": "passed",
+  "path": "C:\\SpugHandoff\\release\\app-refresh-1205",
+  "commit": "d7a029af8f0f920c486e783ae964cbdc31a736d5",
+  "verifiedTrackedFiles": 0,
+  "gitRemovalExitCode": null,
+  "residualRemoved": false,
+  "ownershipVerified": true,
+  "generatedLinksDetached": 0,
+  "registeredAfter": false,
+  "physicalPathExists": false,
+  "producedNewCommits": true,
+  "branch": "refs/heads/codex/release-1205-test-contracts",
+  "mergedInto": "int_main",
+  "mergeVerification": "frontend752/backend280 PASS at identical merged commit"
+}

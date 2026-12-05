@@ -1,0 +1,17 @@
+[
+  {
+    "source": "C:\\SpugHandoff\\release\\private\\refresh-test-prod-20261204\\repaired-7e48ceecbf0a\\scheduler-control.cjs",
+    "path": "C:\\SpugHandoff\\release\\private\\refresh-test-prod-20261204\\repaired-7e48ceecbf0a\\prod\\scheduler-control.cjs",
+    "sha256": "ecc06443879b139499f2aab5c4e3454e6667d3a19336a8b46159d4ddcd66468c"
+  },
+  {
+    "source": "C:\\SpugHandoff\\release\\private\\refresh-test-prod-20261204\\repaired-7e48ceecbf0a\\drain-poll.py",
+    "path": "C:\\SpugHandoff\\release\\private\\refresh-test-prod-20261204\\repaired-7e48ceecbf0a\\prod\\drain-poll.py",
+    "sha256": "3a4be4cf045c8203c5976fe50cb95a694108fad79428f9aa9138675da16ac7ce"
+  },
+  {
+    "source": "C:\\SpugHandoff\\release\\private\\refresh-test-prod-20261204\\repaired-7e48ceecbf0a\\pages-test\\menu-page-check.cjs",
+    "path": "C:\\SpugHandoff\\release\\private\\refresh-test-prod-20261204\\repaired-7e48ceecbf0a\\prod\\pages-prod-acceptance\\menu-page-check.cjs",
+    "sha256": "a1a51d6d14bd7961581ff11c8f341b3d2f3bc75a06490bc35adf376e1d9badbe"
+  }
+]

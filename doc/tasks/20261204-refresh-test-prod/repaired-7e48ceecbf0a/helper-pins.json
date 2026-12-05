@@ -1,0 +1,26 @@
+{
+  "releaseTag": "2026-12-04-22-47-37",
+  "commit": "7e48ceecbf0aa7b1c13f3e30b9250dea607a10f8",
+  "files": [
+    {
+      "path": "C:\\SpugHandoff\\release\\private\\refresh-test-prod-20261204\\repaired-7e48ceecbf0a\\test-actions.py",
+      "sha256": "c88300b1ce93c9316f69a21c4a900ad8a4a7d2a4ff240de6451eef017937674e"
+    },
+    {
+      "path": "C:\\SpugHandoff\\release\\private\\refresh-test-prod-20261204\\repaired-7e48ceecbf0a\\scheduler-control.cjs",
+      "sha256": "67ae7a72b2657640094e62673ea297d823f9a1e1dd89a94e58373eb81146be80"
+    },
+    {
+      "path": "C:\\SpugHandoff\\release\\private\\refresh-test-prod-20261204\\repaired-7e48ceecbf0a\\drain-poll.py",
+      "sha256": "b2de86c9f1db55cef4249b66f12c581af43706f822255609ce87f3094d2032cc"
+    },
+    {
+      "path": "C:\\SpugHandoff\\release\\private\\refresh-test-prod-20261204\\repaired-7e48ceecbf0a\\final-runtime.py",
+      "sha256": "535a8be70ba7675068fc89ac8f217a96d2804e896e87e522c105d62461e5537b"
+    },
+    {
+      "path": "C:\\SpugHandoff\\release\\private\\refresh-test-prod-20261204\\repaired-7e48ceecbf0a\\pages-test\\menu-page-check.cjs",
+      "sha256": "74a862aefef3022b3bbef18aa379a584cce9571a6ce5f5e4fb7d433abd4788bb"
+    }
+  ]
+}

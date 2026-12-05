@@ -1,0 +1,10 @@
+{
+  "commit": "aa59d211c5ae27f55cf4623a14f0510a24b35afe",
+  "command": "python -X utf8 -B scripts/tests/pqc_inspection_groups_mysql_check.py",
+  "sessionId": 69033,
+  "exitCode": 0,
+  "tests": 1,
+  "seconds": 125.164,
+  "result": "OK",
+  "scope": "Isolated MySQL 8.0.39: repeat migration, preserve history, group uniqueness, positive group check, submitted event uniqueness. No server business data."
+}

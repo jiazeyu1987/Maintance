@@ -1,0 +1,97 @@
+{
+  "status": "PASS",
+  "scope": "Exact eight known local component-test artifacts; original assertions passed, original PNG byte mismatch retained and separately reviewed; not real business E2E",
+  "worktrees": [
+    {
+      "worktree": "C:\\SpugHandoff\\release\\app-refresh-1204",
+      "commit": "7e48ceecbf0aa7b1c13f3e30b9250dea607a10f8",
+      "sources": [
+        {
+          "path": "IntRuoyiFronted/tests/unit/frontline-pqc-inspection-type-selector.test.cjs",
+          "sha256": "303157add8b130356d184ae0b5346ceabe1cba7681d777e51d92c558586e53ae"
+        },
+        {
+          "path": "IntRuoyiFronted/src/views/mes/pro/feedback/FrontlinePqcInspectionTypeSelector.vue",
+          "sha256": "24e4ff45ef30088842f5d91c50271e831d8edabf0c28c4e75bd257a9332b67a8"
+        }
+      ],
+      "files": [
+        {
+          "name": "preview.html",
+          "sha256": "1153593364ea05c211726ca1f3c85d9b09162a5cece7c42b53a3a1204ccc3cbd",
+          "size": 288845
+        },
+        {
+          "name": "selector-desktop.png",
+          "sha256": "12c5b05df2130a4e1344a3069f292e44242b748483f48265d140d5c82b144054",
+          "size": 24177
+        },
+        {
+          "name": "selector-mobile.png",
+          "sha256": "35a171e8ca2fdf200c3be181dda2b4c7cc69baf2e56d9a12638909cb7af4236e",
+          "size": 20332
+        },
+        {
+          "name": "selector-patrol.png",
+          "sha256": "b0afb2900d46fe789b3458fab47396042c1d562f1181feca2c741ed42d832e4e",
+          "size": 37598
+        }
+      ],
+      "archive": "C:\\SpugHandoff\\release\\private\\refresh-test-prod-20261204\\final-d7a029af8\\fixture-artifact-ownership\\app-refresh-1204\\original"
+    },
+    {
+      "worktree": "C:\\SpugHandoff\\release\\app-refresh-1205",
+      "commit": "d7a029af8f0f920c486e783ae964cbdc31a736d5",
+      "sources": [
+        {
+          "path": "IntRuoyiFronted/tests/unit/frontline-pqc-inspection-type-selector.test.cjs",
+          "sha256": "303157add8b130356d184ae0b5346ceabe1cba7681d777e51d92c558586e53ae"
+        },
+        {
+          "path": "IntRuoyiFronted/src/views/mes/pro/feedback/FrontlinePqcInspectionTypeSelector.vue",
+          "sha256": "24e4ff45ef30088842f5d91c50271e831d8edabf0c28c4e75bd257a9332b67a8"
+        }
+      ],
+      "files": [
+        {
+          "name": "preview.html",
+          "sha256": "1153593364ea05c211726ca1f3c85d9b09162a5cece7c42b53a3a1204ccc3cbd",
+          "size": 288845
+        },
+        {
+          "name": "selector-desktop.png",
+          "sha256": "12c5b05df2130a4e1344a3069f292e44242b748483f48265d140d5c82b144054",
+          "size": 24177
+        },
+        {
+          "name": "selector-mobile.png",
+          "sha256": "35a171e8ca2fdf200c3be181dda2b4c7cc69baf2e56d9a12638909cb7af4236e",
+          "size": 20332
+        },
+        {
+          "name": "selector-patrol.png",
+          "sha256": "b0afb2900d46fe789b3458fab47396042c1d562f1181feca2c741ed42d832e4e",
+          "size": 37598
+        }
+      ],
+      "archive": "C:\\SpugHandoff\\release\\private\\refresh-test-prod-20261204\\final-d7a029af8\\fixture-artifact-ownership\\app-refresh-1205\\original"
+    }
+  ],
+  "regenerationTapSha256": "c439c3c7f63f0406e28dc17394fe99d8e87f4ed5debd08484e4d51f82ac6b119",
+  "differences": [
+    {
+      "name": "selector-desktop.png",
+      "changedPixels": 1,
+      "bbox": [
+        194,
+        151,
+        195,
+        152
+      ],
+      "maxChannelDelta": 4,
+      "assessment": "Codex inspected both images: same component fixture; single corner-edge rendering variance. Ownership proof, not pixel-golden-test success.",
+      "originalSha256": "12c5b05df2130a4e1344a3069f292e44242b748483f48265d140d5c82b144054",
+      "regeneratedSha256": "1a7e659d330e5a0ec5acd72cd535f33d2e044fcd0527e1786d2c9290fd17928b"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "releaseTag": "2026-12-05-02-19-52",
+  "commit": "d7a029af8f0f920c486e783ae964cbdc31a736d5",
+  "packageSha256": "e3aa91a323ffbe3dfe1b45e72a8ac754a8c2c311a7486caf8f515bc3f5ee3a01",
+  "manifestSha256": "5d2ef706182692c93c90874fd52a135c839381bbc59fb428df9bfab89bdf7f81",
+  "files": [
+    {
+      "path": "C:\\Users\\D01021\\Documents\\ChatGPT\\Maintance\\doc\\tasks\\20261204-refresh-test-prod\\final-d7a029af8\\prod-actions.py",
+      "sha256": "6e8fade876f5bbf019f58c920b47b7e3d28ab486de190d00feb6c639331e6694"
+    },
+    {
+      "path": "C:\\Users\\D01021\\Documents\\ChatGPT\\Maintance\\doc\\tasks\\20261204-refresh-test-prod\\final-d7a029af8\\verify-release.py",
+      "sha256": "427cd91180d67a738bccc2dd6a7bdeacbd6c22db6f7a343d60ce506ac51b045d"
+    },
+    {
+      "path": "C:\\SpugHandoff\\release\\private\\refresh-test-prod-20261204\\final-d7a029af8\\prod\\scheduler-control.cjs",
+      "sha256": "ecc06443879b139499f2aab5c4e3454e6667d3a19336a8b46159d4ddcd66468c"
+    },
+    {
+      "path": "C:\\SpugHandoff\\release\\private\\refresh-test-prod-20261204\\final-d7a029af8\\prod\\drain-poll.py",
+      "sha256": "3a4be4cf045c8203c5976fe50cb95a694108fad79428f9aa9138675da16ac7ce"
+    },
+    {
+      "path": "C:\\SpugHandoff\\release\\private\\refresh-test-prod-20261204\\final-d7a029af8\\prod\\pages-prod-acceptance\\menu-page-check.cjs",
+      "sha256": "a1a51d6d14bd7961581ff11c8f341b3d2f3bc75a06490bc35adf376e1d9badbe"
+    }
+  ]
+}

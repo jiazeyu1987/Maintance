@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "authorization": "User explicitly permitted temporary stop and restore of local frontend 8081",
+  "originalProcesses": {
+    "14776": 1796395748.1461115,
+    "50172": 1796395748.1528687,
+    "72836": 1796395749.249405,
+    "62092": 1796395749.6566424,
+    "48276": 1796395750.378296,
+    "72824": 1796395750.5155463,
+    "68356": 1796395753.04939
+  },
+  "originalStartup": "C:\\Users\\D01021\\Documents\\ChatGPT\\IntRuoyi\\.runtime\\local-refresh-20261204-latest\\start-frontend.ps1",
+  "scriptHashes": {
+    "C:\\Users\\D01021\\Documents\\ChatGPT\\IntRuoyi\\.runtime\\local-refresh-20261204-latest\\start-frontend.ps1": "0d4b7417b7d7f14efb98b6aefb7a97f6cee1e0e09ccc00dba7a7d3e10b1db12d",
+    "C:\\Users\\D01021\\Documents\\ChatGPT\\IntRuoyi\\scripts\\runtime\\start-branch-frontend.ps1": "30040ba5af75491462f2c5d21ae74826eee89f70fa84359ae9014a0c35a900a6"
+  },
+  "stoppedAt": 1796439365.66677,
+  "cleanupStatus": "PASS",
+  "restoredRootPid": 62880,
+  "restorationStatus": "PASS",
+  "frontendHttpStatus": 200,
+  "restoredAt": 1796439715.2192397,
+  "restoredVitePid": 65576,
+  "restoredRootCreateTime": 1796439457.6573384,
+  "backendUnchanged": true,
+  "executorUnchanged": true,
+  "responses": [
+    {
+      "route": "/",
+      "status": 200,
+      "bytes": 3667,
+      "elapsedSeconds": 3.39
+    },
+    {
+      "route": "/@vite/client",
+      "status": 200,
+      "bytes": 99228,
+      "elapsedSeconds": 0.39
+    }
+  ],
+  "initialReadiness": "FAIL: 120-second startup readiness timeout; original process retained. Vite reported cold start 97280ms; subsequent root request returned HTTP200 after49.36s. Follow-up checks passed without restart or configuration change."
+}

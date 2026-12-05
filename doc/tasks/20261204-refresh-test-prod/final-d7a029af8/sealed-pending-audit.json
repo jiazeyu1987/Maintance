@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "releaseTag": "2026-12-05-02-19-52",
+  "gitCommit": "d7a029af8f0f920c486e783ae964cbdc31a736d5",
+  "files": 1337,
+  "databaseChecks": 10,
+  "manifestSha256": "5d2ef706182692c93c90874fd52a135c839381bbc59fb428df9bfab89bdf7f81",
+  "packageSha256": "e3aa91a323ffbe3dfe1b45e72a8ac754a8c2c311a7486caf8f515bc3f5ee3a01",
+  "scope": "Independent sealed-package integrity only; original build closeout and NAS publication still pending"
+}

@@ -1,0 +1,339 @@
+{
+  "status": "PASS",
+  "releaseTag": "2026-12-05-02-19-52",
+  "gitCommit": "d7a029af8f0f920c486e783ae964cbdc31a736d5",
+  "manifestSha256": "5d2ef706182692c93c90874fd52a135c839381bbc59fb428df9bfab89bdf7f81",
+  "packageSha256": "e3aa91a323ffbe3dfe1b45e72a8ac754a8c2c311a7486caf8f515bc3f5ee3a01",
+  "environments": {
+    "test": {
+      "runtime": {
+        "status": "PASS",
+        "environment": "test",
+        "releaseTag": "2026-12-05-02-19-52",
+        "gitCommit": "d7a029af8f0f920c486e783ae964cbdc31a736d5",
+        "operation": "SUCCESS",
+        "jobs": [
+          "JOB-06942aa0d3"
+        ],
+        "packageSha256": "e3aa91a323ffbe3dfe1b45e72a8ac754a8c2c311a7486caf8f515bc3f5ee3a01",
+        "manifestSha256": "5d2ef706182692c93c90874fd52a135c839381bbc59fb428df9bfab89bdf7f81",
+        "IMAGE_TAG": "2026-12-05-02-19-52",
+        "images": {
+          "backend": {
+            "name": "intruoyi-backend:2026-12-05-02-19-52",
+            "imageId": "sha256:c895a7ac955e5343c937ce92eb66e92c0a0c05c5a9d607321c43ce23d6e55437"
+          },
+          "frontend": {
+            "name": "intruoyi-frontend:2026-12-05-02-19-52",
+            "imageId": "sha256:940d77ca6c3e0e6104f047cba68ed7579be20fdf3a6f1f2fc5b22a0e756a1c76"
+          }
+        },
+        "backendHealth": "UP",
+        "frontendHttpStatus": 200,
+        "maintenance": false,
+        "runtimeOpeningPending": false,
+        "backupSourceBindingPending": false
+      },
+      "contracts": {
+        "status": "PASS",
+        "environment": "test",
+        "releaseTag": "2026-12-05-02-19-52",
+        "packageIdentity": "a1d47c82f4b4ca42091ce24485286948559369d55bea1304d8a81c17bccdb864",
+        "manifestSha256": "5d2ef706182692c93c90874fd52a135c839381bbc59fb428df9bfab89bdf7f81",
+        "packageSha256": "e3aa91a323ffbe3dfe1b45e72a8ac754a8c2c311a7486caf8f515bc3f5ee3a01",
+        "phases": [
+          "after-migrations",
+          "before-backend-open",
+          "before-public-open",
+          "prospective-readiness"
+        ],
+        "checksPerPhase": 10
+      },
+      "pageStatus": "PASS_WITH_OBSERVATIONS",
+      "pageChecks": [
+        {
+          "name": "real-login",
+          "status": "PASS"
+        },
+        {
+          "name": "menu-navigation-and-real-data",
+          "status": "PASS"
+        },
+        {
+          "name": "process-navigation-grouping",
+          "status": "PASS"
+        },
+        {
+          "name": "loss-reason-navigation-grouping",
+          "status": "PASS"
+        },
+        {
+          "name": "operation-log-navigation-and-real-data",
+          "status": "PASS"
+        },
+        {
+          "name": "certificate-download-audit-navigation-and-read",
+          "status": "PASS"
+        },
+        {
+          "name": "tenant-common-permissions-read-only",
+          "status": "PASS"
+        },
+        {
+          "name": "profile-signature-settings-read-only",
+          "status": "PASS"
+        },
+        {
+          "name": "page-version-and-changelog",
+          "status": "PASS"
+        }
+      ],
+      "pageReviewSha256": "236d2e1df6696ed6321f4f3abce1d909f7f6b50f7fec887b586e1c89dd64131d",
+      "schedulerRestoredIds": [
+        5624,
+        5623,
+        5621,
+        5620,
+        5610,
+        5609,
+        5601,
+        5600
+      ]
+    },
+    "prod": {
+      "runtime": {
+        "status": "PASS",
+        "environment": "prod",
+        "releaseTag": "2026-12-05-02-19-52",
+        "gitCommit": "d7a029af8f0f920c486e783ae964cbdc31a736d5",
+        "operation": "SUCCESS",
+        "jobs": [
+          "JOB-2bd2352b14",
+          "JOB-101761e472"
+        ],
+        "packageSha256": "e3aa91a323ffbe3dfe1b45e72a8ac754a8c2c311a7486caf8f515bc3f5ee3a01",
+        "manifestSha256": "5d2ef706182692c93c90874fd52a135c839381bbc59fb428df9bfab89bdf7f81",
+        "IMAGE_TAG": "2026-12-05-02-19-52",
+        "images": {
+          "backend": {
+            "name": "intruoyi-backend:2026-12-05-02-19-52",
+            "imageId": "sha256:c895a7ac955e5343c937ce92eb66e92c0a0c05c5a9d607321c43ce23d6e55437"
+          },
+          "frontend": {
+            "name": "intruoyi-frontend:2026-12-05-02-19-52",
+            "imageId": "sha256:940d77ca6c3e0e6104f047cba68ed7579be20fdf3a6f1f2fc5b22a0e756a1c76"
+          }
+        },
+        "backendHealth": "UP",
+        "frontendHttpStatus": 200,
+        "maintenance": false,
+        "runtimeOpeningPending": false,
+        "backupSourceBindingPending": false
+      },
+      "contracts": {
+        "status": "PASS",
+        "environment": "prod",
+        "releaseTag": "2026-12-05-02-19-52",
+        "packageIdentity": "a1d47c82f4b4ca42091ce24485286948559369d55bea1304d8a81c17bccdb864",
+        "manifestSha256": "5d2ef706182692c93c90874fd52a135c839381bbc59fb428df9bfab89bdf7f81",
+        "packageSha256": "e3aa91a323ffbe3dfe1b45e72a8ac754a8c2c311a7486caf8f515bc3f5ee3a01",
+        "phases": [
+          "after-migrations",
+          "before-backend-open",
+          "before-public-open",
+          "prospective-readiness"
+        ],
+        "checksPerPhase": 10
+      },
+      "pageStatus": "PASS_WITH_OBSERVATIONS",
+      "pageChecks": [
+        {
+          "name": "real-login",
+          "status": "PASS"
+        },
+        {
+          "name": "menu-navigation-and-real-data",
+          "status": "PASS"
+        },
+        {
+          "name": "process-navigation-grouping",
+          "status": "PASS"
+        },
+        {
+          "name": "loss-reason-navigation-grouping",
+          "status": "PASS"
+        },
+        {
+          "name": "operation-log-navigation-and-real-data",
+          "status": "PASS"
+        },
+        {
+          "name": "certificate-download-audit-navigation-and-read",
+          "status": "PASS"
+        },
+        {
+          "name": "tenant-common-permissions-read-only",
+          "status": "PASS"
+        },
+        {
+          "name": "profile-signature-settings-read-only",
+          "status": "PASS"
+        },
+        {
+          "name": "page-version-and-changelog",
+          "status": "PASS"
+        }
+      ],
+      "pageReviewSha256": "0d68c907ca9814ec1dc9245f83eed2473f8b6dff8797f77a7156e9ab4ce41ecd",
+      "schedulerRestoredIds": [
+        5624,
+        5623,
+        5621,
+        5620,
+        5610,
+        5609,
+        5601
+      ]
+    }
+  },
+  "jobs": [
+    {
+      "id": "JOB-c5b7e6e42d",
+      "action": "build-release",
+      "releaseTag": "2026-12-05-02-19-52",
+      "status": "failed",
+      "createdAt": "2026-12-05-02-15-47",
+      "finishedAt": "2026-12-05-03-54-09",
+      "originalBuildJobId": null,
+      "resolution": {
+        "decision": "retry",
+        "note": "Continue authorized current int_main release from the unchanged independently verified sealed package. Original Git removal exceeded180seconds; owned orphan29528 exited, exact checkout physically removed and unregistered. Preserve timeout history; complete formal original-package cleanup proof and NAS registration without compilation or deployment.",
+        "actor": "codex-refresh-d7a029af8",
+        "time": "2026-12-05-04-00-29",
+        "jobId": "JOB-41fbb6b5b7",
+        "originalBuildJobId": "JOB-c5b7e6e42d"
+      }
+    },
+    {
+      "id": "JOB-41fbb6b5b7",
+      "action": "resolve-task",
+      "releaseTag": "2026-12-05-02-19-52",
+      "status": "succeeded",
+      "createdAt": "2026-12-05-03-57-01",
+      "finishedAt": "2026-12-05-04-01-34",
+      "originalBuildJobId": "JOB-c5b7e6e42d",
+      "resolution": null
+    },
+    {
+      "id": "JOB-06942aa0d3",
+      "action": "publish-test",
+      "releaseTag": "2026-12-05-02-19-52",
+      "status": "succeeded",
+      "createdAt": "2026-12-05-04-15-50",
+      "finishedAt": "2026-12-05-04-59-52"
+    },
+    {
+      "id": "JOB-a1a1dafe29",
+      "action": "check-prerequisites",
+      "releaseTag": "2026-12-05-02-19-52",
+      "status": "succeeded",
+      "createdAt": "2026-12-05-05-06-48",
+      "finishedAt": "2026-12-05-05-13-00"
+    },
+    {
+      "id": "JOB-2bd2352b14",
+      "action": "promote-prod",
+      "releaseTag": "2026-12-05-02-19-52",
+      "status": "succeeded",
+      "createdAt": "2026-12-05-05-16-47",
+      "finishedAt": "2026-12-05-05-28-45"
+    },
+    {
+      "id": "JOB-101761e472",
+      "action": "accept-prod",
+      "releaseTag": "2026-12-05-02-19-52",
+      "status": "succeeded",
+      "createdAt": "2026-12-05-05-30-35",
+      "finishedAt": "2026-12-05-05-41-12"
+    }
+  ],
+  "cleanup": [
+    {
+      "name": "app-refresh-1204",
+      "status": "PASS",
+      "proofSha256": "200f840ff9fca14b66fa17cd230693eea89b780af8d860bc105f34492c4aa212"
+    },
+    {
+      "name": "app-refresh-1205",
+      "status": "PASS",
+      "proofSha256": "05910358bc388ae983ebf561b751e83a29da007df676525ba4afe57f58dfd4a5"
+    },
+    {
+      "name": "mt-refresh-1204",
+      "status": "PASS",
+      "proofSha256": "ae2bba8d1efe8f1c396ccd2a90797522ed1a99d84219c0658e9ae93616b5f85e"
+    },
+    {
+      "name": "mt-refresh-1205",
+      "status": "PASS",
+      "proofSha256": "6735d881c46d598b630f44e08db3bc7bde703719e7e94ffaf07abdd1cc82f2eb"
+    }
+  ],
+  "slot": {
+    "status": "PASS",
+    "path": "C:\\SpugHandoff\\release\\app-refresh-1205",
+    "slot": 11,
+    "active": false,
+    "otherReservationsUnchanged": true,
+    "noListeners": true
+  },
+  "stableExecutor": {
+    "pid": 68024,
+    "createTime": 1796215283.485823,
+    "cwd": "C:\\SpugHandoff\\release\\source\\ops\\spug\\release-center"
+  },
+  "scope": "Authorized test and production release only; no review-server promotion. Nine required readonly UI checks per environment; external resource observations retained; no claim of full business write E2E.",
+  "localFrontendRestoration": {
+    "status": "PASS",
+    "authorization": "User explicitly permitted temporary stop and restore of local frontend 8081",
+    "originalProcesses": {
+      "14776": 1796395748.1461115,
+      "50172": 1796395748.1528687,
+      "72836": 1796395749.249405,
+      "62092": 1796395749.6566424,
+      "48276": 1796395750.378296,
+      "72824": 1796395750.5155463,
+      "68356": 1796395753.04939
+    },
+    "originalStartup": "C:\\Users\\D01021\\Documents\\ChatGPT\\IntRuoyi\\.runtime\\local-refresh-20261204-latest\\start-frontend.ps1",
+    "scriptHashes": {
+      "C:\\Users\\D01021\\Documents\\ChatGPT\\IntRuoyi\\.runtime\\local-refresh-20261204-latest\\start-frontend.ps1": "0d4b7417b7d7f14efb98b6aefb7a97f6cee1e0e09ccc00dba7a7d3e10b1db12d",
+      "C:\\Users\\D01021\\Documents\\ChatGPT\\IntRuoyi\\scripts\\runtime\\start-branch-frontend.ps1": "30040ba5af75491462f2c5d21ae74826eee89f70fa84359ae9014a0c35a900a6"
+    },
+    "stoppedAt": 1796439365.66677,
+    "cleanupStatus": "PASS",
+    "restoredRootPid": 62880,
+    "restorationStatus": "PASS",
+    "frontendHttpStatus": 200,
+    "restoredAt": 1796439715.2192397,
+    "restoredVitePid": 65576,
+    "restoredRootCreateTime": 1796439457.6573384,
+    "backendUnchanged": true,
+    "executorUnchanged": true,
+    "responses": [
+      {
+        "route": "/",
+        "status": 200,
+        "bytes": 3667,
+        "elapsedSeconds": 3.39
+      },
+      {
+        "route": "/@vite/client",
+        "status": 200,
+        "bytes": 99228,
+        "elapsedSeconds": 0.39
+      }
+    ],
+    "initialReadiness": "FAIL: 120-second startup readiness timeout; original process retained. Vite reported cold start 97280ms; subsequent root request returned HTTP200 after49.36s. Follow-up checks passed without restart or configuration change."
+  }
+}
