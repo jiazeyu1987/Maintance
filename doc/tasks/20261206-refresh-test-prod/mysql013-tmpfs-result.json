@@ -1,0 +1,19 @@
+{
+  "commit": "18443d7804613295c2413602f5950243103df73b",
+  "mode": "mysql013",
+  "exitCode": 0,
+  "command": [
+    "C:\\Users\\D01021\\Documents\\spug-handoff-work-20261030\\runtime\\Python312-3.12.14\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "C:\\SpugHandoff\\release\\app-refresh-1206\\scripts\\tests\\test_edhr013_full_idempotency_mysql.py"
+  ],
+  "uncommittedChanges": [
+    "IntRuoyiBackend/sql/mysql/release-sources.json",
+    "scripts/tests/test_edhr012_active_order_lock_index_mysql.py",
+    "scripts/tests/test_edhr013_full_idempotency_mysql.py"
+  ],
+  "logSha256": "07d26178f6febd66c043c32dac8e8d55efa129c66d10b697c24b9875668720bd",
+  "complete": true
+}

@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "path": "C:\\SpugHandoff\\release\\mt-refresh-1206",
+  "commit": "56a627c8d64bb64b69756b2382e2a3831e6ea803",
+  "verifiedTrackedFiles": 5772,
+  "gitRemovalExitCode": 0,
+  "residualRemoved": false,
+  "ownershipVerified": true,
+  "generatedLinksDetached": 0,
+  "registeredAfter": false,
+  "physicalPathExists": false,
+  "producedNewCommits": false
+}

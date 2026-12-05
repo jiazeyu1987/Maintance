@@ -1,0 +1,16 @@
+{
+  "status": "passed",
+  "path": "C:\\SpugHandoff\\release\\app-refresh-1206",
+  "commit": "1cb7cb3f1ced0ff3f57f33ba11bc4664633b19d2",
+  "verifiedTrackedFiles": 25722,
+  "gitRemovalExitCode": 0,
+  "residualRemoved": false,
+  "ownershipVerified": true,
+  "generatedLinksDetached": 3128,
+  "registeredAfter": false,
+  "physicalPathExists": false,
+  "producedNewCommits": true,
+  "branch": "refs/heads/codex/release-1206-migration-registration",
+  "mergedInto": "int_main",
+  "mergeVerification": "frontend79/backend475 + 2 realMySQL PASS at identical merged commit"
+}

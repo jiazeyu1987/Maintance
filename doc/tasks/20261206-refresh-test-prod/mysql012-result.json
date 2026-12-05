@@ -1,0 +1,14 @@
+{
+  "commit": "18443d7804613295c2413602f5950243103df73b",
+  "mode": "mysql012",
+  "exitCode": 1,
+  "command": [
+    "C:\\Users\\D01021\\Documents\\spug-handoff-work-20261030\\runtime\\Python312-3.12.14\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "C:\\SpugHandoff\\release\\app-refresh-1206\\scripts\\tests\\test_edhr012_active_order_lock_index_mysql.py"
+  ],
+  "logSha256": "3255df64f8cacd58f0ce792d02fe2483894fb05908855860ace6c10e3bc87445",
+  "complete": false
+}

@@ -1,0 +1,46 @@
+{
+  "status": "PASS_WITH_OBSERVATIONS",
+  "environment": "prod",
+  "releaseTag": "2026-12-06-02-11-47",
+  "restored": [
+    5624,
+    5623,
+    5621,
+    5620,
+    5610,
+    5609,
+    5601
+  ],
+  "checks": [
+    {
+      "name": "real-login",
+      "status": "PASS"
+    },
+    {
+      "name": "scheduler-page",
+      "status": "PASS",
+      "path": "/infra/job"
+    },
+    {
+      "name": "all-job-pages",
+      "status": "PASS",
+      "total": 36
+    },
+    {
+      "name": "restore-original-enabled-jobs",
+      "status": "PASS",
+      "ids": [
+        5624,
+        5623,
+        5621,
+        5620,
+        5610,
+        5609,
+        5601
+      ]
+    }
+  ],
+  "observations": 7,
+  "review": "Exact same individually reviewed external analytics/avatar and predeclared readonly context boundary events as pause; required scheduler requests and readback passed.",
+  "blockers": []
+}

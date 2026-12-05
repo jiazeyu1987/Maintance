@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "redExitCode": 1,
+  "greenExitCode": 0,
+  "added": [
+    "20261205_mes_pqc_aggregate_active_order_lock_index.sql",
+    "20261205_system_esign_full_idempotency_index.sql"
+  ],
+  "sourceCommit": "18443d7804613295c2413602f5950243103df73b",
+  "fileSha256": "2e299136571f931bd8dca308df6c57efda5cb654485a87ae407551a31e6e5231"
+}

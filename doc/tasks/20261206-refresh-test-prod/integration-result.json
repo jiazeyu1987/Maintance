@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "before": "d7a029af8f0f920c486e783ae964cbdc31a736d5",
+  "after": "18443d7804613295c2413602f5950243103df73b",
+  "preservedFiles": 93,
+  "changedFiles": 53,
+  "validation": "Exact merged commit matches freshly fetched candidate; validation pending; unrelated files retain SHA256"
+}

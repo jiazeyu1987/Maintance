@@ -1,0 +1,19 @@
+{
+  "appWorktree": "C:/SpugHandoff/release/app-refresh-1206",
+  "appCommit": "18443d7804613295c2413602f5950243103df73b",
+  "branch": "codex/release-1206-migration-registration",
+  "maintenanceWorktree": "C:/SpugHandoff/release/mt-refresh-1206",
+  "maintenanceCommit": "56a627c8d64bb64b69756b2382e2a3831e6ea803",
+  "slot": 11,
+  "frontendPort": 8092,
+  "backendPort": 48092,
+  "servicesStarted": false,
+  "executor": [
+    {
+      "pid": 68024,
+      "createTime": 1796215283.485823,
+      "exe": "C:\\Users\\D01021\\Documents\\spug-handoff-work-20261030\\runtime\\Python312-3.12.14\\python.exe",
+      "cwd": "C:\\SpugHandoff\\release\\source\\ops\\spug\\release-center"
+    }
+  ]
+}

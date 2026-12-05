@@ -1,0 +1,34 @@
+{
+  "commit": "18443d7804613295c2413602f5950243103df73b",
+  "mode": "frontend",
+  "exitCode": 0,
+  "command": [
+    "C:/Users/D01021/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe",
+    "--test",
+    "--test-reporter=tap",
+    "tests/e2e/frontline-pqc-post-submit-refresh.spec.cjs",
+    "tests/e2e/frontline-production-submit-success-dialog-static.spec.cjs",
+    "tests/e2e/frontline-production-submitted-quantity-refresh-static.spec.cjs",
+    "tests/e2e/mes-pro-schedule-order-apply-replan-toast-static.spec.js",
+    "tests/e2e/mes-pro-schedule-order-export-columns-static.spec.js",
+    "tests/scheduleorder-priority-range.test.mjs",
+    "tests/unit/mes-pro-schedule-order-export-visible-columns.test.js",
+    "tests/unit/registration-certificate-creation-layout.test.cjs",
+    "tests/unit/registration-certificate-form-state.test.cjs",
+    "tests/unit/schedule-order-pagination-request.test.cjs",
+    "scripts/calendar-initialization-selection-regression.cjs"
+  ],
+  "uncommittedChanges": [
+    "IntRuoyiBackend/sql/mysql/release-sources.json",
+    "scripts/tests/test_edhr012_active_order_lock_index_mysql.py",
+    "scripts/tests/test_edhr013_full_idempotency_mysql.py"
+  ],
+  "logSha256": "2295e8747d0ee79f59fa9123788127ddcc756e1b933926540a95e187a200f4b1",
+  "summary": [
+    "# tests 79",
+    "# pass 79",
+    "# fail 0",
+    "# skipped 0"
+  ],
+  "complete": true
+}

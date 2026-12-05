@@ -1,0 +1,130 @@
+{
+  "commit": "18443d7804613295c2413602f5950243103df73b",
+  "mode": "backend",
+  "exitCode": 0,
+  "command": [
+    "C:/Users/D01021/AppData/Local/Programs/JavaMaven/apache-maven-3.9.12/bin/mvn.cmd",
+    "-B",
+    "-ntp",
+    "-f",
+    "C:\\SpugHandoff\\release\\app-refresh-1206\\IntRuoyiBackend\\pom.xml",
+    "-pl",
+    "yudao-module-mes",
+    "-am",
+    "-Dtest=GlobalExceptionHandlerTest,MesProcessPoolTeamLeaderControllerTest,MesProScheduleOrderControllerTest,MesMdWorkstationCapacityServiceTest,MesFrontlinePqcContextServiceTest,MesFrontlinePqcSignatureContractTest,MesProcessPoolCreationCurrentReadTest,MesProductionQuantityAllocationTest,MesReportAllocationCommandServiceTest,MesReportAllocationFlowCycleRegressionTest,MesTeamLeaderActiveOrderCompletionServiceTest,MesProAutoScheduleServiceImplTest,MesProScheduleCapacityLockTest,MesProScheduleOrderServiceImplTest,MesProSchedulerWorkbenchRuntimeStatusServiceTest",
+    "-Dsurefire.failIfNoSpecifiedTests=false",
+    "test"
+  ],
+  "uncommittedRegistration": [
+    "IntRuoyiBackend/sql/mysql/release-sources.json"
+  ],
+  "logSha256": "08c5a49c89bad212134f793b7369a6654480d640296c67cc62df1f2228479422",
+  "tests": [
+    {
+      "name": "GlobalExceptionHandlerTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProcessPoolTeamLeaderControllerTest",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProScheduleOrderControllerTest",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesMdWorkstationCapacityServiceTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesFrontlinePqcContextServiceTest",
+      "tests": 74,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesFrontlinePqcSignatureContractTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProcessPoolCreationCurrentReadTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProductionQuantityAllocationTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesReportAllocationCommandServiceTest",
+      "tests": 71,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesReportAllocationFlowCycleRegressionTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesTeamLeaderActiveOrderCompletionServiceTest",
+      "tests": 21,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProAutoScheduleServiceImplTest",
+      "tests": 123,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProScheduleCapacityLockTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProScheduleOrderServiceImplTest",
+      "tests": 87,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProSchedulerWorkbenchRuntimeStatusServiceTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "complete": true
+}

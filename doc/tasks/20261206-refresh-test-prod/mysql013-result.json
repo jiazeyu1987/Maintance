@@ -1,0 +1,14 @@
+{
+  "commit": "18443d7804613295c2413602f5950243103df73b",
+  "mode": "mysql013",
+  "exitCode": 5,
+  "command": [
+    "C:\\Users\\D01021\\Documents\\spug-handoff-work-20261030\\runtime\\Python312-3.12.14\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "C:\\SpugHandoff\\release\\app-refresh-1206\\scripts\\tests\\test_edhr013_full_idempotency_mysql.py"
+  ],
+  "logSha256": "d293b4675c6ce3fda7cee2c527fc99246e73c94fab547de34e79847f5dabc284",
+  "complete": false
+}
