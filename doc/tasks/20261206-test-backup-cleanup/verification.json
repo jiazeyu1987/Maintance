@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "host": "172.30.30.58",
+  "releaseTag": "2026-12-06-19-39-58",
+  "backendHealth": "UP",
+  "frontendHttpStatus": 200,
+  "maintenance": false,
+  "removedFiles": 130,
+  "removedVersions": 26,
+  "removedBytes": 479901141764,
+  "deletedFilesAbsent": true,
+  "protectedFilesUnchanged": true,
+  "disk": {
+    "total": 2112703840256,
+    "used": 1606081839104,
+    "free": 495867805696
+  }
+}

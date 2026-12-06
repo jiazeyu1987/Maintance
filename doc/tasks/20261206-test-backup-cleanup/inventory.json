@@ -1,0 +1,2830 @@
+{
+  "base": "/var/lib/docker/intruoyi-release-workflow/test/packages",
+  "disk": {
+    "total": 2112703840256,
+    "used": 2085971648512,
+    "free": 15977996288
+  },
+  "files": [
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-26-00-12-02/recovery-volume-1.tar",
+      "bytes": 9677578240,
+      "inode": 111833735,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795626773157694657
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-26-00-12-02/recovery-record.private.json",
+      "bytes": 326311,
+      "inode": 111833736,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795626802708263819,
+      "record": {
+        "releaseTag": "2026-11-26-00-12-02",
+        "manifestSha256": "1165c20316de4e10bb83f7bcbe9ccb078d7384d3e47e245b1ed29b1906b2b917",
+        "packageSha256": "4950b064d9ea01bcef157b5bcd1b234019847869a97a353dafe09dd0bef231c0",
+        "jobId": "JOB-7143335ebc",
+        "sha256": "af4102be91e026bfefa2df7ab0dc2fb1c56ac391f84532dfc7e0c20a90c3552f",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-26-00-12-02/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-26-00-12-02/recovery-volume-0.tar",
+          "sha256": "3f054712b832892b573a36c5beb6544da7b871c9d5003b979ce08bfc8d388f56"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-26-00-12-02/recovery-volume-1.tar",
+          "sha256": "e6b11cae295ca17a39090903aea3ae4f0333b370e22454dfd692f5cc88f3c84e"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-26-00-12-02/images.tar",
+      "bytes": 729523712,
+      "inode": 111832369,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795625624725563136
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-26-00-12-02/release.tar",
+      "bytes": 742215680,
+      "inode": 111832361,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795625611778313258
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-26-00-12-02/recovery.sql.gz",
+      "bytes": 7195984436,
+      "inode": 111833733,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795626084127423526
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-22-10-45-28/recovery-record.private.json",
+      "bytes": 244,
+      "inode": 111806181,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1792642481745325570,
+      "record": {
+        "releaseTag": null,
+        "manifestSha256": null,
+        "packageSha256": null,
+        "jobId": null,
+        "sha256": "b16ee96e91da528e78050b54062325854b71bf849d38966f32661f86c70c8c0b",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-22-10-45-28/recovery.sql"
+      },
+      "resources": []
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-02-09-49/recovery-volume-1.tar",
+      "bytes": 9685002240,
+      "inode": 111846159,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796072479943373804
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-02-09-49/recovery-record.private.json",
+      "bytes": 333436,
+      "inode": 111846160,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796072508771914636,
+      "record": {
+        "releaseTag": "2026-12-01-02-09-49",
+        "manifestSha256": "1e1b304adfc897f733e3b180ec59a108c29b2e179ccf0d83a90f8c223b6df8a6",
+        "packageSha256": "d5192a8263839e133ad7747ca8dd5fc83880121da45a34b65247948d0c55eaef",
+        "jobId": "JOB-4ef1b2c81d",
+        "sha256": "9820cf88f017a1c8f484ad5a7f56081af883cb6b0f4fa3d0912e0d4ed562c6fa",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-02-09-49/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-02-09-49/recovery-volume-0.tar",
+          "sha256": "e1f5a876daa4a637fdd8bc3f0979c7b04c0849c469f37bb805f388fa8741d794"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-02-09-49/recovery-volume-1.tar",
+          "sha256": "31dc58eeb56a98f4c914b8beacc2322a14ba5d733f8e7b9f490813c5aad80d9b"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-02-09-49/images.tar",
+      "bytes": 715218432,
+      "inode": 111844746,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796071169771677202
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-02-09-49/release.tar",
+      "bytes": 728279040,
+      "inode": 111844738,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796071152933360854
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-02-09-49/recovery.sql.gz",
+      "bytes": 7983739499,
+      "inode": 111846157,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796071749240447176
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-02-09-49/recovery-JOB-affc00339d/failed-database-1/recovery.sql.gz",
+      "bytes": 7983738385,
+      "inode": 111846172,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796074280357813261
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-02-09-24-50/recovery-volume-1.tar",
+      "bytes": 9685760000,
+      "inode": 111851600,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796182166447191374
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-02-09-24-50/recovery-record.private.json",
+      "bytes": 336859,
+      "inode": 111851601,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796182195330752194,
+      "record": {
+        "releaseTag": "2026-12-02-09-24-50",
+        "manifestSha256": "1e422506de6b83e17561f30f37b31837a3b3cc282a25bf648ccc78fb0624c88c",
+        "packageSha256": "5a23f00b2db15daa399f3bf3973234af08426cecaac87c99742fddcbe107c2f7",
+        "jobId": "JOB-01425529b5",
+        "sha256": "a76a1b2dbb90546d18549f3223e469dfba46c98cc68f19a6ace16c64a4306e60",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-02-09-24-50/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-02-09-24-50/recovery-volume-0.tar",
+          "sha256": "e8910def631b7513dfb62d84e2a5e44975881679ccd7a66d45cd3f71ea4c8302"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-02-09-24-50/recovery-volume-1.tar",
+          "sha256": "2f145c42d22f2302da9ea4a7eb59a1fff9992c8dc60aeaf735be6aa2a16f5807"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-02-09-24-50/images.tar",
+      "bytes": 715284992,
+      "inode": 111850272,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796180819680057362
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-02-09-24-50/release.tar",
+      "bytes": 728442880,
+      "inode": 111850264,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796180784719379443
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-02-09-24-50/recovery.sql.gz",
+      "bytes": 7996503522,
+      "inode": 111851598,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796181421723731542
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-26-23-54-25/recovery-volume-1.tar",
+      "bytes": 9684920320,
+      "inode": 111836552,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795711955540413505
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-26-23-54-25/recovery-record.private.json",
+      "bytes": 327010,
+      "inode": 111836553,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795711984860991931,
+      "record": {
+        "releaseTag": "2026-11-26-23-54-25",
+        "manifestSha256": "6cc30f31dff34816c765b7c91c8d4cbce6083cc386579c8aff668c2a4f0b0068",
+        "packageSha256": "6742a31a17a5761481fb4b0b362222275403347568a9ff334f75f4a034619fe2",
+        "jobId": "JOB-a2775541ef",
+        "sha256": "e74daabb6ebe4ef388b7880726f6f8c4a64f35d1b0d909985dfd9450ec9fe0da",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-26-23-54-25/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-26-23-54-25/recovery-volume-0.tar",
+          "sha256": "660c9e70a9216c1d33255502027594efb368c48155fc9a6a2c7cd057684b05c5"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-26-23-54-25/recovery-volume-1.tar",
+          "sha256": "1e1f416d661e640685ab55cc262c0ab9f478afcd1562409b804c30451c7ebd5f"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-26-23-54-25/images.tar",
+      "bytes": 729607168,
+      "inode": 111835172,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795710819269631017
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-26-23-54-25/release.tar",
+      "bytes": 742359040,
+      "inode": 111835164,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795710806782392797
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-26-23-54-25/recovery.sql.gz",
+      "bytes": 7196341458,
+      "inode": 111836550,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795711280488429711
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-26-23-54-25/recovery-JOB-a727c820e0/failed-database-1/recovery.sql.gz",
+      "bytes": 7196359848,
+      "inode": 111836560,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795751494080860308
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-29-21-58-55/images.tar",
+      "bytes": 715057664,
+      "inode": 111841962,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795971332017886137
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-29-21-58-55/release.tar",
+      "bytes": 728023040,
+      "inode": 111841954,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795971311810497940
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-19-15-03-12/recovery-volume-1.tar",
+      "bytes": 9676072960,
+      "inode": 111817436,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795075814825415382
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-19-15-03-12/recovery-record.private.json",
+      "bytes": 315853,
+      "inode": 111817437,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795075845435006804,
+      "record": {
+        "releaseTag": "2026-11-19-15-03-12",
+        "manifestSha256": "42fb67f0c2ae06a2045c2141e0b476656a181a7e2634b349ff681399d9b3a6c2",
+        "packageSha256": "a6da1296531e356faad4a2c39ae66db53847c523dc64364f6f85473205f006c3",
+        "jobId": "JOB-f6a95a9a67",
+        "sha256": "74868199505f6730abec2c0d3a0ea73bef176f45287e64ebc5f39957c136ede4",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-19-15-03-12/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-19-15-03-12/recovery-volume-0.tar",
+          "sha256": "7ed94a88b5c267d8dd89c0ef080843bbe52dd91e6ecdca38ab1222e628c9b1b6"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-19-15-03-12/recovery-volume-1.tar",
+          "sha256": "4d5b73257b734cecdd3b206c7f7c6d683eebbd896b45010972f23a42f09a1087"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-19-15-03-12/images.tar",
+      "bytes": 729098240,
+      "inode": 111816120,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795074842851671014
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-19-15-03-12/release.tar",
+      "bytes": 741611520,
+      "inode": 111816105,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795074831761457198
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-19-15-03-12/recovery.sql.gz",
+      "bytes": 6429440386,
+      "inode": 111817434,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795075191226387560
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-18-57-58/recovery-volume-1.tar",
+      "bytes": 9676113920,
+      "inode": 111812177,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794829081660822341
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-18-57-58/recovery-record.private.json",
+      "bytes": 312512,
+      "inode": 111812178,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794829110608378425,
+      "record": {
+        "releaseTag": "2026-11-16-18-57-58",
+        "manifestSha256": "9f0763735b9b35ee9bb74c6363c29b69c3e0d7772dbb1b5410f7830578c46359",
+        "packageSha256": "530a792e346ccd6a524a5589a46ace07bbb336c2e81a3c12864aefe7677e3640",
+        "jobId": "JOB-6683af6a6c",
+        "sha256": "eeb4da3c89b1210ac0ae1651ec475b84c1983780aa20be4d7c34e01dbe63370d",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-18-57-58/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-18-57-58/recovery-volume-0.tar",
+          "sha256": "7b4231a351f2f3d7eaff492a453425520515c1a596fd9723d842639476173fa5"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-18-57-58/recovery-volume-1.tar",
+          "sha256": "744828f17487540461705bbb65ae490d449c12934a45c2fa01b86ae7dc5a2fc3"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-18-57-58/images.tar",
+      "bytes": 728777216,
+      "inode": 111810948,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794828132675187683
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-18-57-58/release.tar",
+      "bytes": 741007360,
+      "inode": 111810933,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794828123570000003
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-18-57-58/recovery.sql.gz",
+      "bytes": 6429175345,
+      "inode": 111812175,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794828471843107714
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-23-14-09-53/recovery-record.private.json",
+      "bytes": 244,
+      "inode": 111816183,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1792737071152289125,
+      "record": {
+        "releaseTag": null,
+        "manifestSha256": null,
+        "packageSha256": null,
+        "jobId": null,
+        "sha256": "fa1330ea2dc08cd2385f287489f67efcbfefe43beb1be6cd6426158139090df5",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-23-14-09-53/recovery.sql"
+      },
+      "resources": []
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-20-14-42-40/recovery-volume-1.tar",
+      "bytes": 9676042240,
+      "inode": 111820189,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795160016037283576
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-20-14-42-40/recovery-record.private.json",
+      "bytes": 320047,
+      "inode": 111820190,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795160048203902600,
+      "record": {
+        "releaseTag": "2026-11-20-14-42-40",
+        "manifestSha256": "07bfdfe4e896701d990f3c26bbd5b9202742cc2060acd55df0f98ddcdf546a23",
+        "packageSha256": "ea6e6ec501193143eb391200fc7a7458541d066e144a7f5afd9dc4b64c8d874a",
+        "jobId": "JOB-363a294001",
+        "sha256": "70279d0c655b6dcd8555a19198b6b6ca217bed44e755da9e8e70dad76eab0ce5",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-20-14-42-40/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-20-14-42-40/recovery-volume-0.tar",
+          "sha256": "a51c5ee4d66403aaa2dc1c99a24cd2645b85ea1f033cd716f7ae70f8477343f5"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-20-14-42-40/recovery-volume-1.tar",
+          "sha256": "bac24e59818f43735b5a05f0723feb5f29eba5be1e24a7c83d5c8288e4717ee1"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-20-14-42-40/images.tar",
+      "bytes": 729341952,
+      "inode": 111818823,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795159012054960548
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-20-14-42-40/release.tar",
+      "bytes": 741877760,
+      "inode": 111818808,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795159001154750729
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-20-14-42-40/recovery.sql.gz",
+      "bytes": 6429475925,
+      "inode": 111820187,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795159372401896904
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-29-16-28-18/recovery-record.private.json",
+      "bytes": 292010,
+      "inode": 111842400,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1793264957982088292,
+      "record": {
+        "releaseTag": "2026-10-29-16-28-18",
+        "manifestSha256": "2a5fa94113e08f8d8e5a5e5b65946ac9ddb2495124ed291ecb43062c8a249b7b",
+        "packageSha256": "2d48d91e00af43b1d6051827208dc8f04fb785d1086d7b18f74249a71359ccc4",
+        "jobId": "JOB-8d2b044fea",
+        "sha256": "63b5c5962ed1f0b557ccfa4b95a22fedb2f6047ac92bc6dfb7fbeb81c5427f71",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-29-16-28-18/recovery.sql"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-29-16-28-18/recovery-volume-0.tar",
+          "sha256": "1e48a164899d693a8f7e341db9f5efcf5458a6f54d4baf49c64eada317e92e3b"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-29-16-28-18/recovery-volume-1.tar",
+          "sha256": "858c2a9bb06dea6401e11f68396c8af30182a363959017d8ebea79874e14d8d8"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-17-11-53-04/recovery-volume-1.tar",
+      "bytes": 9675991040,
+      "inode": 111813489,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794890622308650047
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-17-11-53-04/recovery-record.private.json",
+      "bytes": 312512,
+      "inode": 111813490,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794890651270213069,
+      "record": {
+        "releaseTag": "2026-11-17-11-53-04",
+        "manifestSha256": "d11a2486c994a20b746ada0e9e9022fc07b427741665c4b72be856eec7990fac",
+        "packageSha256": "6379ef5823e2f5a064e66039bd27d807921cedc13b2441b0031e942693d7ceb0",
+        "jobId": "JOB-800548d984",
+        "sha256": "e9a3e09f9645545ab6edbec2450c486576f296ce2be3d511978cb254b5715a9b",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-17-11-53-04/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-17-11-53-04/recovery-volume-0.tar",
+          "sha256": "94eac10387b25b829e5ef51bd2446504c1a31d66d2107c94dd796d9a2abbfe4a"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-17-11-53-04/recovery-volume-1.tar",
+          "sha256": "0452a90362bda0f4e87c63c9f0dd7464e29e3ac90514a20c4a7424c4ca8ee261"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-17-11-53-04/images.tar",
+      "bytes": 728849408,
+      "inode": 111812217,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794889653656832176
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-17-11-53-04/release.tar",
+      "bytes": 741130240,
+      "inode": 111812202,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794889644012644839
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-17-11-53-04/recovery.sql.gz",
+      "bytes": 6429188286,
+      "inode": 111813487,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794889999617552448
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/attempts/JOB-65157b72e7/2026-10-27-13-12-40/recovery-record.private.json",
+      "bytes": 275094,
+      "inode": 111828912,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1793085645584935736,
+      "record": {
+        "releaseTag": "2026-10-27-13-12-40",
+        "manifestSha256": "db72931cc0191aaf7ad9cb3cbc79298427a14b7d75ad62c8a6fffb553d332d06",
+        "packageSha256": "161a6c33d53232e1cb74001a5767a1672aa146ff6377157e35af3959b590e2b2",
+        "jobId": "JOB-65157b72e7",
+        "sha256": "28ad0b0c212f2a8c0fe9dabedd5a815381e629e4b4e1687e8c991a87f63c341f",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/attempts/JOB-65157b72e7/2026-10-27-13-12-40/recovery.sql"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/attempts/JOB-65157b72e7/2026-10-27-13-12-40/recovery-volume-0.tar",
+          "sha256": "1c2e5d9c903fd11a67b608cdc918b4a84598e3e581593472098c744783fc3750"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/attempts/JOB-65157b72e7/2026-10-27-13-12-40/recovery-volume-1.tar",
+          "sha256": "5d59f0eeb48833c42605098dd46fec90686a7ea1919b936940835a9189dc8aae"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/attempts/JOB-312352b988/2026-11-16-11-56-23/recovery-volume-1.tar",
+      "bytes": 9675991040,
+      "inode": 111807098,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794806091178819612
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/attempts/JOB-312352b988/2026-11-16-11-56-23/recovery-record.private.json",
+      "bytes": 293204,
+      "inode": 111807099,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794806120700373692,
+      "record": {
+        "releaseTag": "2026-11-16-11-56-23",
+        "manifestSha256": "4538b5777f1f8187e851ffc220e8ba13c372fb2996d66608d731f1222e1002c5",
+        "packageSha256": "8dcefc13bb33ad2d8adb97fa43756ffb2a72d0fc52312cb3fd790c7786738e51",
+        "jobId": "JOB-312352b988",
+        "sha256": "d914b6a15409302c6c72e241f6d59e1904452ed64756c7fe4703e52257f66e47",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/attempts/JOB-312352b988/2026-11-16-11-56-23/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/attempts/JOB-312352b988/2026-11-16-11-56-23/recovery-volume-0.tar",
+          "sha256": "da5052fa4017ce3ca89885ab8266d75634120461feb97d06d8270886cb075a4e"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/attempts/JOB-312352b988/2026-11-16-11-56-23/recovery-volume-1.tar",
+          "sha256": "e17674b6d7218fab21fa6373d119ccf2fb58ece93a7f5e1f715fc0c846d003fa"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/attempts/JOB-312352b988/2026-11-16-11-56-23/images.tar",
+      "bytes": 728777216,
+      "inode": 111805826,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794805113427484808
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/attempts/JOB-312352b988/2026-11-16-11-56-23/release.tar",
+      "bytes": 741017600,
+      "inode": 111805810,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794805104339314499
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/attempts/JOB-312352b988/2026-11-16-11-56-23/recovery.sql.gz",
+      "bytes": 6429014403,
+      "inode": 111807096,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794805463442043972
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/attempts/JOB-312352b988/2026-11-16-11-56-23/recovery-JOB-dea64ea8b6/failed-database-1/recovery.sql.gz",
+      "bytes": 6429117721,
+      "inode": 111807108,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794806787212886358
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/attempts/JOB-6264102365/2026-12-06-19-39-58/recovery-volume-1.tar",
+      "bytes": 9686630400,
+      "inode": 111862865,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796568792928164779
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/attempts/JOB-6264102365/2026-12-06-19-39-58/recovery-record.private.json",
+      "bytes": 341710,
+      "inode": 111862866,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796568823795767349,
+      "record": {
+        "releaseTag": "2026-12-06-19-39-58",
+        "manifestSha256": "2d3e5004add199ba72fc5f6c37658f90187bc5197e597d02041d509faae6ef85",
+        "packageSha256": "aaf122a80d92ce005e9b878737a76b19b08ed12f2070031f185aeca3bdfbfbc4",
+        "jobId": "JOB-6264102365",
+        "sha256": "b9ed8ed9998253d5a848c5ccd9596251f4259b273c47bc100237cb43b3d3476a",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/attempts/JOB-6264102365/2026-12-06-19-39-58/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/attempts/JOB-6264102365/2026-12-06-19-39-58/recovery-volume-0.tar",
+          "sha256": "fdbc2a30f27446c570a9ae072b9f402154f3d7944b5e92b155ed9995ef3247cc"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/attempts/JOB-6264102365/2026-12-06-19-39-58/recovery-volume-1.tar",
+          "sha256": "412b1a59a96892621db166edc93dc1102d416507e741649e75730efc33e81eb0"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/attempts/JOB-6264102365/2026-12-06-19-39-58/images.tar",
+      "bytes": 715485184,
+      "inode": 111861410,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796567307329200376
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/attempts/JOB-6264102365/2026-12-06-19-39-58/release.tar",
+      "bytes": 728770560,
+      "inode": 111861402,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796567267362420133
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/attempts/JOB-6264102365/2026-12-06-19-39-58/recovery.sql.gz",
+      "bytes": 8786043436,
+      "inode": 111862863,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796568007754852740
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-22-20-45-19/recovery-record.private.json",
+      "bytes": 244,
+      "inode": 111808021,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1792674914166447559,
+      "record": {
+        "releaseTag": null,
+        "manifestSha256": null,
+        "packageSha256": null,
+        "jobId": null,
+        "sha256": "75aa454ee44531bd7f6f1b6d37ddc5e129af5d103c58a4947c8ddce0e3212e57",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-22-20-45-19/recovery.sql"
+      },
+      "resources": []
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-03-12-15-42/recovery-volume-1.tar",
+      "bytes": 9676011520,
+      "inode": 111805751,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1793684057637781274
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-03-12-15-42/recovery-record.private.json",
+      "bytes": 294519,
+      "inode": 111805752,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1793684106441743131,
+      "record": {
+        "releaseTag": "2026-11-03-12-15-42",
+        "manifestSha256": "90d108cafa7e325febf53fdbe397c29e52406ff86ea9f4bcb74f2b8f1d037167",
+        "packageSha256": "5d2b01e87e9b07db6249208cc0b911507e380f8109d5aa750423b8c39b242e39",
+        "jobId": "JOB-0a72553fa4",
+        "sha256": "c3cf51102849efc25a8afde1ced398fed7f26acacae236dc175f42c22905f014",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-03-12-15-42/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-03-12-15-42/recovery-volume-0.tar",
+          "sha256": "7596cf80b43aea9dac67a9da6fb75bd3cba3ed78bd52596b90a66ad4ea5be5bb"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-03-12-15-42/recovery-volume-1.tar",
+          "sha256": "fb1da253ebcf6b32d42a74a81f63994b676606dc2eaf03ee890c949dc530e441"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-03-12-15-42/images.tar",
+      "bytes": 714615296,
+      "inode": 111804625,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1793682913526279425
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-03-12-15-42/release.tar",
+      "bytes": 726190080,
+      "inode": 111804610,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1793682890345824405
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-03-12-15-42/recovery.sql.gz",
+      "bytes": 6428193476,
+      "inode": 111805749,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1793683334358540127
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-28-00-48-31/images.tar",
+      "bytes": 713938944,
+      "inode": 111840616,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795800535669326956
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-28-00-48-31/release.tar",
+      "bytes": 726824960,
+      "inode": 111840608,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795800522475072418
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/backend-patches/2026-11-03-10-33-18/JOB-b103fa74ee/app.jar",
+      "bytes": 510748263,
+      "inode": 111804577,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1793674596308580975
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/backend-patches/2026-11-02-23-56-34/JOB-740d813a0b/release.tar",
+      "bytes": 510771200,
+      "inode": 111804491,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1793636806653224575
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/backend-patches/2026-11-02-23-56-34/JOB-740d813a0b/app.jar",
+      "bytes": 510746858,
+      "inode": 111804498,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1793636819905484922
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/backend-patches/2026-11-03-08-23-17/JOB-6aa7b1fac9/release.tar",
+      "bytes": 510771200,
+      "inode": 111804540,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1793668954417175575
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/backend-patches/2026-11-03-08-23-17/JOB-6aa7b1fac9/app.jar",
+      "bytes": 510747260,
+      "inode": 111804546,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1793668966169404756
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/backend-patches/2026-11-03-08-23-17/JOB-5bcd73ebab/release.tar",
+      "bytes": 510771200,
+      "inode": 111804522,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1793666525976430289
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/backend-patches/2026-11-03-08-23-17/JOB-5bcd73ebab/app.jar",
+      "bytes": 510747260,
+      "inode": 111804529,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1793666536301635363
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/backend-patches/2026-11-02-22-15-59/JOB-7e8f98af8a/release.tar",
+      "bytes": 510771200,
+      "inode": 111804452,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1793631527948690800
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/backend-patches/2026-11-02-22-15-59/JOB-7e8f98af8a/app.jar",
+      "bytes": 510746785,
+      "inode": 111804460,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1793631540075930606
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-31-22-23-14/recovery-record.private.json",
+      "bytes": 293056,
+      "inode": 111836741,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1793460503494195447,
+      "record": {
+        "releaseTag": "2026-10-31-22-23-14",
+        "manifestSha256": "cc0abfccdfbc4a0f582207fb8ea3260ee69b27d7dece7e16e95bfa3705c74694",
+        "packageSha256": "b8dfb9a9c922c8b03a335040bd8a95ffb8efaefc3a22ced6d389d68a617299c8",
+        "jobId": "JOB-6772b89bf6",
+        "sha256": "6868185edc5e49bb1a7c7f5b90115b1b55dc059eab609698f5fe6e21370544ee",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-31-22-23-14/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-31-22-23-14/recovery-volume-0.tar",
+          "sha256": "9c25b04a38e1dc805789c7299de570bb0e2dead9331421fb93b75b56c832b017"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-31-22-23-14/recovery-volume-1.tar",
+          "sha256": "b8c9fe0eb2c8cbf21c2736ea09a8c09f722f24017734665e77255a28b26c2ced"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-18-15-49-02/recovery-volume-1.tar",
+      "bytes": 9676021760,
+      "inode": 111816073,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794991266457130402
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-18-15-49-02/recovery-record.private.json",
+      "bytes": 315818,
+      "inode": 111816074,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794991295967704372,
+      "record": {
+        "releaseTag": "2026-11-18-15-49-02",
+        "manifestSha256": "049ab22fd8ab41418698ab0e9a98c4739cd7aa13832e2b7a265c7547dab4f225",
+        "packageSha256": "8c2cb7cc83053c1665d5a738d039f6207fa41508f46e3a34bce9e52a0e2e0f60",
+        "jobId": "JOB-ee0d4b0447",
+        "sha256": "64c04982b4755c4767849a6ba4e5367a07fa3f8eac276162dc04c87214ec511f",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-18-15-49-02/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-18-15-49-02/recovery-volume-0.tar",
+          "sha256": "0be0024761b20fe297e0e48dea90487e93f86e6ad8cb0c5ca1fff025aeed95b8"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-18-15-49-02/recovery-volume-1.tar",
+          "sha256": "f38e0df925ff4441dda9816bac8a739d29562bf3586a74bb9f46a91213da0660"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-18-15-49-02/images.tar",
+      "bytes": 728961536,
+      "inode": 111814822,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794990283107003896
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-18-15-49-02/release.tar",
+      "bytes": 741304320,
+      "inode": 111814807,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794990270909766649
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-18-15-49-02/recovery.sql.gz",
+      "bytes": 6429201437,
+      "inode": 111816071,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794990638521917004
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-05-02-19-52/recovery-volume-1.tar",
+      "bytes": 9686630400,
+      "inode": 111859970,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796417251472157802
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-05-02-19-52/recovery-record.private.json",
+      "bytes": 340658,
+      "inode": 111859971,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796417280020718793,
+      "record": {
+        "releaseTag": "2026-12-05-02-19-52",
+        "manifestSha256": "5d2ef706182692c93c90874fd52a135c839381bbc59fb428df9bfab89bdf7f81",
+        "packageSha256": "e3aa91a323ffbe3dfe1b45e72a8ac754a8c2c311a7486caf8f515bc3f5ee3a01",
+        "jobId": "JOB-06942aa0d3",
+        "sha256": "8417e8b42453f80e5d0a6a5db60323f02fd400d5b7e4e332c39d1c53a4bc90b5",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-05-02-19-52/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-05-02-19-52/recovery-volume-0.tar",
+          "sha256": "c3c12aa64d865546d3a1b73aff7e7541328b760afb8e598c3640ba3f3a4681d9"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-05-02-19-52/recovery-volume-1.tar",
+          "sha256": "082fa80fbc114b9f6fd0accbf6edcd3f2295602c1fc5bff094da2f2a2fba0572"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-05-02-19-52/images.tar",
+      "bytes": 715472384,
+      "inode": 111858622,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796415748816636042
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-05-02-19-52/release.tar",
+      "bytes": 728739840,
+      "inode": 111858614,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796415720330076548
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-05-02-19-52/recovery.sql.gz",
+      "bytes": 8764893144,
+      "inode": 111859968,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796416461938643187
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-01-13-08-35/recovery-record.private.json",
+      "bytes": 294025,
+      "inode": 111837907,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1793515557161358034,
+      "record": {
+        "releaseTag": "2026-11-01-13-08-35",
+        "manifestSha256": "d6cd81fcd33ded158bab45368ccafb8c66ffdd3576bbc6aba352a025cfa0ef8c",
+        "packageSha256": "00048a4d6ca73fb03eaec01ada6a159ffaa38af97fc689828190126f8b85706e",
+        "jobId": "JOB-e2e390d13f",
+        "sha256": "f96fa928745fa3e0603d992a76dbc4cc078a5dfb5781a6e443e7b4555cd93b44",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-01-13-08-35/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-01-13-08-35/recovery-volume-0.tar",
+          "sha256": "faffd6d19f2ae51011efa7eef7486af43e786c5483eeffbc9c9431b3fe04b298"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-01-13-08-35/recovery-volume-1.tar",
+          "sha256": "5bdd108c6283d2f987af421c4f22961c7dc91e717d5e4af313a1efa08145f26f"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-24-01-54-53/recovery-volume-1.tar",
+      "bytes": 9676042240,
+      "inode": 111828348,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795484688725461276
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-24-01-54-53/recovery-record.private.json",
+      "bytes": 324249,
+      "inode": 111828349,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795484718397034022,
+      "record": {
+        "releaseTag": "2026-11-24-01-54-53",
+        "manifestSha256": "20982127ef89e678435a345f83023ffe8c90b77ec365a4847dcfe97078d34cc8",
+        "packageSha256": "816f8ba51e49a686b3a07bea2aec6f78c34c5ce15820a8d0bc7a7fff4ec749d3",
+        "jobId": "JOB-d6569d956c",
+        "sha256": "b143acef6effcc1b342b2cffa1f31b0c781841efd4077f36642f17d64dab1ca7",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-24-01-54-53/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-24-01-54-53/recovery-volume-0.tar",
+          "sha256": "8956a3b5956c6224f6a119fdc0fffdd545721c1b65420562119ceadbf2fd1499"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-24-01-54-53/recovery-volume-1.tar",
+          "sha256": "8be24d69117b551fc21060318fec76bb268aa127b8cb3851aca0ae5bde7d3960"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-24-01-54-53/images.tar",
+      "bytes": 729450496,
+      "inode": 111827060,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795483540645323582
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-24-01-54-53/release.tar",
+      "bytes": 742072320,
+      "inode": 111827051,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795483527559071433
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-24-01-54-53/recovery.sql.gz",
+      "bytes": 7182695929,
+      "inode": 111828346,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795484009936366000
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-23-16-51-17/recovery-record.private.json",
+      "bytes": 244,
+      "inode": 111818051,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1792746855920712010,
+      "record": {
+        "releaseTag": null,
+        "manifestSha256": null,
+        "packageSha256": null,
+        "jobId": null,
+        "sha256": "285f92d8f30b676453970b6964df74010e34d0ba48d1f358d337c6ce3f406bd6",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-23-16-51-17/recovery.sql"
+      },
+      "resources": []
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-06-02-11-47/recovery-volume-1.tar",
+      "bytes": 9686630400,
+      "inode": 111861358,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796502560475327968
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-06-02-11-47/recovery-record.private.json",
+      "bytes": 340967,
+      "inode": 111861359,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796502589530895242,
+      "record": {
+        "releaseTag": "2026-12-06-02-11-47",
+        "manifestSha256": "3b8bd4fd90885b77c5ceb837fe53f8b78265f23eee1975e02b8dddaecf1c219c",
+        "packageSha256": "b26cde9024a886510aa5e9536ba83d7d12ae4948ffd6490d7102e91147f32ab1",
+        "jobId": "JOB-0be0fe263f",
+        "sha256": "4c2f87326e69c5a2b7bb733102249308528d84bf508a11930cdaeb1b074fe855",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-06-02-11-47/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-06-02-11-47/recovery-volume-0.tar",
+          "sha256": "aa5894795685ffb929b885ad869cda8b823c0b37d40cb2acb95cc1961195a643"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-06-02-11-47/recovery-volume-1.tar",
+          "sha256": "55b1856a7f20c93a7b81e2b72639ba76067d925671c9529a8ed00584c6822291"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-06-02-11-47/images.tar",
+      "bytes": 715494400,
+      "inode": 111860008,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796501071532359697
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-06-02-11-47/release.tar",
+      "bytes": 728780800,
+      "inode": 111860000,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796501041592770824
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-06-02-11-47/recovery.sql.gz",
+      "bytes": 8779329466,
+      "inode": 111861356,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796501769137939319
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-24-15-38-40/recovery-volume-1.tar",
+      "bytes": 9677568000,
+      "inode": 111829751,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795509503968280310
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-24-15-38-40/recovery-record.private.json",
+      "bytes": 324773,
+      "inode": 111829752,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795509533684853932,
+      "record": {
+        "releaseTag": "2026-11-24-15-38-40",
+        "manifestSha256": "d5fe5fa2f870669df5976aba65fbf0768966221d3cd8da794ef5614aab3f25d8",
+        "packageSha256": "d3c6cd1029071c2af75e54bbe5447d55a6cc91f4f17bf9474f92f4a43fec9f50",
+        "jobId": "JOB-dcd994c924",
+        "sha256": "bceed16ba6a72db0d2ab92e0288b5593d7562ac0857bdc02525031e85ee2f087",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-24-15-38-40/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-24-15-38-40/recovery-volume-0.tar",
+          "sha256": "dbe8cac91380fa9d0cc43c5efb8ee05be87241b53c3291e26cc4ff765e2aac97"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-24-15-38-40/recovery-volume-1.tar",
+          "sha256": "0c429b1e6b21e91ea2989de39dd425df0ecd33f344ba20bf8d06d5695293ba75"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-24-15-38-40/images.tar",
+      "bytes": 729455616,
+      "inode": 111828384,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795508185925868398
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-24-15-38-40/release.tar",
+      "bytes": 742092800,
+      "inode": 111828376,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795508171807596388
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-24-15-38-40/recovery.sql.gz",
+      "bytes": 7185425077,
+      "inode": 111829749,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795508652940866147
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-23-08-53-07/recovery-record.private.json",
+      "bytes": 244,
+      "inode": 111811591,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1792717840051120254,
+      "record": {
+        "releaseTag": null,
+        "manifestSha256": null,
+        "packageSha256": null,
+        "jobId": null,
+        "sha256": "b7273b6778c262b1b339dfcd1914b724e95ccfa7e0f1cf6f23ee1f9d92beb7c8",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-23-08-53-07/recovery.sql"
+      },
+      "resources": []
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-17-52-43/recovery-volume-1.tar",
+      "bytes": 9676042240,
+      "inode": 111810909,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794825210417619489
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-17-52-43/recovery-record.private.json",
+      "bytes": 293131,
+      "inode": 111810910,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794825239524178410,
+      "record": {
+        "releaseTag": "2026-11-16-17-52-43",
+        "manifestSha256": "d183c524408f734b6f048a73db1bdbc22290dd55d7c62fab5720989cd934a9e8",
+        "packageSha256": "38bf42201227a64d6537dd8dda3cfae829a338907ab94cf532c167450ea67bc4",
+        "jobId": "JOB-6b18027d12",
+        "sha256": "b236c9fc96a812d0de2d6848d5b68afd0376d08572982bc276e07fb139932f06",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-17-52-43/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-17-52-43/recovery-volume-0.tar",
+          "sha256": "ec3e44f89537178c632cb7ba69a373907a5619c502a761762a1b7d38a045381a"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-17-52-43/recovery-volume-1.tar",
+          "sha256": "9ae0b6da5d89d8ca91c484795589a06587661783a14d017257eb5f018f6441fe"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-17-52-43/images.tar",
+      "bytes": 728776192,
+      "inode": 111809679,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794824245994112523
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-17-52-43/release.tar",
+      "bytes": 740997120,
+      "inode": 111809664,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794824236549934270
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-17-52-43/recovery.sql.gz",
+      "bytes": 6429012281,
+      "inode": 111810907,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794824590247710602
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-27-18-40-39/recovery-record.private.json",
+      "bytes": 275022,
+      "inode": 111830001,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1793099910191547092,
+      "record": {
+        "releaseTag": "2026-10-27-18-40-39",
+        "manifestSha256": "a8d84802d8b4cc7d36ea7d6b75c971a0c0f507149a9f6139dad936a1a6244a13",
+        "packageSha256": "b463a3a6a9ed48270fd2ea2c85f4aa89f854b8c416deda7a1832618e0efa20f1",
+        "jobId": "JOB-23d85967e9",
+        "sha256": "899096c3a6036734bc43c25771c5a595a5645235bb8180dafe0f6485c25d0780",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-27-18-40-39/recovery.sql"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-27-18-40-39/recovery-volume-0.tar",
+          "sha256": "dcb802342f0786f0fecede99366ae5157406bfc398996fb96b82b2334a4c0bd3"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-27-18-40-39/recovery-volume-1.tar",
+          "sha256": "403fc2f50c28d2575d597059a971a60913b49396a219d87f3bd2b34c3ec5b66c"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-30-01-34-36/recovery-volume-1.tar",
+      "bytes": 9685002240,
+      "inode": 111844708,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795980045427625393
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-30-01-34-36/recovery-record.private.json",
+      "bytes": 330386,
+      "inode": 111844709,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795980075034193345,
+      "record": {
+        "releaseTag": "2026-11-30-01-34-36",
+        "manifestSha256": "94ccb41be4abe1c1607490655472a07e5b1723ddd595cddf096ae552677e43be",
+        "packageSha256": "2758976e39fe4815648da26c0edcd6556bb769d3aea85b34d4adc57c1cf25544",
+        "jobId": "JOB-39f4522e11",
+        "sha256": "4433d724dfa5354ce1beed278f07d034b6cabce02691cf05541e8860d263984a",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-30-01-34-36/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-30-01-34-36/recovery-volume-0.tar",
+          "sha256": "e9d929dd59a944c3946bfcd9c007c72ff29dd1e6c622c0b63fe7882dabc18587"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-30-01-34-36/recovery-volume-1.tar",
+          "sha256": "9cb3eb4b743fbedbc39d86dff435f5b8e89ad9e907ca755afc7e15aa7c912455"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-30-01-34-36/images.tar",
+      "bytes": 715046912,
+      "inode": 111843376,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795978724939282396
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-30-01-34-36/release.tar",
+      "bytes": 728033280,
+      "inode": 111843368,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795978701152825798
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-30-01-34-36/recovery.sql.gz",
+      "bytes": 7979492742,
+      "inode": 111844706,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795979295174228444
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-23-15-17-12/recovery-record.private.json",
+      "bytes": 244,
+      "inode": 111817119,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1792741129020303590,
+      "record": {
+        "releaseTag": null,
+        "manifestSha256": null,
+        "packageSha256": null,
+        "jobId": null,
+        "sha256": "5bdfb9aa19b3604381e9d96a56a7dee7d5f1ce7c025cd1bf3771c1355d31d857",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-23-15-17-12/recovery.sql"
+      },
+      "resources": []
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-22-01-09-56/recovery-record.private.json",
+      "bytes": 244,
+      "inode": 111805301,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1792629366703759831,
+      "record": {
+        "releaseTag": null,
+        "manifestSha256": null,
+        "packageSha256": null,
+        "jobId": null,
+        "sha256": "18750783701f7605a1fa87ee58a1bb07c4853ea0b24e8ebe418b6992cc488945",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-22-01-09-56/recovery.sql"
+      },
+      "resources": []
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-28-23-36-26/recovery-record.private.json",
+      "bytes": 275213,
+      "inode": 111835560,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1793204529507018980,
+      "record": {
+        "releaseTag": "2026-10-28-23-36-26",
+        "manifestSha256": "1242568ebfc695041596668f8579c63e6d577146bd391a24c97d649ed3dcf6b1",
+        "packageSha256": "6b3e768b0f8424bd1020dfb8cbc462bce9e69d4890ead7094c728af7d059eaa3",
+        "jobId": "JOB-86cb4b1f17",
+        "sha256": "a64e902d9c45af4a09731cf1fa683fdbd4715596c02447103a0ba7ca58cac1e0",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-28-23-36-26/recovery.sql"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-28-23-36-26/recovery-volume-0.tar",
+          "sha256": "cf5f793da9ec2203496ac9bbbe2e21e335b44a83035c8fcca36bd24e589e9b97"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-28-23-36-26/recovery-volume-1.tar",
+          "sha256": "5500aeee43eea8237cc17642411675142a806a53c904f28436b95a2aa868aa48"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-29-13-43-28/recovery-record.private.json",
+      "bytes": 275465,
+      "inode": 111841284,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1793256248188857906,
+      "record": {
+        "releaseTag": "2026-10-29-13-43-28",
+        "manifestSha256": "256463ef53394a87cc0dd6f3c251f7c6e5a7db2fc2fa4ec512f0669aaa61461f",
+        "packageSha256": "a8fe79fe320ea998106473e2461f0cf349e0d995a095de8be3d8285610c9bfe9",
+        "jobId": "JOB-e1886c3130",
+        "sha256": "96691ee18c77045a0b887baadbb4b3ec49960a1db0ba64caa8c3e799e3155edb",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-29-13-43-28/recovery.sql"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-29-13-43-28/recovery-volume-0.tar",
+          "sha256": "a0128b376367e54efed9636776a4e812d3008dd14cf7f50b92a202f75a9d1310"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-29-13-43-28/recovery-volume-1.tar",
+          "sha256": "a86eb8b8376e71f16d4b49339f818a2d522b7a298b0289090a2246136c18ff72"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-27-13-02-27/recovery-volume-1.tar",
+      "bytes": 9684899840,
+      "inode": 111839189,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795760143126895914
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-27-13-02-27/recovery-record.private.json",
+      "bytes": 327013,
+      "inode": 111839190,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795760174177479952,
+      "record": {
+        "releaseTag": "2026-11-27-13-02-27",
+        "manifestSha256": "5915efb31e2cf628db2af87be2c75f48d696b00caa921f395ecce0263ca79034",
+        "packageSha256": "5a201e499aa15a4f3a5810cf73d6d5223b0cbc9ec154a4e20cb4315cd5c82842",
+        "jobId": "JOB-9ac07e7db3",
+        "sha256": "7aee0f8d77931734854067c6a07255e7228cc733ee572267beb07d8e34c74000",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-27-13-02-27/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-27-13-02-27/recovery-volume-0.tar",
+          "sha256": "e507b236cccd27d137b52f17affeee57261e2bc857289b629809b7400e282b8a"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-27-13-02-27/recovery-volume-1.tar",
+          "sha256": "4d860888347da07fda2e7a1a03ec9393d32ad91a9565e0c4cae38043dab579ae"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-27-13-02-27/images.tar",
+      "bytes": 713937920,
+      "inode": 111836588,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795758859247540051
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-27-13-02-27/release.tar",
+      "bytes": 726784000,
+      "inode": 111836580,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795758801950440108
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-27-13-02-27/recovery.sql.gz",
+      "bytes": 7196377851,
+      "inode": 111839187,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795759379229522257
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-14-18-08/recovery-volume-1.tar",
+      "bytes": 9676113920,
+      "inode": 111808364,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794812315929846332
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-14-18-08/recovery-record.private.json",
+      "bytes": 293132,
+      "inode": 111808365,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794812347189435583,
+      "record": {
+        "releaseTag": "2026-11-16-14-18-08",
+        "manifestSha256": "f30ac771576e27501944cb23dd4e7b667c7dd68871aa9b8e479b6321b9c86c0e",
+        "packageSha256": "646fb194a593ac86b31084454f7a8463f781a276edecfa10347335dc1b08e7a3",
+        "jobId": "JOB-fcd562bad8",
+        "sha256": "1c8742aae7dd0b366ac2721072db1048eecbfc98bb89d6dc8718b8b584f6ea5c",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-14-18-08/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-14-18-08/recovery-volume-0.tar",
+          "sha256": "258cbf8f5e1557f627f733f7c81b706807d64e7ba72402d21f82cc4752dbf966"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-14-18-08/recovery-volume-1.tar",
+          "sha256": "785ab48519b7cf785ccbb4eb72c3af500b22cb9b969e2341402bb022e620c67a"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-14-18-08/images.tar",
+      "bytes": 728780288,
+      "inode": 111807139,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794811334023351031
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-14-18-08/release.tar",
+      "bytes": 741007360,
+      "inode": 111807123,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794811324482171419
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-14-18-08/recovery.sql.gz",
+      "bytes": 6429012089,
+      "inode": 111808362,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794811678084827924
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-14-18-08/recovery-JOB-53695bf80d/failed-database-1/recovery.sql.gz",
+      "bytes": 6429171205,
+      "inode": 111808380,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794813545966032649
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-24-03-24-24/recovery-record.private.json",
+      "bytes": 244,
+      "inode": 111822307,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1792811913530773452,
+      "record": {
+        "releaseTag": null,
+        "manifestSha256": null,
+        "packageSha256": null,
+        "jobId": null,
+        "sha256": "e80fb6314536fa1304c06955204627165f21b7deb9f2ca32f86f1af2d383555a",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-24-03-24-24/recovery.sql"
+      },
+      "resources": []
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-26-01-52-12/recovery-volume-1.tar",
+      "bytes": 9677527040,
+      "inode": 111835126,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795634522045717962
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-26-01-52-12/recovery-record.private.json",
+      "bytes": 326998,
+      "inode": 111835127,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795634551844293876,
+      "record": {
+        "releaseTag": "2026-11-26-01-52-12",
+        "manifestSha256": "b3b960c270ebec0a5594c75aee2d02e07739705004a1f1af99c38f1368d3976b",
+        "packageSha256": "74357f22c93cb3db8e98cd3cc217f36ddc18f4d28afb2717dc396447dc1147f3",
+        "jobId": "JOB-ea115d06b9",
+        "sha256": "cdf648a3500a2ff191d62e07d06b0f8fd79d5c2f8b55e22ba76c5bbb4d3a614c",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-26-01-52-12/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-26-01-52-12/recovery-volume-0.tar",
+          "sha256": "fefef5c35cb4baab2291d29fd7ed987cab6d7d204f11c9da6ec82d9d60ca2f3d"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-26-01-52-12/recovery-volume-1.tar",
+          "sha256": "2740a346ee01b5a5945f18ef3404defdf724eaf6abb0f4ab8a123b87b9a9c5e5"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-26-01-52-12/images.tar",
+      "bytes": 729526784,
+      "inode": 111833774,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795633362850381203
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-26-01-52-12/release.tar",
+      "bytes": 742225920,
+      "inode": 111833766,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795633352163175527
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-26-01-52-12/recovery.sql.gz",
+      "bytes": 7196018108,
+      "inode": 111835124,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795633823183240335
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-20-23-36-11/recovery-volume-1.tar",
+      "bytes": 9675991040,
+      "inode": 111821533,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795192479958790584
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-20-23-36-11/recovery-record.private.json",
+      "bytes": 320911,
+      "inode": 111821534,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795192510890388754,
+      "record": {
+        "releaseTag": "2026-11-20-23-36-11",
+        "manifestSha256": "b9b4e6173743f3135acf2f55f4a9535a9ad47cb67321047a137701990f27abbf",
+        "packageSha256": "0b8162da560270147159e805b8b4f620d612cb63526593d31142826ff3f39e2e",
+        "jobId": "JOB-8440398672",
+        "sha256": "f968f4a302369a9f29f203fdb906b25709ccb42ab9052f22d833095ddbebdacb",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-20-23-36-11/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-20-23-36-11/recovery-volume-0.tar",
+          "sha256": "de0fcac5de62cfb9c0219ccbc359e12a536761ce2330afffa6f2692bbf930e16"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-20-23-36-11/recovery-volume-1.tar",
+          "sha256": "6ad0eeab360151f67002f35272091822c302f3d21f570e9d96acc8ee62b7d408"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-20-23-36-11/images.tar",
+      "bytes": 729368576,
+      "inode": 111820234,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795191494911741260
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-20-23-36-11/release.tar",
+      "bytes": 741908480,
+      "inode": 111820219,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795191483856527470
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-20-23-36-11/recovery.sql.gz",
+      "bytes": 6429841942,
+      "inode": 111821531,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795191859100784126
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-02-22-39-51/recovery-volume-1.tar",
+      "bytes": 9685760000,
+      "inode": 111854458,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796231665911730996
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-02-22-39-51/recovery-record.private.json",
+      "bytes": 338539,
+      "inode": 111854459,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796231695589308494,
+      "record": {
+        "releaseTag": "2026-12-02-22-39-51",
+        "manifestSha256": "98538d76867f9c146f74a59afc891c47ad670d1c7f24c24ec6b9df239218c00a",
+        "packageSha256": "883161ceb98c3d6e93e865af7a10a3306bd926b4f70a8e42d1959fb5ac82750d",
+        "jobId": "JOB-95ecb3f957",
+        "sha256": "f5d8836cbb52627676774a0dc80fafec090325348d62c7a55885e3bba3338aec",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-02-22-39-51/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-02-22-39-51/recovery-volume-0.tar",
+          "sha256": "7ae82c62436818a437f4d855f78ef5ba6cf497022c32074089d720ac2cf1a14a"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-02-22-39-51/recovery-volume-1.tar",
+          "sha256": "03dbcbe4bd74f7dd27081db734aa3742651ad56ce7f54ae57bba3b7162ebd26c"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-02-22-39-51/images.tar",
+      "bytes": 715368960,
+      "inode": 111853012,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796230308067364513
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-02-22-39-51/release.tar",
+      "bytes": 728616960,
+      "inode": 111853004,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796230267560579119
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-02-22-39-51/recovery.sql.gz",
+      "bytes": 7996717290,
+      "inode": 111854456,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796230923128289977
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-23-11-47-19/recovery-record.private.json",
+      "bytes": 244,
+      "inode": 111814329,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1792728398305972854,
+      "record": {
+        "releaseTag": null,
+        "manifestSha256": null,
+        "packageSha256": null,
+        "jobId": null,
+        "sha256": "777ddea0d128a1cb3dd5b895e6d4813fbca9c8b7a85cbdc650275ad3c6cee9d7",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-23-11-47-19/recovery.sql"
+      },
+      "resources": []
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-23-13-09-00/recovery-record.private.json",
+      "bytes": 244,
+      "inode": 111815253,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1792733517058266997,
+      "record": {
+        "releaseTag": null,
+        "manifestSha256": null,
+        "packageSha256": null,
+        "jobId": null,
+        "sha256": "45a3c2b58523d9adf17b7e4410de01f2c861c9404d545e798c10002013e20bdf",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-23-13-09-00/recovery.sql"
+      },
+      "resources": []
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-30-10-19-11/recovery-record.private.json",
+      "bytes": 292086,
+      "inode": 111822382,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1793329329092252795,
+      "record": {
+        "releaseTag": "2026-10-30-10-19-11",
+        "manifestSha256": "660a8558294fe373ad6bb25d5fd2e210a8518351c03822894a9737fbd59d0208",
+        "packageSha256": "fedbe1d65ad17c935295c0df40859357063f2898e0ff3ba9091014a84ccf1071",
+        "jobId": "JOB-6aba640d26",
+        "sha256": "c0a3de149c03b44c0c19787621897f4e06746e653031e803dced318773e51cf7",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-30-10-19-11/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-30-10-19-11/recovery-volume-0.tar",
+          "sha256": "d8754c993ae6af6041a99c3d1369e0387be73936d2c0c9fa40564fc44d73bfa6"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-30-10-19-11/recovery-volume-1.tar",
+          "sha256": "c65f367e48c08addb9c58cbf4a3a20d9a1e2b898ac8628c121c3b39ad7dc592a"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-19-23-41-45/recovery-volume-1.tar",
+      "bytes": 9676093440,
+      "inode": 111818773,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795106145045493232
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-19-23-41-45/recovery-record.private.json",
+      "bytes": 320009,
+      "inode": 111818774,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795106174812064660,
+      "record": {
+        "releaseTag": "2026-11-19-23-41-45",
+        "manifestSha256": "6dfd37163433cb78b07740238043667d4e15878397e9f8f76c899efdfd3ab2e7",
+        "packageSha256": "ea18ec18a5611fa537bb52a4c92309fc42bd21fce276cd39c96310a91faf22d5",
+        "jobId": "JOB-efd7a16d42",
+        "sha256": "9b6f255b4e3e1d3b755a4b61a2243e05745affd88a5efa4e4d2294720d7bfe12",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-19-23-41-45/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-19-23-41-45/recovery-volume-0.tar",
+          "sha256": "43aa3ed775672a4bc05479c121c0bcfeb44b5a5452c536a4cdc0f0f2d3b96af0"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-19-23-41-45/recovery-volume-1.tar",
+          "sha256": "9c643c1879f617e4ce8a30d30e0922a21104d97c335a94215b557f01931dedbe"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-19-23-41-45/images.tar",
+      "bytes": 729155584,
+      "inode": 111817483,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795105130437940794
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-19-23-41-45/release.tar",
+      "bytes": 741672960,
+      "inode": 111817468,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795105119557730552
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-19-23-41-45/recovery.sql.gz",
+      "bytes": 6429466929,
+      "inode": 111818771,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795105486402819175
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-23-22-02-22/recovery-volume-1.tar",
+      "bytes": 9676124160,
+      "inode": 111827023,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795445743211521224
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-23-22-02-22/recovery-record.private.json",
+      "bytes": 324254,
+      "inode": 111827024,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795445772771085967,
+      "record": {
+        "releaseTag": "2026-11-23-22-02-22",
+        "manifestSha256": "80bec78be45c2dc0066b70fd3d14215433886f40381d54ac710fca8e7ad2c6dd",
+        "packageSha256": "24568dfcc2d9f46c2876c8f2c19e46461f9ad75bf1abb1384ffab5ffc5788975",
+        "jobId": "JOB-2b57a4ae44",
+        "sha256": "770f6b211b20f89cfce413b42a1e7bd851693192fe41fbc7c37dbb600988eee0",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-23-22-02-22/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-23-22-02-22/recovery-volume-0.tar",
+          "sha256": "0053ec2dd899931c9abd64073281c1264c3d596bb8260e55cb44b6e85f37f029"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-23-22-02-22/recovery-volume-1.tar",
+          "sha256": "67324688e10a816c7147650d8e3eee86b204b30430c54eade0e747d00cfaec21"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-23-22-02-22/images.tar",
+      "bytes": 729439232,
+      "inode": 111825722,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795444600686634254
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-23-22-02-22/release.tar",
+      "bytes": 742051840,
+      "inode": 111825707,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795444588120391926
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-23-22-02-22/recovery.sql.gz",
+      "bytes": 7182425153,
+      "inode": 111827021,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795445050185280770
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-03-18-44-40/recovery-volume-1.tar",
+      "bytes": 9686691840,
+      "inode": 111855843,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796302220998076938
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-03-18-44-40/recovery-record.private.json",
+      "bytes": 339902,
+      "inode": 111855844,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796302250786660220,
+      "record": {
+        "releaseTag": "2026-12-03-18-44-40",
+        "manifestSha256": "014f8d19689b414782184693d6ef685ec6d86aaad6617a5ae38ac5a7f6085572",
+        "packageSha256": "596b13c470a604dfd6eb08807849d29e4134d8e39528aa1b61bbdb26f45851b6",
+        "jobId": "JOB-e769cf9e35",
+        "sha256": "0f6c11ac4515e6e442da0622388d30c74051efb62607da9841bc7620d7622fa9",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-03-18-44-40/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-03-18-44-40/recovery-volume-0.tar",
+          "sha256": "9100b36eb01bd03fba6a2decd1cd3dd6bc40bfd8fbf78056d63f213d9438c216"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-03-18-44-40/recovery-volume-1.tar",
+          "sha256": "fd8942627c2ce28f43db39eeccb33a7ee7f683f085fb55eee9d52ce92c82b9f6"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-03-18-44-40/images.tar",
+      "bytes": 715420160,
+      "inode": 111854496,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796300732062028786
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-03-18-44-40/release.tar",
+      "bytes": 728678400,
+      "inode": 111854488,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796300697545358419
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-03-18-44-40/recovery.sql.gz",
+      "bytes": 8764000582,
+      "inode": 111855841,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796301440317790631
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-27-17-47-06/recovery-volume-1.tar",
+      "bytes": 9684899840,
+      "inode": 111840569,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795778375716814718
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-27-17-47-06/recovery-record.private.json",
+      "bytes": 330036,
+      "inode": 111840570,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795778405132385089,
+      "record": {
+        "releaseTag": "2026-11-27-17-47-06",
+        "manifestSha256": "b20ea99a52d5e49692573f00805dd2c9c32090ed79433d4314fb306fc4a543a0",
+        "packageSha256": "9b6fd1aa422ac5c8fe8f25c89a24214a911fdf0057d735aabe2a286635320acb",
+        "jobId": "JOB-9b48b661aa",
+        "sha256": "1e47e37fa62a3a6d3d1f65300e1a649b4cb07e8eaf083c0afd4a974615fe608e",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-27-17-47-06/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-27-17-47-06/recovery-volume-0.tar",
+          "sha256": "8e04456fd7dcdbc6f249b66d924fd0d773669d3802ba25a1b20d74941a23b52d"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-27-17-47-06/recovery-volume-1.tar",
+          "sha256": "d0bbdb8d1b3ca14b6f6b06b84459aa8f4ae65b56221a0f7003a54b1606fb1d26"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-27-17-47-06/images.tar",
+      "bytes": 713932800,
+      "inode": 111839231,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795777202273066497
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-27-17-47-06/release.tar",
+      "bytes": 726824960,
+      "inode": 111839223,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795777190248833422
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-27-17-47-06/recovery.sql.gz",
+      "bytes": 7196418379,
+      "inode": 111840567,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795777660261944179
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-23-10-52-15/recovery-record.private.json",
+      "bytes": 244,
+      "inode": 111813413,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1792725409791144194,
+      "record": {
+        "releaseTag": null,
+        "manifestSha256": null,
+        "packageSha256": null,
+        "jobId": null,
+        "sha256": "4e72efb58e3b35090c34643207b05822d5c22b4585b6ca4db227c882219672d5",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-23-10-52-15/recovery.sql"
+      },
+      "resources": []
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-22-22-48-59/recovery-record.private.json",
+      "bytes": 244,
+      "inode": 111809803,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1792681938709865902,
+      "record": {
+        "releaseTag": null,
+        "manifestSha256": null,
+        "packageSha256": null,
+        "jobId": null,
+        "sha256": "f72901cbd9bc17aa47fd58f868edf3af808d9e140cd89c8da9ef30d7597d35b9",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-22-22-48-59/recovery.sql"
+      },
+      "resources": []
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-31-19-13-08/recovery-record.private.json",
+      "bytes": 293055,
+      "inode": 111833417,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1793451027286713393,
+      "record": {
+        "releaseTag": "2026-10-31-19-13-08",
+        "manifestSha256": "75f4fe86c0c65bd7acbf52c5fc4cd2bc4edfd925c724b9fa769626753c6333cf",
+        "packageSha256": "21a4b93e4e3843a5511d313f33e28f1a572b2142502ce3bfe208dcfdaed8fb01",
+        "jobId": "JOB-9627a0daf8",
+        "sha256": "642e6e6be743315d05d7e994fe1eb3e127a5705e9e16a35d72c6a99075eab86d",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-31-19-13-08/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-31-19-13-08/recovery-volume-0.tar",
+          "sha256": "4b476d09a30b3de291e6f944a5432c005b7193c388faadee37bda1b7645acfc6"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-31-19-13-08/recovery-volume-1.tar",
+          "sha256": "9e1734e934392b21c771f0609e5bac047640574d249436a9b8ab331dd403a585"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-25-10-22-04/recovery-volume-1.tar",
+      "bytes": 9677527040,
+      "inode": 111832323,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795577514239611677
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-25-10-22-04/recovery-record.private.json",
+      "bytes": 324963,
+      "inode": 111832324,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795577543879182733,
+      "record": {
+        "releaseTag": "2026-11-25-10-22-04",
+        "manifestSha256": "d37bea36ae1001ed7debf9448822b52e1b1d47cbd22523865b25dfac0878da8c",
+        "packageSha256": "ef37a84ad925e7c06ea7f7a4c815392de36dedb76d5e090c14160e9ee4e265d9",
+        "jobId": "JOB-58851b5e0e",
+        "sha256": "03e61901c2032247732f08b40a9bc486b716346f306f68579e02bf7da0356f2c",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-25-10-22-04/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-25-10-22-04/recovery-volume-0.tar",
+          "sha256": "0443f21f6ab0a9fdfe7f7fc50e871fc7753cf10abee3d92db80e6f5992cfe96a"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-25-10-22-04/recovery-volume-1.tar",
+          "sha256": "9eaff1232eac829fbae65b4307de1d7a124e9a03c7ef8ce9131ca2dda41f5ff8"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-25-10-22-04/images.tar",
+      "bytes": 729518592,
+      "inode": 111829799,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795576364277500041
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-25-10-22-04/release.tar",
+      "bytes": 742184960,
+      "inode": 111829791,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795576351441253309
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-25-10-22-04/recovery.sql.gz",
+      "bytes": 7194843704,
+      "inode": 111832321,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795576828972432190
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-22-21-54-25/recovery-record.private.json",
+      "bytes": 244,
+      "inode": 111808910,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1792678664552019887,
+      "record": {
+        "releaseTag": null,
+        "manifestSha256": null,
+        "packageSha256": null,
+        "jobId": null,
+        "sha256": "40a689355467b37b8a6556607b699f6738a7e6b4cb3e8295bcfa08322c455618",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-22-21-54-25/recovery.sql"
+      },
+      "resources": []
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-23-08-35-27/recovery-volume-1.tar",
+      "bytes": 9676093440,
+      "inode": 111824349,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795397437882045280
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-23-08-35-27/recovery-record.private.json",
+      "bytes": 322106,
+      "inode": 111824350,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795397472641719148,
+      "record": {
+        "releaseTag": "2026-11-23-08-35-27",
+        "manifestSha256": "f3bac1e7b3e678a6db285920147d3b6a1b9b4cb1766b73ca28394ee9fe6226fa",
+        "packageSha256": "e99840317a1cde1846f5e34c5d42942168b3c76855103dfa4dcb8a68a5f480ac",
+        "jobId": "JOB-05b93f6100",
+        "sha256": "9b10a8a2b287cd7b16f44901b655a4fc8aede3c2d37a416c5999aaa61b90e5fd",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-23-08-35-27/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-23-08-35-27/recovery-volume-0.tar",
+          "sha256": "3274ed96ebc39d1a96d83c1fc593694bbd0626f2afef7f5da93cdd513a69e308"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-23-08-35-27/recovery-volume-1.tar",
+          "sha256": "641bfde11dd2c94a8ac3a75f1418127f4bc294d267a8cab531ab9cf366b34eaa"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-23-08-35-27/images.tar",
+      "bytes": 729383936,
+      "inode": 111823034,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795396284550758271
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-23-08-35-27/release.tar",
+      "bytes": 741949440,
+      "inode": 111823019,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795396272426524555
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-23-08-35-27/recovery.sql.gz",
+      "bytes": 7181753639,
+      "inode": 111824347,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795396744326639581
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-22-21-56-28/recovery-volume-1.tar",
+      "bytes": 9676124160,
+      "inode": 111822989,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795360372663209683
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-22-21-56-28/recovery-record.private.json",
+      "bytes": 321096,
+      "inode": 111822990,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795360402062770621,
+      "record": {
+        "releaseTag": "2026-11-22-21-56-28",
+        "manifestSha256": "21c933b5b31aa26a710326181097d236a400c968412e40da9ffea676267cf49a",
+        "packageSha256": "4233500b8f1fe16d6544df4f9e206a0af4fe49cde236f0d55d75adda91dd77e9",
+        "jobId": "JOB-79587158a3",
+        "sha256": "724239dd141e41da3134ec036db5d7227a6f5c0b1cc515b9fe250afb3301c5c8",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-22-21-56-28/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-22-21-56-28/recovery-volume-0.tar",
+          "sha256": "63126abfbeed41a665a0ad0f91db468af87ec7b6b6b6713325ae23625af82516"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-22-21-56-28/recovery-volume-1.tar",
+          "sha256": "0a81b5f36428926a2148cc5db09091a73e2be43ed90e16d3f91be8d1621156f9"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-22-21-56-28/images.tar",
+      "bytes": 729398272,
+      "inode": 111821579,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795359223585560579
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-22-21-56-28/release.tar",
+      "bytes": 741959680,
+      "inode": 111821564,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795359212479352004
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-22-21-56-28/recovery.sql.gz",
+      "bytes": 7181724448,
+      "inode": 111822987,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795359681780165501
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-17-24-36/recovery-volume-1.tar",
+      "bytes": 9685125120,
+      "inode": 111848870,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796123693955144507
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-17-24-36/recovery-record.private.json",
+      "bytes": 335136,
+      "inode": 111848871,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796123723203715308,
+      "record": {
+        "releaseTag": "2026-12-01-17-24-36",
+        "manifestSha256": "12e7958672ffd73db7f57233f035bb15e223bea4f64a1d589da913f80864c1c4",
+        "packageSha256": "911b9ff2e25315edfe446a72c63d3ba639e58b3ec874badd6a061cf83d50fbad",
+        "jobId": "JOB-420f68f7e5",
+        "sha256": "9f64da25d8a5abb8b07984c4d06bb0e2bf0b08921690dbd7de2b90ac97268e34",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-17-24-36/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-17-24-36/recovery-volume-0.tar",
+          "sha256": "40796f8c372fe96ee13e5a3d50e7c00df8d57e1adeb63e9ae65b1420c0ca2369"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-17-24-36/recovery-volume-1.tar",
+          "sha256": "668b6baadb0e48fe2f84f5017d390a5c57d71bb920c2edd5f82c63be27474c42"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-17-24-36/images.tar",
+      "bytes": 715243008,
+      "inode": 111847551,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796122355333177622
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-17-24-36/release.tar",
+      "bytes": 728330240,
+      "inode": 111847543,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796122340515890210
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-17-24-36/recovery.sql.gz",
+      "bytes": 7986636727,
+      "inode": 111848868,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796122947508651700
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-23-09-50-27/recovery-record.private.json",
+      "bytes": 244,
+      "inode": 111812499,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1792721358853446627,
+      "record": {
+        "releaseTag": null,
+        "manifestSha256": null,
+        "packageSha256": null,
+        "jobId": null,
+        "sha256": "bcf5612a0fa372360dd3d0815b8dc8f6b804eb606a51395609fd6168bd72154b",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-10-23-09-50-27/recovery.sql"
+      },
+      "resources": []
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-02-16-34-34/recovery-volume-1.tar",
+      "bytes": 9685708800,
+      "inode": 111852974,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796207757815623407
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-02-16-34-34/recovery-record.private.json",
+      "bytes": 337243,
+      "inode": 111852975,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796207786907188279,
+      "record": {
+        "releaseTag": "2026-12-02-16-34-34",
+        "manifestSha256": "d456bce03a2d400423ea6ad5819992b675f61daa4e785dd9d2df9d2600727cf6",
+        "packageSha256": "1a73bdb0beb6cdae9aad5ac203d02ecbdea57a6b811308f6bca795811ce184cf",
+        "jobId": "JOB-de001b6889",
+        "sha256": "fb99641148e2e8fff854a2ca95f23aa6258610cd16c9bc0955597361b01a823e",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-02-16-34-34/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-02-16-34-34/recovery-volume-0.tar",
+          "sha256": "df3bdf5a1ecf2c7f36e13a5050066aed8da090c25d3b386295f24128f0f36f94"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-02-16-34-34/recovery-volume-1.tar",
+          "sha256": "5a3fd0c892540afca09e16bc53798193476ce0f8165005ca698590f132314aa7"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-02-16-34-34/images.tar",
+      "bytes": 715297280,
+      "inode": 111851638,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796206418971616437
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-02-16-34-34/release.tar",
+      "bytes": 728494080,
+      "inode": 111851630,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796206384536947408
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-02-16-34-34/recovery.sql.gz",
+      "bytes": 7996650848,
+      "inode": 111852972,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796207021385320697
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-17-23-51-44/recovery-volume-1.tar",
+      "bytes": 9676093440,
+      "inode": 111814774,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794933868771420192
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-17-23-51-44/recovery-record.private.json",
+      "bytes": 313822,
+      "inode": 111814775,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794933898676002333,
+      "record": {
+        "releaseTag": "2026-11-17-23-51-44",
+        "manifestSha256": "8e29d195e7e1d3c962d85b3d6aa7b9e1ca2a10a769c027759b56f37e0ec8c961",
+        "packageSha256": "e91215ed04afe7693a09af90be22720729ce4680aea673729594a10d744c4ddc",
+        "jobId": "JOB-0319e3ca4e",
+        "sha256": "67c59e5bd936200e70fd9cfbf50a96671fb1348b610ecf069416a343b58a9b4e",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-17-23-51-44/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-17-23-51-44/recovery-volume-0.tar",
+          "sha256": "acb216ae4c3612ff4020450e911581518114e8c4bd10dabfe5fa4d9588cde759"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-17-23-51-44/recovery-volume-1.tar",
+          "sha256": "5f864df43075ed5278089bae3c6fb4cec79b918b58726e607b2f7d2b1ed2b805"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-17-23-51-44/images.tar",
+      "bytes": 728952832,
+      "inode": 111813528,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794932848113551553
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-17-23-51-44/release.tar",
+      "bytes": 741294080,
+      "inode": 111813513,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794932837136337889
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-17-23-51-44/recovery.sql.gz",
+      "bytes": 6429192994,
+      "inode": 111814772,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794933216322719191
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-16-05-38/recovery-volume-1.tar",
+      "bytes": 9676072960,
+      "inode": 111809630,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794818798749047841
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-16-05-38/recovery-record.private.json",
+      "bytes": 293131,
+      "inode": 111809631,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794818828065604514,
+      "record": {
+        "releaseTag": "2026-11-16-16-05-38",
+        "manifestSha256": "2bfaeed436ba1741cf8f2cc45554556abd9bebc14e22d910e96ba2e8b50cd703",
+        "packageSha256": "499886a86aff3f329994c1cc8dea16c6f4dd43403ed4ccc563473d8c152fc3ae",
+        "jobId": "JOB-cc97f5852e",
+        "sha256": "67f55c05576977825bb3b37c401efca8ad88d2b93159d721da5c1421c4048d58",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-16-05-38/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-16-05-38/recovery-volume-0.tar",
+          "sha256": "2416e4f7ab9a20d16dd63788c9664b5e8a05fe6ff0866d232340b58f4adb1ad4"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-16-05-38/recovery-volume-1.tar",
+          "sha256": "08682cc4e608e4e496868ece49714e6edefb2121234083c0cc90eb14642cb8d6"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-16-05-38/images.tar",
+      "bytes": 728779264,
+      "inode": 111808410,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794817764722440052
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-16-05-38/release.tar",
+      "bytes": 741007360,
+      "inode": 111808395,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794817755062257429
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-16-05-38/recovery.sql.gz",
+      "bytes": 6429011512,
+      "inode": 111809628,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794818110780984438
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-16-16-05-38/recovery-JOB-75dbaa4008/failed-database-1/recovery.sql.gz",
+      "bytes": 6429174225,
+      "inode": 111809649,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1794820056747821010
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-22-41-09/recovery-volume-1.tar",
+      "bytes": 9685800960,
+      "inode": 111850234,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796143507159377601
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-22-41-09/recovery-record.private.json",
+      "bytes": 335808,
+      "inode": 111850235,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796143536183947695,
+      "record": {
+        "releaseTag": "2026-12-01-22-41-09",
+        "manifestSha256": "b81f3c8dd793d5ce58e0702f66b99aa72fb829badf86878d827b252af24abce8",
+        "packageSha256": "62beb82dc4a2d1acf21c1a179b285444df9b33932c183965ce76cef731a05282",
+        "jobId": "JOB-33a050e49f",
+        "sha256": "913ea9ca67765a59db5a4b6900ca520a52949bb6bfe8e8dd03392b15dc7ed5fd",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-22-41-09/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-22-41-09/recovery-volume-0.tar",
+          "sha256": "c90a39c75273fe21435b8570fb924c033285905ab28142616520120769e43f41"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-22-41-09/recovery-volume-1.tar",
+          "sha256": "7ee0d9a9f3b04a278850e66005e8c29fce8de79f88d42e8c3cb1bf53d490c438"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-22-41-09/images.tar",
+      "bytes": 715269632,
+      "inode": 111848908,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796142065482261648
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-22-41-09/release.tar",
+      "bytes": 728412160,
+      "inode": 111848900,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796142031784616758
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-22-41-09/recovery.sql.gz",
+      "bytes": 7989715046,
+      "inode": 111850232,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796142749966572625
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-23-20-22-13/recovery-volume-1.tar",
+      "bytes": 9676093440,
+      "inode": 111825677,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795440178832502747
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-23-20-22-13/recovery-record.private.json",
+      "bytes": 322093,
+      "inode": 111825678,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795440216757234294,
+      "record": {
+        "releaseTag": "2026-11-23-20-22-13",
+        "manifestSha256": "bf009b4bc5a31149b52d4ee9b77fd7a154b3034469571f00269a903973c69dd3",
+        "packageSha256": "f9ab1873fac7b4493976fee9850784ba159ca5851745a864200fa8c1a71e5803",
+        "jobId": "JOB-fd39bacc82",
+        "sha256": "028c1d9ce668bfc58d99d36ab0f21054c20ebd4b39fcdc45c119af3243a479b8",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-23-20-22-13/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-23-20-22-13/recovery-volume-0.tar",
+          "sha256": "af2aa0949b0e0099a1c7f242ea4e7dd300cb4772783211e84f7b7f34a6a94c1a"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-23-20-22-13/recovery-volume-1.tar",
+          "sha256": "c8279d0aa74934780b524952891c62885cbbea22577b755062d8a654043927df"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-23-20-22-13/images.tar",
+      "bytes": 729450496,
+      "inode": 111824396,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795439057678041183
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-23-20-22-13/release.tar",
+      "bytes": 742062080,
+      "inode": 111824381,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795439043720775206
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-11-23-20-22-13/recovery.sql.gz",
+      "bytes": 7182134349,
+      "inode": 111825675,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1795439505721579304
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-06-57-17/recovery-volume-1.tar",
+      "bytes": 9684899840,
+      "inode": 111847513,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796086556264599159
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-06-57-17/recovery-record.private.json",
+      "bytes": 333434,
+      "inode": 111847514,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796086587231195025,
+      "record": {
+        "releaseTag": "2026-12-01-06-57-17",
+        "manifestSha256": "18255bcb455e7640c914103bd642352e059fa84a1bfb5a919aba045c01d12e08",
+        "packageSha256": "a10afafe625af72b9ce156ed53fb2ac16818b244ce66d58bdd376d40370d1832",
+        "jobId": "JOB-d24c146e77",
+        "sha256": "197cfcc447f70a7306a8b171a3c64fc65b4983ff1ec04e392571ef5aaededbc5",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-06-57-17/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-06-57-17/recovery-volume-0.tar",
+          "sha256": "9046912d057bc6e39b863d240fa914c9b66aa7f9535d8efb36333eb33d749a73"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-06-57-17/recovery-volume-1.tar",
+          "sha256": "04e7b724d76796a74aca1785248cdfdc74c0e4359ed5794f490f2da24be6b1f9"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-06-57-17/images.tar",
+      "bytes": 715205120,
+      "inode": 111846199,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796085241758601494
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-06-57-17/release.tar",
+      "bytes": 728258560,
+      "inode": 111846191,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796085225695305893
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-01-06-57-17/recovery.sql.gz",
+      "bytes": 7983754250,
+      "inode": 111847511,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796085794369930926
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-04-10-07-17/recovery-volume-1.tar",
+      "bytes": 9686630400,
+      "inode": 111857228,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796358645382369926
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-04-10-07-17/recovery-record.private.json",
+      "bytes": 340597,
+      "inode": 111857229,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796358674898939830,
+      "record": {
+        "releaseTag": "2026-12-04-10-07-17",
+        "manifestSha256": "9f51a6a4e58356690b3d92e491b583056c5233b791275c568f81b52a8fc104a2",
+        "packageSha256": "05d7eb2c22e907b18a96d22e9809afeb15135dd22501c493b076fd5e59e52725",
+        "jobId": "JOB-be3e496799",
+        "sha256": "9b5680ee805eed5b8b9ee553d73507ba9b9811ceb67c942507f2ef449f117b08",
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-04-10-07-17/recovery.sql.gz"
+      },
+      "resources": [
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-04-10-07-17/recovery-volume-0.tar",
+          "sha256": "5c77a778b2bca37287b5bfc47870236235a2ff281574108238bc1385b63aae81"
+        },
+        {
+          "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-04-10-07-17/recovery-volume-1.tar",
+          "sha256": "cb831c8e6f3a61285dc5637f416919da7d15161e49777e5fdde923af6d545e2d"
+        }
+      ]
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-04-10-07-17/images.tar",
+      "bytes": 715443200,
+      "inode": 111855881,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796357170096714903
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-04-10-07-17/release.tar",
+      "bytes": 728698880,
+      "inode": 111855873,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796357142795178329
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-04-10-07-17/recovery.sql.gz",
+      "bytes": 8764464989,
+      "inode": 111857226,
+      "device": 64528,
+      "nlink": 1,
+      "mtimeNs": 1796357865483254209
+    }
+  ]
+}
