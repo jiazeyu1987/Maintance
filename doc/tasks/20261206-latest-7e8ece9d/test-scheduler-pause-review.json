@@ -1,0 +1,85 @@
+{
+  "status": "PASS_WITH_OBSERVATIONS",
+  "releaseTag": "2026-12-06-19-39-58",
+  "environment": "test",
+  "mode": "pause",
+  "ids": [
+    5600,
+    5601,
+    5609,
+    5610,
+    5620,
+    5621,
+    5623,
+    5624
+  ],
+  "receiptSha256": "ed788c2cbddc29383caa4f41f05479787161c4f69a14fb780cf79fc24824aff4",
+  "checks": [
+    {
+      "name": "real-login",
+      "status": "PASS"
+    },
+    {
+      "name": "scheduler-page",
+      "status": "PASS",
+      "path": "/infra/job"
+    },
+    {
+      "name": "all-job-pages",
+      "status": "PASS",
+      "total": 36
+    },
+    {
+      "name": "pause-original-enabled-jobs",
+      "status": "PASS",
+      "ids": [
+        5624,
+        5623,
+        5621,
+        5620,
+        5610,
+        5609,
+        5601,
+        5600
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "index": 0,
+      "classification": "nonblocking-observation",
+      "reason": "External analytics unavailable; required scheduler requests passed."
+    },
+    {
+      "index": 1,
+      "classification": "nonblocking-observation",
+      "reason": "External analytics unavailable; required scheduler requests passed."
+    },
+    {
+      "index": 2,
+      "classification": "nonblocking-observation",
+      "reason": "Predeclared readonly POST boundary; scheduler status changes are separately authorized and verified."
+    },
+    {
+      "index": 3,
+      "classification": "nonblocking-observation",
+      "reason": "Predeclared readonly POST boundary; scheduler status changes are separately authorized and verified."
+    },
+    {
+      "index": 4,
+      "classification": "nonblocking-observation",
+      "reason": "Predeclared readonly POST boundary; scheduler status changes are separately authorized and verified."
+    },
+    {
+      "index": 5,
+      "classification": "nonblocking-observation",
+      "reason": "External decorative avatar 502; scheduler controls and readback passed."
+    },
+    {
+      "index": 6,
+      "classification": "nonblocking-observation",
+      "reason": "External decorative avatar 502; scheduler controls and readback passed."
+    }
+  ],
+  "blockers": []
+}

@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-06-19-39-58/release.tar",
+  "originalJobId": "JOB-fc02653259",
+  "resolutionJobId": "JOB-f38ff606cd",
+  "sha256": "aaf122a80d92ce005e9b878737a76b19b08ed12f2070031f185aeca3bdfbfbc4",
+  "size": 728770560,
+  "localOriginalRetained": true,
+  "freeBefore": 35796635648,
+  "freeAfter": 36525416448,
+  "failedOperationReceiptsRetained": true
+}

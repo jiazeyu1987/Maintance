@@ -1,0 +1,37 @@
+{
+  "commit": "7e8ece9dcf3fd00a200ac2cd49936a9efde3aee9",
+  "mode": "backend",
+  "exitCode": 0,
+  "command": [
+    "C:/Users/D01021/AppData/Local/Programs/JavaMaven/apache-maven-3.9.12/bin/mvn.cmd",
+    "-B",
+    "-ntp",
+    "-f",
+    "C:\\SpugHandoff\\release\\app-latest-7e8ece9d\\IntRuoyiBackend\\pom.xml",
+    "-pl",
+    "yudao-module-mes",
+    "-am",
+    "-Dtest=MesProScheduleOrderControllerTest,MesProScheduleOrderPreflightServiceTest",
+    "-Dsurefire.failIfNoSpecifiedTests=false",
+    "test"
+  ],
+  "uncommittedChanges": [],
+  "logSha256": "aee37da6bbec140ad9ba502d90bffef6f2605405baa33a48efaf26ce961c483a",
+  "tests": [
+    {
+      "name": "MesProScheduleOrderControllerTest",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProScheduleOrderPreflightServiceTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "complete": true
+}

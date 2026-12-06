@@ -1,0 +1,72 @@
+{
+  "releaseTag": "2026-12-06-19-39-58",
+  "commit": "7e8ece9dcf3fd00a200ac2cd49936a9efde3aee9",
+  "packageSha256": "aaf122a80d92ce005e9b878737a76b19b08ed12f2070031f185aeca3bdfbfbc4",
+  "manifestSha256": "2d3e5004add199ba72fc5f6c37658f90187bc5197e597d02041d509faae6ef85",
+  "files": [
+    {
+      "path": "C:\\SpugHandoff\\release\\private\\latest-7e8ece9d-20261206\\test-actions.py",
+      "sha256": "06eb265ecac09f8a14fbc279596025c030a8ae123ae9d45481efcd844891eb5b"
+    },
+    {
+      "path": "C:\\SpugHandoff\\release\\private\\latest-7e8ece9d-20261206\\scheduler-control.cjs",
+      "sha256": "5eec5870e4e32646862acd5ee83401f2f625cd5255f154a8231da1faeab711bf"
+    },
+    {
+      "path": "C:\\SpugHandoff\\release\\private\\latest-7e8ece9d-20261206\\drain-poll.py",
+      "sha256": "b2de86c9f1db55cef4249b66f12c581af43706f822255609ce87f3094d2032cc"
+    },
+    {
+      "path": "C:\\SpugHandoff\\release\\private\\latest-7e8ece9d-20261206\\pages-test\\menu-page-check.cjs",
+      "sha256": "74a862aefef3022b3bbef18aa379a584cce9571a6ce5f5e4fb7d433abd4788bb"
+    },
+    {
+      "path": "C:\\SpugHandoff\\release\\private\\latest-7e8ece9d-20261206\\prod\\scheduler-control.cjs",
+      "sha256": "bdee48a696a07b1404e17ed529f5aedb935f71c3cd1911bdef435a500f4a9fec"
+    },
+    {
+      "path": "C:\\SpugHandoff\\release\\private\\latest-7e8ece9d-20261206\\prod\\drain-poll.py",
+      "sha256": "3a4be4cf045c8203c5976fe50cb95a694108fad79428f9aa9138675da16ac7ce"
+    },
+    {
+      "path": "C:\\SpugHandoff\\release\\private\\latest-7e8ece9d-20261206\\prod\\pages-prod-acceptance\\menu-page-check.cjs",
+      "sha256": "a1a51d6d14bd7961581ff11c8f341b3d2f3bc75a06490bc35adf376e1d9badbe"
+    },
+    {
+      "path": "C:\\Users\\D01021\\Documents\\ChatGPT\\Maintance\\doc\\tasks\\20261206-latest-7e8ece9d\\audit-package.py",
+      "sha256": "d637ecf741f1308329abd705ee5380a0dcbd830d75b4d61acf3d0a3a8f5ec7b3"
+    },
+    {
+      "path": "C:\\Users\\D01021\\Documents\\ChatGPT\\Maintance\\doc\\tasks\\20261206-latest-7e8ece9d\\prod-actions.py",
+      "sha256": "dacf6b5c6b19ddf7b6a70f8aaec16a6afb6e66eee29ab6095d8c27c18fcd3cee"
+    },
+    {
+      "path": "C:\\Users\\D01021\\Documents\\ChatGPT\\Maintance\\doc\\tasks\\20261206-latest-7e8ece9d\\verify-release.py",
+      "sha256": "b543b1e74504311ac613b1dfc4f870a82a961d55d21facf328554464983a7c47"
+    },
+    {
+      "path": "C:\\Users\\D01021\\Documents\\ChatGPT\\Maintance\\doc\\tasks\\20261206-latest-7e8ece9d\\observe-deployment.py",
+      "sha256": "c06df041e87c325c1cd3d81031a31e373295fa0ce51ac966fdde7cd2e7907dc5"
+    },
+    {
+      "path": "C:\\Users\\D01021\\Documents\\ChatGPT\\Maintance\\doc\\tasks\\20261206-latest-7e8ece9d\\continue-remote-process.py",
+      "sha256": "cf642f432b272b9ef79a7ef7dd4761fd1ee3a1e73c60a16c176ccc545095add0"
+    },
+    {
+      "path": "C:\\Users\\D01021\\Documents\\ChatGPT\\Maintance\\doc\\tasks\\20261206-latest-7e8ece9d\\watch-job.py",
+      "sha256": "05e027cf6b6f37b1f80d0090c00cc23d4a1ad1c92b658e16ccfbecb993e36a8c"
+    },
+    {
+      "path": "C:\\Users\\D01021\\Documents\\ChatGPT\\Maintance\\doc\\tasks\\20261206-latest-7e8ece9d\\audit-task-records.py",
+      "sha256": "71681f733cf473c4beccc8b62a12d94e33b7680e5b06f9269a5ab1ee68160356"
+    },
+    {
+      "path": "C:\\Users\\D01021\\Documents\\ChatGPT\\Maintance\\doc\\tasks\\20261206-latest-7e8ece9d\\commit-final-records.py",
+      "sha256": "17d7fbac3a4493952aae720b378b87f65d0629746d043450988d5947503bba3c"
+    },
+    {
+      "path": "C:\\Users\\D01021\\Documents\\ChatGPT\\Maintance\\doc\\tasks\\20261206-latest-7e8ece9d\\review-test-pages.py",
+      "sha256": "62493416976db0d85201aad1ffe5056c42fad4b26c9d7f106d254ac95ae377dd"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "approval": "User explicitly approved these two historical duplicate transport archives",
+  "files": [
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-04-22-47-37/release.tar",
+      "size": 728750080,
+      "sha256": "d388a622ca9c9b9f83bebc691826714317e98459c12dd495969d9ca57e1133db",
+      "inode": 111857258,
+      "device": 64528
+    },
+    {
+      "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-04-22-47-37/images.tar",
+      "size": 715484160,
+      "sha256": "533b6cb56d22511a2db27e6eb342af9ad65f97008095f43116631e9cd8ccaef3",
+      "inode": 111857266,
+      "device": 64528
+    }
+  ],
+  "deleted": [
+    "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-04-22-47-37/release.tar",
+    "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-04-22-47-37/images.tar"
+  ],
+  "freeBefore": 34352513024,
+  "otherEntriesUnchanged": true,
+  "freeAfter": 35796762624,
+  "finishedAt": "2026-12-06T14:03:31.763085+00:00"
+}

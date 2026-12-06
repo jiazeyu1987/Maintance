@@ -1,0 +1,214 @@
+{
+  "status": "PASS",
+  "releaseTag": "2026-12-06-19-39-58",
+  "gitCommit": "7e8ece9dcf3fd00a200ac2cd49936a9efde3aee9",
+  "packageSha256": "aaf122a80d92ce005e9b878737a76b19b08ed12f2070031f185aeca3bdfbfbc4",
+  "manifestSha256": "2d3e5004add199ba72fc5f6c37658f90187bc5197e597d02041d509faae6ef85",
+  "environments": {
+    "test": {
+      "runtime": {
+        "status": "PASS",
+        "environment": "test",
+        "releaseTag": "2026-12-06-19-39-58",
+        "gitCommit": "7e8ece9dcf3fd00a200ac2cd49936a9efde3aee9",
+        "operation": "SUCCESS",
+        "jobs": [
+          "JOB-6264102365"
+        ],
+        "packageSha256": "aaf122a80d92ce005e9b878737a76b19b08ed12f2070031f185aeca3bdfbfbc4",
+        "manifestSha256": "2d3e5004add199ba72fc5f6c37658f90187bc5197e597d02041d509faae6ef85",
+        "IMAGE_TAG": "2026-12-06-19-39-58",
+        "images": {
+          "backend": {
+            "name": "intruoyi-backend:2026-12-06-19-39-58",
+            "imageId": "sha256:d8e1d024ef587c9d42f6ee076de05c6d9708cd9253c264b040dbd0bf185ba508"
+          },
+          "frontend": {
+            "name": "intruoyi-frontend:2026-12-06-19-39-58",
+            "imageId": "sha256:2ba6f3842d5d8e5727dfbc15e3122f8f56f889ddbe09440c24d416c8208f3135"
+          }
+        },
+        "backendHealth": "UP",
+        "frontendHttpStatus": 200,
+        "maintenance": false,
+        "runtimeOpeningPending": false,
+        "backupSourceBindingPending": false
+      },
+      "contracts": {
+        "status": "PASS",
+        "environment": "test",
+        "releaseTag": "2026-12-06-19-39-58",
+        "packageIdentity": "28a5f81a9cbe97d3eb98c7f4a9f32f1a6acfd64deffdf6d223bdf5460216fb79",
+        "manifestSha256": "2d3e5004add199ba72fc5f6c37658f90187bc5197e597d02041d509faae6ef85",
+        "packageSha256": "aaf122a80d92ce005e9b878737a76b19b08ed12f2070031f185aeca3bdfbfbc4",
+        "phases": [
+          "after-migrations",
+          "before-backend-open",
+          "before-public-open",
+          "prospective-readiness"
+        ],
+        "checksPerPhase": 10
+      },
+      "pages": {
+        "status": "PASS_WITH_OBSERVATIONS",
+        "checks": 9,
+        "receiptSha256": "02030c11f95147a45d16580699ee07495f5b0e3ebba4dc901e1b2d7530c7e76e"
+      },
+      "restoredSchedulerIds": [
+        5600,
+        5601,
+        5609,
+        5610,
+        5620,
+        5621,
+        5623,
+        5624
+      ]
+    },
+    "prod": {
+      "runtime": {
+        "status": "PASS",
+        "environment": "prod",
+        "releaseTag": "2026-12-06-19-39-58",
+        "gitCommit": "7e8ece9dcf3fd00a200ac2cd49936a9efde3aee9",
+        "operation": "SUCCESS",
+        "jobs": [
+          "JOB-ab4bdfa700",
+          "JOB-98424bb69a"
+        ],
+        "packageSha256": "aaf122a80d92ce005e9b878737a76b19b08ed12f2070031f185aeca3bdfbfbc4",
+        "manifestSha256": "2d3e5004add199ba72fc5f6c37658f90187bc5197e597d02041d509faae6ef85",
+        "IMAGE_TAG": "2026-12-06-19-39-58",
+        "images": {
+          "backend": {
+            "name": "intruoyi-backend:2026-12-06-19-39-58",
+            "imageId": "sha256:d8e1d024ef587c9d42f6ee076de05c6d9708cd9253c264b040dbd0bf185ba508"
+          },
+          "frontend": {
+            "name": "intruoyi-frontend:2026-12-06-19-39-58",
+            "imageId": "sha256:2ba6f3842d5d8e5727dfbc15e3122f8f56f889ddbe09440c24d416c8208f3135"
+          }
+        },
+        "backendHealth": "UP",
+        "frontendHttpStatus": 200,
+        "maintenance": false,
+        "runtimeOpeningPending": false,
+        "backupSourceBindingPending": false
+      },
+      "contracts": {
+        "status": "PASS",
+        "environment": "prod",
+        "releaseTag": "2026-12-06-19-39-58",
+        "packageIdentity": "28a5f81a9cbe97d3eb98c7f4a9f32f1a6acfd64deffdf6d223bdf5460216fb79",
+        "manifestSha256": "2d3e5004add199ba72fc5f6c37658f90187bc5197e597d02041d509faae6ef85",
+        "packageSha256": "aaf122a80d92ce005e9b878737a76b19b08ed12f2070031f185aeca3bdfbfbc4",
+        "phases": [
+          "after-migrations",
+          "before-backend-open",
+          "before-public-open",
+          "prospective-readiness"
+        ],
+        "checksPerPhase": 10
+      },
+      "pages": {
+        "status": "PASS_WITH_OBSERVATIONS",
+        "checks": 9,
+        "receiptSha256": "be46d14fc8d9aa7da1fe760196ca3c122946dc2ba600b100c8f0a298dec1babb"
+      },
+      "restoredSchedulerIds": [
+        5601,
+        5609,
+        5610,
+        5620,
+        5621,
+        5623,
+        5624
+      ]
+    }
+  },
+  "history": {
+    "originalBuild": "JOB-c82ea26c5b",
+    "buildRecovery": "JOB-478822d906",
+    "originalTest": "JOB-fc02653259",
+    "testReconciliation": "JOB-f38ff606cd"
+  },
+  "validation": {
+    "backendTests": 24,
+    "frontendTests": 12,
+    "commit": "7e8ece9dcf3fd00a200ac2cd49936a9efde3aee9"
+  },
+  "stableExecutor": {
+    "pid": 68024,
+    "createTime": 1796215283.485823,
+    "cwd": "C:\\SpugHandoff\\release\\source\\ops\\spug\\release-center"
+  },
+  "cleanup": {
+    "build": {
+      "status": "passed",
+      "path": "C:\\SpugHandoff\\release\\build\\2026-12-06-19-39-58",
+      "commit": "7e8ece9dcf3fd00a200ac2cd49936a9efde3aee9",
+      "verifiedTrackedFiles": 0,
+      "gitRemovalExitCode": null,
+      "residualRemoved": false,
+      "ownershipVerified": true,
+      "generatedLinksDetached": 0,
+      "registeredAfter": false,
+      "physicalPathExists": false,
+      "producedNewCommits": false
+    },
+    "app-latest-7e8ece9d": {
+      "status": "passed",
+      "path": "C:\\SpugHandoff\\release\\app-latest-7e8ece9d",
+      "commit": "7e8ece9dcf3fd00a200ac2cd49936a9efde3aee9",
+      "verifiedTrackedFiles": 0,
+      "gitRemovalExitCode": null,
+      "residualRemoved": false,
+      "ownershipVerified": true,
+      "generatedLinksDetached": 0,
+      "registeredAfter": false,
+      "physicalPathExists": false,
+      "producedNewCommits": false
+    },
+    "mt-latest-7e8ece9d": {
+      "status": "passed",
+      "path": "C:\\SpugHandoff\\release\\mt-latest-7e8ece9d",
+      "commit": "a2e0e08a5228d1793dd94e0c89b6165a4a5998ee",
+      "verifiedTrackedFiles": 5837,
+      "gitRemovalExitCode": 0,
+      "residualRemoved": false,
+      "ownershipVerified": true,
+      "generatedLinksDetached": 0,
+      "registeredAfter": false,
+      "physicalPathExists": false,
+      "producedNewCommits": false
+    }
+  },
+  "approvedSpaceCleanup": {
+    "status": "PASS",
+    "approval": "User explicitly approved these two historical duplicate transport archives",
+    "files": [
+      {
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-04-22-47-37/release.tar",
+        "size": 728750080,
+        "sha256": "d388a622ca9c9b9f83bebc691826714317e98459c12dd495969d9ca57e1133db",
+        "inode": 111857258,
+        "device": 64528
+      },
+      {
+        "path": "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-04-22-47-37/images.tar",
+        "size": 715484160,
+        "sha256": "533b6cb56d22511a2db27e6eb342af9ad65f97008095f43116631e9cd8ccaef3",
+        "inode": 111857266,
+        "device": 64528
+      }
+    ],
+    "deleted": [
+      "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-04-22-47-37/release.tar",
+      "/var/lib/docker/intruoyi-release-workflow/test/packages/2026-12-04-22-47-37/images.tar"
+    ],
+    "freeBefore": 34352513024,
+    "otherEntriesUnchanged": true,
+    "freeAfter": 35796762624,
+    "finishedAt": "2026-12-06T14:03:31.763085+00:00"
+  }
+}

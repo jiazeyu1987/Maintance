@@ -1,0 +1,46 @@
+{
+  "originalFailedJob": "JOB-fc02653259",
+  "retryFolder": "C:\\SpugHandoff\\release\\private\\latest-7e8ece9d-20261206\\test-retry1",
+  "files": [
+    {
+      "path": "C:\\SpugHandoff\\release\\private\\latest-7e8ece9d-20261206\\test-retry1\\scheduler-control.cjs",
+      "sha256": "5eec5870e4e32646862acd5ee83401f2f625cd5255f154a8231da1faeab711bf"
+    },
+    {
+      "path": "C:\\SpugHandoff\\release\\private\\latest-7e8ece9d-20261206\\test-retry1\\drain-poll.py",
+      "sha256": "b2de86c9f1db55cef4249b66f12c581af43706f822255609ce87f3094d2032cc"
+    },
+    {
+      "path": "C:\\SpugHandoff\\release\\private\\latest-7e8ece9d-20261206\\test-retry1\\pages-test\\menu-page-check.cjs",
+      "sha256": "74a862aefef3022b3bbef18aa379a584cce9571a6ce5f5e4fb7d433abd4788bb"
+    },
+    {
+      "path": "C:\\SpugHandoff\\release\\private\\latest-7e8ece9d-20261206\\test-retry1\\test-actions.py",
+      "sha256": "d40eef5c6f8d44ca0bca1f05c1b07cf64275a1132d4b77d46c1f0477ee3d7ec7"
+    },
+    {
+      "path": "C:\\Users\\D01021\\Documents\\ChatGPT\\Maintance\\doc\\tasks\\20261206-latest-7e8ece9d\\verify-release.py",
+      "sha256": "4d9d3b6ace05fd508495e1138b0d3f31abf0f9bb115432de976b4c91cbda2779"
+    },
+    {
+      "path": "C:\\Users\\D01021\\Documents\\ChatGPT\\Maintance\\doc\\tasks\\20261206-latest-7e8ece9d\\observe-deployment.py",
+      "sha256": "f27df9fc629fe5a117a6d1ea93cc6fe09a9ffceca0fd04fffb50f5d317c133d3"
+    },
+    {
+      "path": "C:\\Users\\D01021\\Documents\\ChatGPT\\Maintance\\doc\\tasks\\20261206-latest-7e8ece9d\\review-test-pages.py",
+      "sha256": "18d94607d5126f342a5acfac90fcf86e5c52da1f26207d04043741e17ad0a0d8"
+    },
+    {
+      "path": "C:\\Users\\D01021\\Documents\\ChatGPT\\Maintance\\doc\\tasks\\20261206-latest-7e8ece9d\\inspect-ui.py",
+      "sha256": "637164c079f906dddf0ba0da89743d07c0641ba8e4cba88697657c4dd84b71c9"
+    },
+    {
+      "path": "C:\\Users\\D01021\\Documents\\ChatGPT\\Maintance\\doc\\tasks\\20261206-latest-7e8ece9d\\closeout-worktrees.py",
+      "sha256": "68410635d4a353b971f55485ccf1fe7f5feb0f9fbbe19b77b1b4aba2173ceb08"
+    },
+    {
+      "path": "C:\\Users\\D01021\\Documents\\ChatGPT\\Maintance\\doc\\tasks\\20261206-latest-7e8ece9d\\prod-actions.py",
+      "sha256": "6874254dddc04c7dc041f6d4da3495ddf0b28b916a45d04bcd2c1294d1f4b76c"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "path": "C:\\SpugHandoff\\release\\mt-latest-7e8ece9d",
+  "commit": "a2e0e08a5228d1793dd94e0c89b6165a4a5998ee",
+  "verifiedTrackedFiles": 5837,
+  "gitRemovalExitCode": 0,
+  "residualRemoved": false,
+  "ownershipVerified": true,
+  "generatedLinksDetached": 0,
+  "registeredAfter": false,
+  "physicalPathExists": false,
+  "producedNewCommits": false
+}

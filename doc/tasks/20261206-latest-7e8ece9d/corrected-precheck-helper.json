@@ -1,0 +1,5 @@
+{
+  "path": "C:\\SpugHandoff\\release\\private\\latest-7e8ece9d-20261206\\test-retry1\\test-actions.py",
+  "sha256": "458f605fadab76c8ba5f94df790edf8d8740a3ec88d9bfbb9c0a8d8105753e9c",
+  "reason": "Separate existing precheck API parameters from deployment retry binding; retain failed precheck receipts"
+}
