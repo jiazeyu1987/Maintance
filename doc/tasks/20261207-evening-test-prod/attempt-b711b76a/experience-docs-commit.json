@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "commit": "525de72da377ddbe9d8332a69819cb81362fe388",
+  "files": {
+    "docs/experience-index.md": {
+      "added": 2,
+      "removed": 0,
+      "sha256": "7ef795a37ed7a63e19bb2324a028b43d78dd91e71f859277e7996b23ad5728cf"
+    },
+    "docs/release-agent-checklist.md": {
+      "added": 4,
+      "removed": 0,
+      "sha256": "e6b2e98a69e4c776eba060ee6d367bd2fa29ad304d85778ab3d7def56c0af548"
+    },
+    "docs/release-build-preflight-lessons.md": {
+      "added": 11,
+      "removed": 0,
+      "sha256": "e96ec3568c49be5572393496e8e6f7b5a7516a4f9fb4e9127eb8315f62253811"
+    }
+  },
+  "scope": "Browser dependency experience gates only; deployment remains in progress."
+}

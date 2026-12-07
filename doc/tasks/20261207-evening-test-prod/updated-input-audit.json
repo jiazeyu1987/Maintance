@@ -1,0 +1,94 @@
+{
+  "observedAt": "2026-12-07T12:09:04.121453+00:00",
+  "previousCommit": "5a41fdf124f507eb70397e00d9cb16360e933205",
+  "updatedCommit": "5ed4ce536866f786702dd6ddd3cedd9e5e98240f",
+  "changedFiles": [
+    "IntRuoyiBackend/yudao-module-mes/src/main/java/cn/iocoder/yudao/module/mes/controller/admin/pro/route/vo/scheduleconfig/MesProRouteScheduleConfigSaveReqVO.java",
+    "IntRuoyiBackend/yudao-module-mes/src/main/java/cn/iocoder/yudao/module/mes/service/pro/testdata/MesLocalTestRunPreparationService.java",
+    "IntRuoyiBackend/yudao-module-mes/src/main/java/cn/iocoder/yudao/module/mes/service/pro/workorder/sync/MesKingdeeProductionOrderSyncServiceImpl.java",
+    "IntRuoyiBackend/yudao-module-mes/src/main/java/cn/iocoder/yudao/module/mes/service/pro/workorder/sync/MesUpstreamWorkOrderStatusApplication.java",
+    "IntRuoyiBackend/yudao-module-mes/src/test/java/cn/iocoder/yudao/module/mes/MesProRouteScheduleConfigServiceTest.java",
+    "IntRuoyiBackend/yudao-module-mes/src/test/java/cn/iocoder/yudao/module/mes/service/pro/schedule/MesProAutoScheduleServiceImplTest.java",
+    "IntRuoyiBackend/yudao-module-mes/src/test/java/cn/iocoder/yudao/module/mes/service/pro/scheduleorder/MesProScheduleOrderServiceImplTest.java",
+    "IntRuoyiBackend/yudao-module-mes/src/test/java/cn/iocoder/yudao/module/mes/service/pro/testdata/MesLocalTestRunPreparationServiceTest.java",
+    "IntRuoyiBackend/yudao-module-mes/src/test/java/cn/iocoder/yudao/module/mes/service/pro/workorder/sync/MesKingdeeProductionOrderSyncServiceImplTest.java",
+    "IntRuoyiBackend/yudao-module-mes/src/test/java/cn/iocoder/yudao/module/mes/service/pro/workorder/sync/MesUpstreamWorkOrderStatusApplicationTest.java",
+    "IntRuoyiFronted/src/views/mes/pro/craft/index.vue"
+  ],
+  "inputs": [
+    {
+      "path": "IntRuoyiFronted/tests/e2e/release-task-notification-recovery-behavior.spec.cjs",
+      "oldBlob": "dae5d8d483dc56f0dedd20d6a2a8081eee027fe1",
+      "newBlob": "dae5d8d483dc56f0dedd20d6a2a8081eee027fe1",
+      "unchanged": true
+    },
+    {
+      "path": "IntRuoyiFronted/tests/unit/approval-opinion-policy.test.cjs",
+      "oldBlob": "ddb2d26f83785daecb7ee17410969f2ecee978d2",
+      "newBlob": "ddb2d26f83785daecb7ee17410969f2ecee978d2",
+      "unchanged": true
+    },
+    {
+      "path": "IntRuoyiFronted/tests/unit/dcc-workflow-distribution.test.cjs",
+      "oldBlob": "1ff4762c168bfd87a17dd87e647784ddbbafaab6",
+      "newBlob": "1ff4762c168bfd87a17dd87e647784ddbbafaab6",
+      "unchanged": true
+    },
+    {
+      "path": "IntRuoyiBackend/yudao-module-mes/src/test/resources/sql/create_tables.sql",
+      "oldBlob": "1707d6763998acdfc564149682eaa1d724cfc372",
+      "newBlob": "1707d6763998acdfc564149682eaa1d724cfc372",
+      "unchanged": true
+    },
+    {
+      "path": "IntRuoyiBackend/yudao-module-mes/src/main/java/cn/iocoder/yudao/module/mes/dal/dataobject/pro/route/MesProRouteDO.java",
+      "oldBlob": "7d9c89ca8cddf915b847cb475b86ba4a4aa5e14d",
+      "newBlob": "7d9c89ca8cddf915b847cb475b86ba4a4aa5e14d",
+      "unchanged": true
+    },
+    {
+      "path": "IntRuoyiBackend/yudao-module-mes/src/test/java/cn/iocoder/yudao/module/mes/service/pro/frontline/MesFrontlinePqcPatrolRoundTest.java",
+      "oldBlob": "6fd377210717b686a429b2824030f277c8b885d5",
+      "newBlob": "6fd377210717b686a429b2824030f277c8b885d5",
+      "unchanged": true
+    },
+    {
+      "path": "IntRuoyiBackend/yudao-module-mes/src/main/java/cn/iocoder/yudao/module/mes/service/pro/frontline/MesFrontlinePqcContextServiceImpl.java",
+      "oldBlob": "822970e1d9d575a54390d6415f57a5fe2580bc7f",
+      "newBlob": "822970e1d9d575a54390d6415f57a5fe2580bc7f",
+      "unchanged": true
+    }
+  ],
+  "srmPages": [
+    {
+      "path": "IntRuoyiFronted/src/views/srm/supplier-access/index.vue",
+      "presentInCommit": false
+    },
+    {
+      "path": "IntRuoyiFronted/src/views/srm/framework-plan/index.vue",
+      "presentInCommit": false
+    },
+    {
+      "path": "IntRuoyiFronted/src/views/srm/procurement-plan/index.vue",
+      "presentInCommit": false
+    },
+    {
+      "path": "IntRuoyiFronted/src/views/srm/supplier-portal/review/index.vue",
+      "presentInCommit": false
+    },
+    {
+      "path": "IntRuoyiFronted/src/views/srm/payment-execution/index.vue",
+      "presentInCommit": false
+    },
+    {
+      "path": "IntRuoyiFronted/src/views/srm/purchase-order/my.vue",
+      "presentInCommit": false
+    }
+  ],
+  "h2RouteColumns": {
+    "parent_id": false,
+    "node_type": false
+  },
+  "status": "BLOCKED",
+  "scope": "Committed-input comparison only; no new-candidate test run claimed"
+}

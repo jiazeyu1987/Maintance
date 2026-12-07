@@ -1,0 +1,15 @@
+{
+  "receiptSha256": "87a2c7efb7c3d83be5ff0c778477a815e57f4819805de7671869459aeb921df6",
+  "observations": [
+    {"index":0,"eventSha256":"430c495228a5cff16c020277a520a69525baf7073996e68751a2a1d8231ad0de","classification":"nonblocking-observation","reason":"百度统计hm.js连接关闭；真实登录及九项验收均通过，不影响本轮必要路径，外部统计未验收。","followupOwner":"应用外部资源维护"},
+    {"index":1,"eventSha256":"3b913c5c8f7a5e7165e6b7d89f7e9ea22f342e8bdce7a74e6256ae97e1753019","classification":"nonblocking-observation","reason":"控制台定位为同一百度统计资源，匹配事件0；未出现对应业务接口失败。","followupOwner":"应用外部资源维护"},
+    {"index":2,"eventSha256":"2578683be07c6aef341b830ea426f9228f51a62c7c670716b79bfee967d5ea9e","classification":"nonblocking-observation","reason":"workbench/context POST被事前只读边界阻止；本轮不验收工作台上下文写入，九项必要读取实际通过。","followupOwner":"验收范围记录"},
+    {"index":3,"eventSha256":"5046634063128aceec9e3ef3a2e4de333184a2b1e77d1eee911b68733d027c9d","classification":"nonblocking-observation","reason":"与事件2同一workbench/context的预声明阻止回执，非未知网络故障；不将该写入行为判为成功。","followupOwner":"验收范围记录"},
+    {"index":4,"eventSha256":"0682aea23a58ae714100ced7a833bb2d1292fca10db05eb59084ffab310c5d77","classification":"nonblocking-observation","reason":"控制台位置明确对应事件2的只读拦截，必要页面检查全部通过。","followupOwner":"验收范围记录"},
+    {"index":5,"eventSha256":"cf8d228cf9e7ec093111f48a411117994767bf75bd62689749e65c438042c03d","classification":"nonblocking-observation","reason":"外部装饰头像返回502；真实账号身份、导航和数据读取已成功，头像资源保留为未修复观察。","followupOwner":"应用外部资源维护"},
+    {"index":6,"eventSha256":"bc24b3c8b2988c4f656e51e60b960a90c9f0b8f1575ca345c56c424e537bbcba","classification":"nonblocking-observation","reason":"控制台定位test.yudao.iocoder.cn头像，匹配事件5；不属于发布版本或必要业务接口失败。","followupOwner":"应用外部资源维护"},
+    {"index":7,"eventSha256":"d76fd78aa0601c83e170da6e6d2b59dbc82c066ab27ecf6094e821ef0d99fdf0","classification":"nonblocking-observation","reason":"默认签名图片初始化POST被事前只读边界阻止；签名设置GET及真实设置页检查成功，不验收签名初始化或提交写入。","followupOwner":"验收范围记录"},
+    {"index":8,"eventSha256":"b6933c19c956abc8cc2bfdb0ba0503609c2cddd4b165a9ad7ae2608612ab01b8","classification":"nonblocking-observation","reason":"对应事件7初始化POST的预声明阻止结果；完整保留，不作为签名写入成功证据。","followupOwner":"验收范围记录"},
+    {"index":9,"eventSha256":"95a341b90b5e2dd18e731c98f44bd4cd2f3edae93515647642e066fb4ff6f9ee","classification":"nonblocking-observation","reason":"控制台位置与事件7相同，只读签名设置页及其必要GET均通过；业务签名写入不在本轮范围。","followupOwner":"验收范围记录"}
+  ]
+}

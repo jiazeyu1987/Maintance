@@ -1,0 +1,68 @@
+{
+  "status": "PASS",
+  "records": [
+    {
+      "worktree": "C:\\SpugHandoff\\release\\app-evening-1207",
+      "artifactDirectory": "C:\\SpugHandoff\\release\\app-evening-1207\\IntRuoyiFronted\\.runtime\\pqc-inspection-ui",
+      "files": [
+        {
+          "name": "preview.html",
+          "sha256": "e8e5a589325a9832aba9c37e341b254589d47a87f6bc140c1aecc77884a011e5",
+          "bytes": 289960
+        }
+      ]
+    },
+    {
+      "worktree": "C:\\SpugHandoff\\release\\app-repaired-1207",
+      "artifactDirectory": "C:\\SpugHandoff\\release\\app-repaired-1207\\IntRuoyiFronted\\.runtime\\pqc-inspection-ui",
+      "files": [
+        {
+          "name": "preview.html",
+          "sha256": "e8e5a589325a9832aba9c37e341b254589d47a87f6bc140c1aecc77884a011e5",
+          "bytes": 289960
+        },
+        {
+          "name": "selector-desktop.png",
+          "sha256": "a18f8318df359d56c12950fb60d7be4005c31ac33ad665c040e71d7c1f20f0c5",
+          "bytes": 22632
+        },
+        {
+          "name": "selector-mobile.png",
+          "sha256": "dddd6ef3a86560b369fdc18695332414c9802dbbba8bd2ce924f4276face1561",
+          "bytes": 20211
+        },
+        {
+          "name": "selector-patrol.png",
+          "sha256": "b0afb2900d46fe789b3458fab47396042c1d562f1181feca2c741ed42d832e4e",
+          "bytes": 37598
+        }
+      ]
+    },
+    {
+      "worktree": "C:\\SpugHandoff\\release\\app-validated-1207",
+      "artifactDirectory": "C:\\SpugHandoff\\release\\app-validated-1207\\IntRuoyiFronted\\.runtime\\pqc-inspection-ui",
+      "files": [
+        {
+          "name": "preview.html",
+          "sha256": "e8e5a589325a9832aba9c37e341b254589d47a87f6bc140c1aecc77884a011e5",
+          "bytes": 289960
+        },
+        {
+          "name": "selector-desktop.png",
+          "sha256": "a18f8318df359d56c12950fb60d7be4005c31ac33ad665c040e71d7c1f20f0c5",
+          "bytes": 22632
+        },
+        {
+          "name": "selector-mobile.png",
+          "sha256": "dddd6ef3a86560b369fdc18695332414c9802dbbba8bd2ce924f4276face1561",
+          "bytes": 20211
+        },
+        {
+          "name": "selector-patrol.png",
+          "sha256": "b0afb2900d46fe789b3458fab47396042c1d562f1181feca2c741ed42d832e4e",
+          "bytes": 37598
+        }
+      ]
+    }
+  ]
+}

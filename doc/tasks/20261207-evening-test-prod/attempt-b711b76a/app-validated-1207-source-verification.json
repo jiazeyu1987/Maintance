@@ -1,0 +1,17 @@
+{
+  "status": "pending",
+  "path": "C:\\SpugHandoff\\release\\app-validated-1207",
+  "commit": "b711b76a329bf79ea66d79e85c1ee404ad573c09",
+  "ownershipVerified": true,
+  "sourceVerified": true,
+  "verifiedTrackedFiles": 25758,
+  "removalOperation": {
+    "token": "c4a6f0ff0b3044d380153db5b963ff5d",
+    "repo": "C:\\Users\\D01021\\Documents\\ChatGPT\\IntRuoyi",
+    "path": "C:\\SpugHandoff\\release\\app-validated-1207",
+    "commit": "b711b76a329bf79ea66d79e85c1ee404ad573c09",
+    "requestFile": "C:\\SpugHandoff\\release\\.cleanup-operations\\c4a6f0ff0b3044d380153db5b963ff5d.json",
+    "pid": 73524,
+    "createTime": 1796663088.6055992
+  }
+}

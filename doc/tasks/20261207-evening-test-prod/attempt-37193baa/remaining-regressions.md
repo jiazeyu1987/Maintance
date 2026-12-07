@@ -1,0 +1,44 @@
+# 37193baa剩余发布验证项
+
+本轮固定37193baa42d4358ed1166d61f78b77af4c49518b。不是复用旧失败次数作为新测试结果。
+
+## 当前候选完整前端复验更新
+
+独立安装1119项锁定依赖后，64个变更相关测试文件实际执行482项：452通过、30失败、0跳过。证据frontend-result.json、frontend-failures.json，原日志SHA256为4b75fb1421e4b5ab20310e1256294241411086f6e7195e92b5ce22e0496ad71f。失败为通知加载器24项、DCC签名组件加载器2项、排产静态2项、缺少浏览器2项。通知与DCC已由“未变输入待复验”升级为当前候选实际失败；下文旧输入比较仍作为追溯保留。本次审批策略修改对应测试已通过。浏览器官方安装已退出0，两个受影响文件9项全通过（browser-tests-result.json，日志SHA256 fbc0841a0aa2d28fea6fc6b96b883379e9b0de6beca579bd407eba067d3afdc4），解除原2项环境失败；其余28项源码相关失败仍阻塞。原482项报告保持，不伪造一次全套重跑结果。
+
+## 本轮实际复现的失败
+
+命令：在app-repaired-1207/IntRuoyiFronted运行Node --test，详见remaining-static-result.json。两项均失败，0跳过。
+
+1. tests/e2e/mes-scheduler-seven-issues-visibility-static.spec.cjs：仍要求页面源码含“计算日期从 00:00 开始”，实际源码不匹配。应核当前批准的日期提示与计算行为后同步测试，不能为通过而恢复过时文案或直接删约束。
+2. tests/e2e/mes-scheduling-stage5-frontend-split-static.spec.js：仍要求拆分源码集合包含getOperationLog，实际集合不包含。应核日志能力是否迁移、调用链是否变化或需求是否已下线，再使测试覆盖真实入口。
+
+## 当前候选后端实际复验更新
+
+33个变更相关测试类实际911项：909通过、2失败、0执行错误、0跳过。MesProEdhrWorkTaskServiceImplTest的90项以及MesProScheduleOrderServiceImplTest的84项全部通过，H2与本次数据修复已获实际验证。剩余失败为：
+
+- MesFrontlinePqcPatrolRoundTest.nextPatrolUsesLastActualQuantityAcrossProcesses：期望1，实际101，需核巡检采样数量来源业务合同。
+- ProcessPoolTimelineReportAllocationProjectionTest.shouldUseEventGrainWorkbenchAndHistoryFiltersWithoutReviewStatus：时间线过滤合同断言失败。
+
+证据backend-result.json及backend-failures.json，原日志SHA256为e05772e48aea0eddeb329c1e0267a0f609fa22fefefb95101abc1fd7066603d7。后端原会话48397已退出1；不能将其视为仍在运行，也不能以已修复的部分代替整体通过。
+
+## 后端只读定位补充
+
+- PQC：Git blame将createPatrolRound中工单数量来源定位到ac766e2f378e9382dd516656497150de5e70b515；该提交同时删去defaultInspectionTotal对latest.actualInspectionQuantity的读取，并将新增组、巡检轮次、待检任务默认总量统一为orderQuantity。当前失败测试仍期待旧的跨工序实检数量1。修复前须依据该变更需求核抽样规则，不能仅把期望1改成101当作验收。
+- 时间线：实际失败位置为ProcessPoolTimelineReportAllocationProjectionTest.java:99，断言XML包含planned_quantity_snapshot；不是已通过的WORKBENCH/HISTORY过滤断言。当前MesProProcessPoolTimelineReadMapper.xml使用erp_fixed_quantity_snapshot和FrozenProductionQuantityCeiling片段计算overageQuantity/needsAdjustment。应覆盖当前冻结数量公式及分配聚合合同，不能重新加入无效字段字符串使静态测试通过。
+
+## 原失败输入比较与修复定位（历史追溯）
+
+- tests/e2e/release-task-notification-recovery-behavior.spec.cjs与ReleaseTaskNotificationEntry.vue的Git blob均未变：原24项因测试加载器不认识@/utils/notificationTime失败。须适配真实模块加载，保持回执身份、只读与精确重试校验。
+- tests/unit/dcc-workflow-distribution.test.cjs与workflow/DistributionReceiptConfirm.vue的Git blob均未变：原2项因测试加载器不认识SignatureCredentialInput组件失败。须按实际签名组件契约适配，不能绕过签名。
+- MesFrontlinePqcPatrolRoundTest及MesFrontlinePqcContextServiceImpl的Git blob均未变：原nextPatrolUsesLastActualQuantityAcrossProcesses期望1，实际101；测试与实现对采样总量来源不同，应核业务规则。
+- ProcessPoolTimelineReportAllocationProjectionTest未变：原shouldUseEventGrainWorkbenchAndHistoryFiltersWithoutReviewStatus断言失败，需核对应查询过滤合同。本轮已重跑并仍失败，当前结果以上方实际复验与独立报告为准。
+- 两项浏览器组件测试依赖Playwright chromium-headless-shell v1223；此前缺exe且官方安装器网络失败；现经验证分域代理后安装成功，两个文件9项复验通过。这部分环境阻塞已解除。
+
+上述Git内容比较见remaining-input-comparison.json；旧实际失败详情见父目录frontend-failures.json、backend-failures.json。旧报告仍绑定5a41fdf12，不改为新候选PASS或新候选全套结果。
+
+## 本次提交确实处理的内容
+
+H2 mes_pro_route已补parent_id/node_type；SRM已下线的测试引用已移除，并将产品审批检查迁至实际统一审批入口；批记录测试的数据与来源也已修改。这些修改相关测试现已通过，但其它回归仍失败，不能替代整体发布门禁通过。原两项排产测试修正来自前一提交5ed4ce536。
+
+两服真实观察仍为2026-12-07-13-09-12，UP/HTTP200、无维护或pending来源标记。未执行build-release、未暂停调度、未部署。停止后续昂贵构建，保留本轮与原轮次工作区和日志，待剩余修复后按新的已提交候选验证并继续同包发布。

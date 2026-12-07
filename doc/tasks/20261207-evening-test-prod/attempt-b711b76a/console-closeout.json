@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "observedAt": "2026-12-07T17:16:33.817991+00:00",
+  "executorPid": 66224,
+  "created": 1796635286.079358,
+  "cwd": "C:\\SpugHandoff\\release\\source\\ops\\spug\\release-center",
+  "sourceStable": true,
+  "ownedTemporaryConsoleChanges": false,
+  "local8081Modified": false,
+  "scope": "This task did not stop/restart the stable executor or local 8081 frontend; other tasks processes are excluded."
+}

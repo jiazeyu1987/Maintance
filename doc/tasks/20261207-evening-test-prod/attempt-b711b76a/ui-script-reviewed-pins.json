@@ -1,0 +1,38 @@
+[
+  {
+    "path": "scheduler-control.cjs",
+    "source": "C:\\SpugHandoff\\release\\private\\latest-test-prod-20261207\\scheduler-control.cjs",
+    "priorPreparedSha256": "b4702294eee90ef4f08b9963f1d0a084fb9e70f9f6b5f55b02c318f33bb222a4",
+    "sha256": "e4e9dbdc88db2e5a1f8d9380f65ddbf5fb23b6419eeca474c629a5ed9139c540"
+  },
+  {
+    "path": "drain-poll.py",
+    "source": "C:\\SpugHandoff\\release\\private\\latest-test-prod-20261207\\drain-poll.py",
+    "priorPreparedSha256": "b2de86c9f1db55cef4249b66f12c581af43706f822255609ce87f3094d2032cc",
+    "sha256": "b2de86c9f1db55cef4249b66f12c581af43706f822255609ce87f3094d2032cc"
+  },
+  {
+    "path": "pages-test/menu-page-check.cjs",
+    "source": "C:\\SpugHandoff\\release\\private\\latest-test-prod-20261207\\pages-test\\menu-page-check.cjs",
+    "priorPreparedSha256": "74a862aefef3022b3bbef18aa379a584cce9571a6ce5f5e4fb7d433abd4788bb",
+    "sha256": "74a862aefef3022b3bbef18aa379a584cce9571a6ce5f5e4fb7d433abd4788bb"
+  },
+  {
+    "path": "prod/scheduler-control.cjs",
+    "source": "C:\\SpugHandoff\\release\\private\\latest-test-prod-20261207\\prod\\scheduler-control.cjs",
+    "priorPreparedSha256": "7e4d990df8015922138c6d24cda0bc4f075d44011d486bfea824054267009f4d",
+    "sha256": "52f23ca5285027fef3f3c3b1de66a6bb91440bb185c6d064105ade1039a11e5a"
+  },
+  {
+    "path": "prod/drain-poll.py",
+    "source": "C:\\SpugHandoff\\release\\private\\latest-test-prod-20261207\\prod\\drain-poll.py",
+    "priorPreparedSha256": "3a4be4cf045c8203c5976fe50cb95a694108fad79428f9aa9138675da16ac7ce",
+    "sha256": "3a4be4cf045c8203c5976fe50cb95a694108fad79428f9aa9138675da16ac7ce"
+  },
+  {
+    "path": "prod/pages-prod-acceptance/menu-page-check.cjs",
+    "source": "C:\\SpugHandoff\\release\\private\\latest-test-prod-20261207\\prod\\pages-prod-acceptance\\menu-page-check.cjs",
+    "priorPreparedSha256": "a1a51d6d14bd7961581ff11c8f341b3d2f3bc75a06490bc35adf376e1d9badbe",
+    "sha256": "a1a51d6d14bd7961581ff11c8f341b3d2f3bc75a06490bc35adf376e1d9badbe"
+  }
+]

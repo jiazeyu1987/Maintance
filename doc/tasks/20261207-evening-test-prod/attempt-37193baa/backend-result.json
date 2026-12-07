@@ -1,0 +1,255 @@
+{
+  "commit": "37193baa42d4358ed1166d61f78b77af4c49518b",
+  "mode": "backend",
+  "attempt": "initial",
+  "exitCode": 1,
+  "command": [
+    "C:/Users/D01021/AppData/Local/Programs/JavaMaven/apache-maven-3.9.12/bin/mvn.cmd",
+    "-B",
+    "-ntp",
+    "-f",
+    "C:\\SpugHandoff\\release\\app-repaired-1207\\IntRuoyiBackend\\pom.xml",
+    "-pl",
+    "yudao-module-mes,yudao-module-signature",
+    "-am",
+    "-Dtest=MesProRouteScheduleConfigServiceTest,MesFrontlineActiveOrderControllerTest,MesProcessPoolTeamLeaderControllerTest,MesEdhrLifecycleHandoverServiceTest,MesEdhrRecordChangeWorkGuardTest,MesMarketReleaseHandoverTest,MesNcrScopeAuditTransactionTest,MesOrderReleaseCompletenessServiceTest,MesProEdhrWorkTaskOrderStatusTest,MesProEdhrWorkTaskServiceImplTest,MesCraftRegroupServiceTest,MesProcessRegroupServiceTest,MesFrontlineActiveOrderProcessServiceTest,MesFrontlineExecutionStateGuardTest,MesFrontlinePqcContextServiceTest,MesFrontlinePqcPatrolRoundTest,MesFrontlinePqcSubmissionConcurrencyTest,MesFrontlineRuntimeConfigServiceTest,MesFrontlineSequenceGuardTest,MesFrontlineSubmitAuthorizationTest,ProcessPoolTimelinePqcGroupSqlTest,ProcessPoolTimelineProductionQuantitiesTest,ProcessPoolTimelineReportAllocationProjectionTest,MesEmployeeSignatureAuthenticationServiceTest,MesProRouteServiceImplTest,MesProAutoScheduleServiceImplTest,MesProScheduleOrderServiceImplTest,MesProSchedulerWorkbenchServiceImplTest,MesLocalTestRunPreparationServiceTest,MesProWorkOrderServiceImplTest,MesKingdeeProductionOrderSyncServiceImplTest,MesUpstreamWorkOrderStatusApplicationTest,ElectronicSignatureAuthenticationFacadeTest",
+    "-Dsurefire.failIfNoSpecifiedTests=false",
+    "test"
+  ],
+  "logSha256": "e05772e48aea0eddeb329c1e0267a0f609fa22fefefb95101abc1fd7066603d7",
+  "tests": [
+    {
+      "name": "MesProRouteScheduleConfigServiceTest",
+      "tests": 35,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesFrontlineActiveOrderControllerTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProcessPoolTeamLeaderControllerTest",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesEdhrLifecycleHandoverServiceTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesEdhrRecordChangeWorkGuardTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesMarketReleaseHandoverTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesNcrScopeAuditTransactionTest",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesOrderReleaseCompletenessServiceTest",
+      "tests": 29,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProEdhrWorkTaskOrderStatusTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProEdhrWorkTaskServiceImplTest",
+      "tests": 90,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesCraftRegroupServiceTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProcessRegroupServiceTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesFrontlineActiveOrderProcessServiceTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesFrontlineExecutionStateGuardTest",
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesFrontlinePqcContextServiceTest",
+      "tests": 90,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesFrontlinePqcPatrolRoundTest",
+      "tests": 26,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesFrontlinePqcSubmissionConcurrencyTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesFrontlineRuntimeConfigServiceTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesFrontlineSequenceGuardTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesFrontlineSubmitAuthorizationTest",
+      "tests": 25,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "ProcessPoolTimelinePqcGroupSqlTest",
+      "tests": 65,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "ProcessPoolTimelineProductionQuantitiesTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "ProcessPoolTimelineReportAllocationProjectionTest",
+      "tests": 5,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesEmployeeSignatureAuthenticationServiceTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProRouteServiceImplTest",
+      "tests": 86,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProAutoScheduleServiceImplTest",
+      "tests": 127,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProScheduleOrderServiceImplTest",
+      "tests": 84,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProSchedulerWorkbenchServiceImplTest",
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesLocalTestRunPreparationServiceTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProWorkOrderServiceImplTest",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesKingdeeProductionOrderSyncServiceImplTest",
+      "tests": 43,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesUpstreamWorkOrderStatusApplicationTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "ElectronicSignatureAuthenticationFacadeTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "complete": false,
+  "status": "BLOCKED"
+}

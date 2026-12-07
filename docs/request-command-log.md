@@ -6439,3 +6439,27 @@ Runtime clarification: user asked whether agent can start it directly. Checked e
 
 - 2026-12-07 release-pipeline-optimization: 用户授权进行优化；隔离实现封存后持久清理状态、完整扫描元数据复用、独立镜像上下文和分段计时；BDD/TDD与独立审查后融合、空闲安装并清理本任务worktree，不重新发布业务版本。证据doc/tasks/20261207-release-pipeline-optimization/，私密资料不入库。
 - 2026-12-07 release-pipeline-optimization-completed: 实现6010429f已融合并启用；177项融合、66项安装态回归与实际UI HTTP验证通过，622任务/73包及配置保持，自有worktree经6017文件核验后删除并注销。完整源核验保留，清理可与后续步骤重叠，镜像上下文按角色分离并记录阶段耗时；整次发布时间待下一次实际发布确认。证据doc/tasks/20261207-release-pipeline-optimization/，无远端业务发布。
+
+## 2026-12-07 evening-test-prod
+用户要求优化发布，并继续已授权的最新int_main测试服发布、同包晋级正式服目标。已安装流程优化6010429f；本轮获取最新源码、固定新worktree、运行必要验证并记录真实阶段耗时。凭据不输出，既有改动及其他任务资产保持。
+
+2026-12-07 evening-test-prod验证结论：最新5a41fdf12前端487项450通过37失败，后端911项900通过7断言失败4执行错误，无跳过。应用仓回归修复范围待确认；浏览器安装网络失败。未提交build-release或部署，两服保留2026-12-07-13-09-12、调度未改。固定worktree保留，不将本轮标completed；流程优化已在前序6010429f安装。
+
+2026-12-07用户通知修复后续发：经代理fetch并fast-forward更新IntRuoyi int_main至5ed4ce536。新提交修正2项排产测试输入/断言；Git内容核查确认6个SRM页面仍缺失、H2测试表仍缺parent_id/node_type，阻止耗时构建。已请求其余修复提交号或分支；未部署、未改调度、未重复旧验证。证据doc/tasks/20261207-evening-test-prod/updated-input-audit.json。
+
+2026-12-07再次更新：IntRuoyi int_main已fast-forward至37193baa4，新app-repaired-1207/mt-repaired-1207完整隔离目录创建并固定。两服只读起点观察PASS。H2/SRM过时测试引用修正已核，但新候选两项排产静态测试实际FAIL，停止后续构建；剩余完整清单见doc/tasks/20261207-evening-test-prod/attempt-37193baa/remaining-regressions.md。未发布，全部自有目录和失败证据保留。
+
+2026-12-07候选37193baa续办：远端fetch仍为同一提交；启动本任务独立前端依赖安装、官方Playwright v1223直连安装及新候选后端变更相关回归，补全实际失败清单。保持不发布、不改调度、不改应用源码。证据attempt-37193baa独立日志与回执。
+
+2026-12-07当前候选前端完整复验：37193baa的64个变更相关测试文件共482项，452通过30失败0跳过；通知24、DCC签名2、排产静态2、浏览器缺失2。证据attempt-37193baa/frontend-result.json和frontend-failures.json；后端与浏览器安装继续原会话，未发布。
+
+2026-12-07候选37193baa后端复验结束：33类911项，909通过2失败0错误0跳过。H2/批记录及排产工单修复已通过，剩PQC数量来源和时间线过滤断言；见attempt-37193baa/backend-failures.json。官方浏览器安装原会话53185仍运行，未发布。
+
+2026-12-07浏览器依赖收口：核验官方307和代理Range206后，仅停止本任务精确PID/createTime安装树；分域代理官方安装376.67秒成功，两个文件9项全通过。仍有前端28项源码相关和后端2项断言失败，修复分工待用户答复；最后fetch/ls-remote均TLS失败，远端最新状态未知。连续阻塞审计满足，目标blocked，未构建或发布，四份工作区保留。经验门禁与入口已更新，原始失败/取消/成功证据分别保持。
+
+2026-12-07用户请求跨机器复现信息：读取37193baa实际失败报告，提供两个后端JUnit方法与Maven定向命令、四个前端失败文件与Node命令；指出时间线旧字段断言及PQC数量差异。未改应用源码、未发布。
+
+2026-12-07再次同步：用户通知修复后，经代理fetch并ff-only至b711b76a3，原未提交状态逐字节保持；创建新app-validated-1207/mt-validated-1207固定隔离目录。两服基线PASS、965项迁移与源码登记PASS，前后端验证及构建条件预检继续，尚未构建发布。
+
+2026-12-07修复候选b711b76a验证：前端482项和后端911项全部通过，无失败/错误/跳过；965项迁移登记和test/prod构建条件通过。已按持续发布授权提交唯一构建JOB-4435fff518，原失败证据保持，尚未部署。
+- evening-test-prod-completed: 提交b711b76a329bf79ea66d79e85c1ee404ad573c09封存为2026-12-07-22-02-52，测试服验证后同包晋级正式服；两服运行身份、数据库合同、真实页面和原调度恢复通过。六份验证工作区及构建工作区已核验清理，控制台保持稳定路径，原失败证据保留；任务doc/tasks/20261207-evening-test-prod/。

@@ -1,0 +1,76 @@
+[
+  {
+    "environment": "test",
+    "entry": "http://172.30.30.58:8081",
+    "status": "PASS_WITH_OBSERVATIONS",
+    "scope": "Current pre-release real login only, not new candidate acceptance",
+    "releaseTag": "2026-12-07-13-09-12",
+    "receiptSha256": "cc49aa4505d80844c0f64e0f51dbfd053d4c84844c074c9ec28ad6e77c56eb71",
+    "checks": [
+      {
+        "name": "real-login",
+        "status": "PASS"
+      }
+    ],
+    "observations": [
+      {
+        "index": 0,
+        "eventSha256": "430c495228a5cff16c020277a520a69525baf7073996e68751a2a1d8231ad0de",
+        "classification": "nonblocking-observation",
+        "reason": "Optional tongji analytics load failed; real login and permission identity succeeded; not a login dependency"
+      },
+      {
+        "index": 1,
+        "eventSha256": "3b913c5c8f7a5e7165e6b7d89f7e9ea22f342e8bdce7a74e6256ae97e1753019",
+        "classification": "nonblocking-observation",
+        "reason": "Optional tongji analytics load failed; real login and permission identity succeeded; not a login dependency"
+      }
+    ]
+  },
+  {
+    "environment": "prod",
+    "entry": "http://172.30.30.57:8081",
+    "status": "PASS_WITH_OBSERVATIONS",
+    "scope": "Current pre-release real login only, not new candidate acceptance",
+    "releaseTag": "2026-12-07-13-09-12",
+    "receiptSha256": "8867278a0d45fefef5dad952d2b006dc9c535641ddc3c469351ac9b13479b9b6",
+    "checks": [
+      {
+        "name": "real-login",
+        "status": "PASS"
+      }
+    ],
+    "observations": [
+      {
+        "index": 0,
+        "eventSha256": "430c495228a5cff16c020277a520a69525baf7073996e68751a2a1d8231ad0de",
+        "classification": "nonblocking-observation",
+        "reason": "Optional tongji analytics load failed; real login and permission identity succeeded; not a login dependency"
+      },
+      {
+        "index": 1,
+        "eventSha256": "3b913c5c8f7a5e7165e6b7d89f7e9ea22f342e8bdce7a74e6256ae97e1753019",
+        "classification": "nonblocking-observation",
+        "reason": "Optional tongji analytics load failed; real login and permission identity succeeded; not a login dependency"
+      },
+      {
+        "index": 2,
+        "eventSha256": "2578683be07c6aef341b830ea426f9228f51a62c7c670716b79bfee967d5ea9e",
+        "classification": "nonblocking-observation",
+        "reason": "Predeclared read-only interceptor blocked dashboard context POST; scope is authenticated login only, not dashboard business acceptance"
+      },
+      {
+        "index": 3,
+        "eventSha256": "6340b653ecfb9cc37fa64e065cc6844bbe8abffb71383a32fc43f89259b2729b",
+        "classification": "nonblocking-observation",
+        "reason": "Predeclared read-only interceptor blocked dashboard context POST; scope is authenticated login only, not dashboard business acceptance"
+      },
+      {
+        "index": 4,
+        "eventSha256": "fb6edb48f9c3d0bc271cd061be7dbf951de2f5112f8f96c2828130cea58ca559",
+        "classification": "nonblocking-observation",
+        "reason": "Predeclared read-only interceptor blocked dashboard context POST; scope is authenticated login only, not dashboard business acceptance"
+      }
+    ]
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "commit": "5a41fdf124f507eb70397e00d9cb16360e933205",
+  "mode": "preflight",
+  "migrationCount": 965,
+  "targets": {
+    "test": [],
+    "prod": []
+  },
+  "attempt": "initial",
+  "exitCode": 0,
+  "command": [
+    "C:\\Users\\D01021\\Documents\\spug-handoff-work-20261030\\runtime\\Python312-3.12.14\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-m",
+    "unittest",
+    "scripts.preflight.test_release_source_registration"
+  ],
+  "logSha256": "f62883825dfb6df192727b911cb533fd8624a948817bbceaeee0c2b400829418",
+  "complete": true,
+  "status": "PASS"
+}

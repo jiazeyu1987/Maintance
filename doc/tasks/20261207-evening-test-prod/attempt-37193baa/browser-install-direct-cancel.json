@@ -1,0 +1,25 @@
+{
+  "reason": "Verified official CDN direct route and official redirect target proxy route; no timeout-based restart",
+  "processes": [
+    {
+      "pid": 51848,
+      "createTime": 1796647811.936612,
+      "command": [
+        "C:/Users/D01021/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe",
+        "C:\\SpugHandoff\\release\\app-evening-1207\\IntRuoyiFronted\\node_modules\\playwright\\cli.js",
+        "install",
+        "chromium",
+        "--only-shell"
+      ]
+    },
+    {
+      "pid": 55268,
+      "createTime": 1796647812.2796268,
+      "command": [
+        "C:\\Users\\D01021\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.exe",
+        "C:\\SpugHandoff\\release\\app-evening-1207\\IntRuoyiFronted\\node_modules\\.pnpm\\playwright-core@1.60.0\\node_modules\\playwright-core\\lib\\entry\\oopBrowserDownload.js"
+      ]
+    }
+  ],
+  "status": "STOPPED_OWNED_PROCESS_TREE"
+}

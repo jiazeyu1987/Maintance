@@ -1,0 +1,8 @@
+[
+  "IntRuoyiBackend/yudao-module-mes/src/test/java/cn/iocoder/yudao/module/mes/service/pro/frontline/MesFrontlinePqcPatrolRoundTest.java",
+  "IntRuoyiBackend/yudao-module-mes/src/test/java/cn/iocoder/yudao/module/mes/service/pro/processpool/ProcessPoolTimelineReportAllocationProjectionTest.java",
+  "IntRuoyiFronted/tests/e2e/mes-scheduler-seven-issues-visibility-static.spec.cjs",
+  "IntRuoyiFronted/tests/e2e/mes-scheduling-stage5-frontend-split-static.spec.js",
+  "IntRuoyiFronted/tests/e2e/release-task-notification-recovery-behavior.spec.cjs",
+  "IntRuoyiFronted/tests/unit/dcc-workflow-distribution.test.cjs"
+]

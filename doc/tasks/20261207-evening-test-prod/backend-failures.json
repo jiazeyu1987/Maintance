@@ -1,0 +1,68 @@
+[
+  {
+    "testClass": "MesProEdhrWorkTaskServiceImplTest",
+    "name": "saveArchiveRule_rejectsMissingOrDisabledAssignee",
+    "kind": "failure",
+    "message": "Unexpected exception type thrown, expected: <cn.iocoder.yudao.framework.common.exception.ServiceException> but was: <org.springframework.jdbc.BadSqlGrammarException>"
+  },
+  {
+    "testClass": "MesProEdhrWorkTaskServiceImplTest",
+    "name": "saveArchiveRule_rejectsMissingRoute",
+    "kind": "failure",
+    "message": "Unexpected exception type thrown, expected: <cn.iocoder.yudao.framework.common.exception.ServiceException> but was: <org.springframework.jdbc.BadSqlGrammarException>"
+  },
+  {
+    "testClass": "MesProEdhrWorkTaskServiceImplTest",
+    "name": "saveReleaseApprovalRule_createsRouteReleaseApprovalAssignmentRule",
+    "kind": "error",
+    "message": "\n### Error querying database.  Cause: org.h2.jdbc.JdbcSQLSyntaxErrorException: Column \"parent_id\" not found; SQL statement:\nSELECT id,parent_id,node_type,code,name,description,status,remark,create_time,update_time,creator,updater,deleted FROM mes_pro_route WHERE id=? AND deleted=0 [42122-232]\n### The error may exist in cn/iocoder/yudao/module/mes/dal/mysql/pro/route/MesProRouteMapper.java (best guess)\n### The error may involve cn.iocoder.yudao.module.mes.dal.mysql.pro.route.MesProRouteMapper.selectById\n### The error occurred while executing a query\n### SQL: SELECT id,parent_id,node_type,code,name,description,status,remark,create_time,update_time,creator,updater,deleted FROM mes_pro_route WHE"
+  },
+  {
+    "testClass": "MesProEdhrWorkTaskServiceImplTest",
+    "name": "deviationTasksAssignReassignAndCompleteWithoutInboxMessages",
+    "kind": "error",
+    "message": "偏差任务缺少当前租户的正式来源"
+  },
+  {
+    "testClass": "MesProEdhrWorkTaskServiceImplTest",
+    "name": "saveArchiveRule_createsAndUpdatesRouteArchiveAssignmentRule",
+    "kind": "error",
+    "message": "\n### Error querying database.  Cause: org.h2.jdbc.JdbcSQLSyntaxErrorException: Column \"parent_id\" not found; SQL statement:\nSELECT id,parent_id,node_type,code,name,description,status,remark,create_time,update_time,creator,updater,deleted FROM mes_pro_route WHERE id=? AND deleted=0 [42122-232]\n### The error may exist in cn/iocoder/yudao/module/mes/dal/mysql/pro/route/MesProRouteMapper.java (best guess)\n### The error may involve cn.iocoder.yudao.module.mes.dal.mysql.pro.route.MesProRouteMapper.selectById\n### The error occurred while executing a query\n### SQL: SELECT id,parent_id,node_type,code,name,description,status,remark,create_time,update_time,creator,updater,deleted FROM mes_pro_route WHE"
+  },
+  {
+    "testClass": "MesProEdhrWorkTaskServiceImplTest",
+    "name": "getApprovalCenterTodoPage_excludesPersonalFillTasksAndKeepsApprovalTasks",
+    "kind": "failure",
+    "message": "expected: <3> but was: <2>"
+  },
+  {
+    "testClass": "MesProEdhrWorkTaskServiceImplTest",
+    "name": "saveReleaseApprovalRule_acceptsRoleCandidateWithoutDueMinutes",
+    "kind": "error",
+    "message": "\n### Error querying database.  Cause: org.h2.jdbc.JdbcSQLSyntaxErrorException: Column \"parent_id\" not found; SQL statement:\nSELECT id,parent_id,node_type,code,name,description,status,remark,create_time,update_time,creator,updater,deleted FROM mes_pro_route WHERE id=? AND deleted=0 [42122-232]\n### The error may exist in cn/iocoder/yudao/module/mes/dal/mysql/pro/route/MesProRouteMapper.java (best guess)\n### The error may involve cn.iocoder.yudao.module.mes.dal.mysql.pro.route.MesProRouteMapper.selectById\n### The error occurred while executing a query\n### SQL: SELECT id,parent_id,node_type,code,name,description,status,remark,create_time,update_time,creator,updater,deleted FROM mes_pro_route WHE"
+  },
+  {
+    "testClass": "MesFrontlinePqcPatrolRoundTest",
+    "name": "nextPatrolUsesLastActualQuantityAcrossProcesses",
+    "kind": "failure",
+    "message": "expected: <1> but was: <101>"
+  },
+  {
+    "testClass": "ProcessPoolTimelineReportAllocationProjectionTest",
+    "name": "shouldUseEventGrainWorkbenchAndHistoryFiltersWithoutReviewStatus",
+    "kind": "failure",
+    "message": "expected: <true> but was: <false>"
+  },
+  {
+    "testClass": "MesProScheduleOrderServiceImplTest",
+    "name": "createFromWorkOrder_shouldBindActiveRouteVersionAndCopyScheduleConfigToProcessSnapshot",
+    "kind": "failure",
+    "message": "expected: <true> but was: <false>"
+  },
+  {
+    "testClass": "MesProScheduleOrderServiceImplTest",
+    "name": "getProcessWipStatistics_shouldUseManualOverrideCapacityWhenWorkerQuantityMissing",
+    "kind": "failure",
+    "message": "expected: <NORMAL> but was: <CAPACITY_MISSING>"
+  }
+]

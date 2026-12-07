@@ -1,0 +1,187 @@
+[
+  {
+    "name": "not ok 20 - tests\\\\e2e\\\\mes-scheduler-seven-issues-visibility-static.spec.cjs",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\e2e\\\\mes-scheduler-seven-issues-visibility-static.spec.cjs:1:1'",
+    "error": "'test failed'"
+  },
+  {
+    "name": "not ok 28 - tests\\\\e2e\\\\mes-scheduling-stage5-frontend-split-static.spec.js",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\e2e\\\\mes-scheduling-stage5-frontend-split-static.spec.js:1:1'",
+    "error": "'test failed'"
+  },
+  {
+    "name": "not ok 84 - NOTIFY-UI01 actual component lazily queries exact task, preserves receipt facts and performs no writes",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\e2e\\\\release-task-notification-recovery-behavior.spec.cjs:131:1'",
+    "error": "'测试没有为此真实依赖提供明确边界：@/utils/notificationTime'"
+  },
+  {
+    "name": "not ok 85 - NOTIFY-UI01 released history resolves only its exact formal transaction and task",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\e2e\\\\release-task-notification-recovery-behavior.spec.cjs:143:1'",
+    "error": "'测试没有为此真实依赖提供明确边界：@/utils/notificationTime'"
+  },
+  {
+    "name": "not ok 86 - NOTIFY-UI01 wrong formal batch, transaction or absent task cannot query an inferred task",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\e2e\\\\release-task-notification-recovery-behavior.spec.cjs:152:1'",
+    "error": "'测试没有为此真实依赖提供明确边界：@/utils/notificationTime'"
+  },
+  {
+    "name": "not ok 87 - NOTIFY-UI01 legacy task with no receipts displays explicit empty state without creating or sending",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\e2e\\\\release-task-notification-recovery-behavior.spec.cjs:164:1'",
+    "error": "'测试没有为此真实依赖提供明确边界：@/utils/notificationTime'"
+  },
+  {
+    "name": "not ok 88 - NOTIFY-UI01 authoritative list rejection is visible and has no alternate reader or send",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\e2e\\\\release-task-notification-recovery-behavior.spec.cjs:169:1'",
+    "error": "'测试没有为此真实依赖提供明确边界：@/utils/notificationTime'"
+  },
+  {
+    "name": "not ok 89 - NOTIFY-UI01 current recipient can manually retry FAILED after DONE with exact ID, version and reason",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\e2e\\\\release-task-notification-recovery-behavior.spec.cjs:175:3'",
+    "error": "'测试没有为此真实依赖提供明确边界：@/utils/notificationTime'"
+  },
+  {
+    "name": "not ok 90 - NOTIFY-UI01 current recipient can manually retry PENDING after DONE with exact ID, version and reason",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\e2e\\\\release-task-notification-recovery-behavior.spec.cjs:175:3'",
+    "error": "'测试没有为此真实依赖提供明确边界：@/utils/notificationTime'"
+  },
+  {
+    "name": "not ok 91 - NOTIFY-UI01 SENT and another recipient never expose an enabled retry action",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\e2e\\\\release-task-notification-recovery-behavior.spec.cjs:188:1'",
+    "error": "'测试没有为此真实依赖提供明确边界：@/utils/notificationTime'"
+  },
+  {
+    "name": "not ok 92 - NOTIFY-UI01 blank or overlength reason cannot submit the selected receipt",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\e2e\\\\release-task-notification-recovery-behavior.spec.cjs:197:1'",
+    "error": "'测试没有为此真实依赖提供明确边界：@/utils/notificationTime'"
+  },
+  {
+    "name": "not ok 93 - NOTIFY-UI01 failed or uncertain retry queries fresh state without automatically posting again",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\e2e\\\\release-task-notification-recovery-behavior.spec.cjs:210:1'",
+    "error": "'测试没有为此真实依赖提供明确边界：@/utils/notificationTime'"
+  },
+  {
+    "name": "not ok 94 - NOTIFY-UI01 duplicate click while retry is pending produces only one request",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\e2e\\\\release-task-notification-recovery-behavior.spec.cjs:224:1'",
+    "error": "'测试没有为此真实依赖提供明确边界：@/utils/notificationTime'"
+  },
+  {
+    "name": "not ok 95 - NOTIFY-UI01 late old task receipt cannot overwrite a newly opened task",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\e2e\\\\release-task-notification-recovery-behavior.spec.cjs:237:1'",
+    "error": "'测试没有为此真实依赖提供明确边界：@/utils/notificationTime'"
+  },
+  {
+    "name": "not ok 96 - NOTIFY-UI01 foreign task receipts are rejected rather than rendered as the current task",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\e2e\\\\release-task-notification-recovery-behavior.spec.cjs:251:1'",
+    "error": "'测试没有为此真实依赖提供明确边界：@/utils/notificationTime'"
+  },
+  {
+    "name": "not ok 97 - NOTIFY-UI01 permission absence keeps standalone entry inaccessible without any reads or writes",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\e2e\\\\release-task-notification-recovery-behavior.spec.cjs:256:1'",
+    "error": "'测试没有为此真实依赖提供明确边界：@/utils/notificationTime'"
+  },
+  {
+    "name": "not ok 98 - NOTIFY-UI01 unmount invalidates late read and never emits a delivery write",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\e2e\\\\release-task-notification-recovery-behavior.spec.cjs:261:1'",
+    "error": "'测试没有为此真实依赖提供明确边界：@/utils/notificationTime'"
+  },
+  {
+    "name": "not ok 99 - NOTIFY-UI01 invalid, ambiguous or incomplete formal input fails before querying",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\e2e\\\\release-task-notification-recovery-behavior.spec.cjs:269:1'",
+    "error": "'测试没有为此真实依赖提供明确边界：@/utils/notificationTime'"
+  },
+  {
+    "name": "not ok 100 - NOTIFY-UI01 malformed receipt versions or states cannot become a retry candidate",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\e2e\\\\release-task-notification-recovery-behavior.spec.cjs:276:1'",
+    "error": "'测试没有为此真实依赖提供明确边界：@/utils/notificationTime'"
+  },
+  {
+    "name": "not ok 101 - NOTIFY-UI01 refresh invalidates previously selected version and requires explicit selection of the fresh receipt",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\e2e\\\\release-task-notification-recovery-behavior.spec.cjs:283:1'",
+    "error": "'测试没有为此真实依赖提供明确边界：@/utils/notificationTime'"
+  },
+  {
+    "name": "not ok 102 - NOTIFY-UI01 identity or permission change after selecting a receipt prevents stale submission",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\e2e\\\\release-task-notification-recovery-behavior.spec.cjs:298:1'",
+    "error": "'测试没有为此真实依赖提供明确边界：@/utils/notificationTime'"
+  },
+  {
+    "name": "not ok 103 - NOTIFY-UI01 an old pending retry cannot refresh or overwrite the newly opened task",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\e2e\\\\release-task-notification-recovery-behavior.spec.cjs:311:1'",
+    "error": "'测试没有为此真实依赖提供明确边界：@/utils/notificationTime'"
+  },
+  {
+    "name": "not ok 104 - NOTIFY-UI01 closing and reopening while a retry is pending cannot resubmit that delivery",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\e2e\\\\release-task-notification-recovery-behavior.spec.cjs:327:1'",
+    "error": "'测试没有为此真实依赖提供明确边界：@/utils/notificationTime'"
+  },
+  {
+    "name": "not ok 105 - NOTIFY-UI01 false acknowledgement remains visible and queries receipts without another POST",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\e2e\\\\release-task-notification-recovery-behavior.spec.cjs:342:1'",
+    "error": "'测试没有为此真实依赖提供明确边界：@/utils/notificationTime'"
+  },
+  {
+    "name": "not ok 106 - 站内信补发完成后保留回执弹窗，关闭时通知统一列表刷新",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\e2e\\\\release-task-notification-recovery-behavior.spec.cjs:354:1'",
+    "error": "'测试没有为此真实依赖提供明确边界：@/utils/notificationTime'"
+  },
+  {
+    "name": "not ok 107 - 站内信补发失败时显示原失败原因，关闭后再刷新统一列表",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\e2e\\\\release-task-notification-recovery-behavior.spec.cjs:369:1'",
+    "error": "'测试没有为此真实依赖提供明确边界：@/utils/notificationTime'"
+  },
+  {
+    "name": "not ok 128 - project product review and approval both allow empty pass opinions and require reject reasons",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\unit\\\\approval-opinion-policy.test.cjs:93:1'",
+    "error": "|-"
+  },
+  {
+    "name": "not ok 130 - srm/supplier-access/index.vue permits blank approval and rejects whitespace rejection",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\unit\\\\approval-opinion-policy.test.cjs:130:4'",
+    "error": "\"ENOENT: no such file or directory, open 'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\src\\\\views\\\\srm\\\\supplier-access\\\\index.vue'\""
+  },
+  {
+    "name": "not ok 131 - srm/framework-plan/index.vue permits blank approval and rejects whitespace rejection",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\unit\\\\approval-opinion-policy.test.cjs:130:4'",
+    "error": "\"ENOENT: no such file or directory, open 'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\src\\\\views\\\\srm\\\\framework-plan\\\\index.vue'\""
+  },
+  {
+    "name": "not ok 132 - srm/procurement-plan/index.vue permits blank approval and rejects whitespace rejection",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\unit\\\\approval-opinion-policy.test.cjs:130:4'",
+    "error": "\"ENOENT: no such file or directory, open 'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\src\\\\views\\\\srm\\\\procurement-plan\\\\index.vue'\""
+  },
+  {
+    "name": "not ok 133 - srm/supplier-portal/review/index.vue permits blank approval and rejects whitespace rejection",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\unit\\\\approval-opinion-policy.test.cjs:130:4'",
+    "error": "\"ENOENT: no such file or directory, open 'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\src\\\\views\\\\srm\\\\supplier-portal\\\\review\\\\index.vue'\""
+  },
+  {
+    "name": "not ok 134 - payment approval permits blank explanation and its reject rule blocks whitespace",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\unit\\\\approval-opinion-policy.test.cjs:143:1'",
+    "error": "\"ENOENT: no such file or directory, open 'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\src\\\\views\\\\srm\\\\payment-execution\\\\index.vue'\""
+  },
+  {
+    "name": "not ok 135 - srm/purchase-order/my.vue reject validation blocks empty and whitespace-only reasons",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\unit\\\\approval-opinion-policy.test.cjs:154:4'",
+    "error": "\"ENOENT: no such file or directory, open 'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\src\\\\views\\\\srm\\\\purchase-order\\\\my.vue'\""
+  },
+  {
+    "name": "not ok 197 - real DOCX renderer displays document pages locally, supports navigation/search/zoom and reports corrupt files",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\unit\\\\dcc-controlled-upload-preview-runtime.test.cjs:254:1'",
+    "error": "|-"
+  },
+  {
+    "name": "not ok 260 - signed receipt component invokes exact version once and rejects late old-context completion",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\unit\\\\dcc-workflow-distribution.test.cjs:142:1'",
+    "error": "'Unexpected runtime dependency @/components/SignatureCredentialInput/SignatureCredentialInput.vue'"
+  },
+  {
+    "name": "not ok 261 - receipt component false response is visible and never claims a signed time",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\unit\\\\dcc-workflow-distribution.test.cjs:155:1'",
+    "error": "'Unexpected runtime dependency @/components/SignatureCredentialInput/SignatureCredentialInput.vue'"
+  },
+  {
+    "name": "not ok 422 - patrol creation and selection use arbitrary server rounds without time slots",
+    "location": "'C:\\\\SpugHandoff\\\\release\\\\app-evening-1207\\\\IntRuoyiFronted\\\\tests\\\\unit\\\\frontline-pqc-inspection-type-selector.test.cjs:133:1'",
+    "error": "|-"
+  }
+]

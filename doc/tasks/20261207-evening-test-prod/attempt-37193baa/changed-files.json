@@ -1,0 +1,5 @@
+[
+  "IntRuoyiBackend/yudao-module-mes/src/test/java/cn/iocoder/yudao/module/mes/service/pro/batchrecord/MesProEdhrWorkTaskServiceImplTest.java",
+  "IntRuoyiBackend/yudao-module-mes/src/test/resources/sql/create_tables.sql",
+  "IntRuoyiFronted/tests/unit/approval-opinion-policy.test.cjs"
+]

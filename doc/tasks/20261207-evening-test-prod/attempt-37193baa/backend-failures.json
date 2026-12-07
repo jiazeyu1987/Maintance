@@ -1,0 +1,26 @@
+{
+  "commit": "37193baa42d4358ed1166d61f78b77af4c49518b",
+  "logSha256": "e05772e48aea0eddeb329c1e0267a0f609fa22fefefb95101abc1fd7066603d7",
+  "totals": {
+    "tests": 911,
+    "errors": 0,
+    "failures": 2,
+    "skipped": 0
+  },
+  "failures": [
+    {
+      "class": "MesFrontlinePqcPatrolRoundTest",
+      "name": "nextPatrolUsesLastActualQuantityAcrossProcesses",
+      "kind": "failure",
+      "message": "expected: <1> but was: <101>",
+      "details": "org.opentest4j.AssertionFailedError: expected: <1> but was: <101>\n\tat org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)\n\tat org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)\n\tat org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)\n\tat org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:166)\n\tat org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:161)\n\tat org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:632)\n\tat cn.iocoder.yudao.module.mes.service.pro.frontline.MesFrontlinePqcPatrolRoundTest.lambda$nextPatrolUsesLastActualQuantityAcrossProcesses$5(MesFrontlinePqcPatrolRoundTest.java:109)\n\tat java.base/java.util.LinkedHashMap$LinkedValues.forEach(LinkedHashMap.java:647)\n\tat cn.iocoder.yudao.module.mes.service.pro.frontline.MesFrontlinePqcPatrolRoundTest.lambda$nextPatrolUsesLastActualQuantityAcrossProcesses$6(MesFrontlinePqcPatrolRoundTest.java:108)\n\tat java.base/java.util.ArrayList.forEach(ArrayList.java:1511)\n\tat cn.iocoder.yudao.module.mes.service.pro.frontline.MesFrontlinePqcPatrolRoundTest.nextPatrolUsesLastActualQuantityAcrossProcesses(MesFrontlinePqcPatrolRoundTest.java:108)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat java.base/java.util.ArrayList.forEach(ArrayList.java:1511)\n\tat java.base/java.util.ArrayList.forEach(ArrayList.java:1511)\n"
+    },
+    {
+      "class": "ProcessPoolTimelineReportAllocationProjectionTest",
+      "name": "shouldUseEventGrainWorkbenchAndHistoryFiltersWithoutReviewStatus",
+      "kind": "failure",
+      "message": "expected: <true> but was: <false>",
+      "details": "org.opentest4j.AssertionFailedError: expected: <true> but was: <false>\n\tat org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)\n\tat org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)\n\tat org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)\n\tat org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)\n\tat org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:31)\n\tat org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:183)\n\tat cn.iocoder.yudao.module.mes.service.pro.processpool.ProcessPoolTimelineReportAllocationProjectionTest.shouldUseEventGrainWorkbenchAndHistoryFiltersWithoutReviewStatus(ProcessPoolTimelineReportAllocationProjectionTest.java:99)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat java.base/java.util.ArrayList.forEach(ArrayList.java:1511)\n\tat java.base/java.util.ArrayList.forEach(ArrayList.java:1511)\n"
+    }
+  ]
+}

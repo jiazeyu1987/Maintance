@@ -1,0 +1,20 @@
+{
+  "commit": "37193baa42d4358ed1166d61f78b77af4c49518b",
+  "command": [
+    "C:/Users/D01021/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe",
+    "--test",
+    "--test-reporter=tap",
+    "tests/unit/dcc-controlled-upload-preview-runtime.test.cjs",
+    "tests/unit/frontline-pqc-inspection-type-selector.test.cjs"
+  ],
+  "exitCode": 0,
+  "logSha256": "fbc0841a0aa2d28fea6fc6b96b883379e9b0de6beca579bd407eba067d3afdc4",
+  "summary": [
+    "# tests 9",
+    "# pass 9",
+    "# fail 0",
+    "# skipped 0"
+  ],
+  "scope": "two browser-dependent test files; does not supersede other frontend failures",
+  "status": "PASS"
+}

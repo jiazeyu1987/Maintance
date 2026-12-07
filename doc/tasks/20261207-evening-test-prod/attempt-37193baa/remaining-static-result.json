@@ -1,0 +1,19 @@
+{
+  "commit": "37193baa42d4358ed1166d61f78b77af4c49518b",
+  "status": "BLOCKED",
+  "exitCode": 1,
+  "command": [
+    "C:/Users/D01021/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe",
+    "--test",
+    "--test-reporter=tap",
+    "tests/e2e/mes-scheduler-seven-issues-visibility-static.spec.cjs",
+    "tests/e2e/mes-scheduling-stage5-frontend-split-static.spec.js"
+  ],
+  "logSha256": "3e17a0f1beb1513135099810ff2ed3e9f910aa3834a2a7f09b6e2b051f67989e",
+  "summary": [
+    "# tests 2",
+    "# pass 0",
+    "# fail 2",
+    "# skipped 0"
+  ]
+}

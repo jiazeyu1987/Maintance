@@ -1,0 +1,36 @@
+{
+  "status": "SYNTAX_PASS_AWAITING_REAL_UI",
+  "sourceCommit": "b711b76a329bf79ea66d79e85c1ee404ad573c09",
+  "componentSha256": "9f253dd6ad58dc2685d1465ceda5303b8673785052ca3dd8683c2cf55c23efac",
+  "preservedFailure": [
+    {
+      "name": "menu-page-check.cjs",
+      "sha256": "74a862aefef3022b3bbef18aa379a584cce9571a6ce5f5e4fb7d433abd4788bb"
+    },
+    {
+      "name": "menu-page.private.json",
+      "sha256": "a652a28133b7f94b47638f3dc7d1b6ba82ada806e6af8e0f560bda3b0d438911"
+    },
+    {
+      "name": "menu-page.private.png",
+      "sha256": "97c50afcecf40229d25702397cea3243dc69cf034fa1216faae674b1426e0f5d"
+    },
+    {
+      "name": "menu-page-progress.private.json",
+      "sha256": "41b5ae5a39d61d424faf1e4ff97e59023d9138e5e07048c8699c269eea95334d"
+    }
+  ],
+  "scripts": [
+    {
+      "script": "C:\\SpugHandoff\\release\\private\\validated-test-prod-20261207\\pages-test\\menu-page-check.cjs",
+      "beforeSha256": "74a862aefef3022b3bbef18aa379a584cce9571a6ce5f5e4fb7d433abd4788bb",
+      "afterSha256": "ffdd77a4859b56ad4a117b15c0fb8cfc8799c815e0e2a4a733ed9e077f026731"
+    },
+    {
+      "script": "C:\\SpugHandoff\\release\\private\\validated-test-prod-20261207\\prod\\pages-prod-acceptance\\menu-page-check.cjs",
+      "beforeSha256": "a1a51d6d14bd7961581ff11c8f341b3d2f3bc75a06490bc35adf376e1d9badbe",
+      "afterSha256": "38fd0799f28532e6fa3ced2476e68f1d22cde7be5f47b22634c796e2c280280d"
+    }
+  ],
+  "scope": "Observer only; visible date and separate refresh control match committed UI. Exact metadata tag/commit and actual changelog checks remain required."
+}

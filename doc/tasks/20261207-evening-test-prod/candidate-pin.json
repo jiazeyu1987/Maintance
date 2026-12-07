@@ -1,0 +1,19 @@
+{
+  "commit": "5a41fdf124f507eb70397e00d9cb16360e933205",
+  "previousCommit": "ba733cc848c20c6e1050999fa3a3414291118f31",
+  "maintenanceCommit": "7a17b29ba7539eeb8f2328d03c41c130be914a98",
+  "worktrees": [
+    {
+      "path": "C:\\SpugHandoff\\release\\app-evening-1207",
+      "commit": "5a41fdf124f507eb70397e00d9cb16360e933205",
+      "status": "PASS",
+      "producedNewCommits": false
+    },
+    {
+      "path": "C:\\SpugHandoff\\release\\mt-evening-1207",
+      "commit": "7a17b29ba7539eeb8f2328d03c41c130be914a98",
+      "status": "PASS",
+      "producedNewCommits": false
+    }
+  ]
+}

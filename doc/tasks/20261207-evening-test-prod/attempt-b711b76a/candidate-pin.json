@@ -1,0 +1,19 @@
+{
+  "commit": "b711b76a329bf79ea66d79e85c1ee404ad573c09",
+  "previousCommit": "37193baa42d4358ed1166d61f78b77af4c49518b",
+  "maintenanceCommit": "7a17b29ba7539eeb8f2328d03c41c130be914a98",
+  "worktrees": [
+    {
+      "path": "C:\\SpugHandoff\\release\\app-validated-1207",
+      "commit": "b711b76a329bf79ea66d79e85c1ee404ad573c09",
+      "status": "PASS",
+      "producedNewCommits": false
+    },
+    {
+      "path": "C:\\SpugHandoff\\release\\mt-validated-1207",
+      "commit": "7a17b29ba7539eeb8f2328d03c41c130be914a98",
+      "status": "PASS",
+      "producedNewCommits": false
+    }
+  ]
+}

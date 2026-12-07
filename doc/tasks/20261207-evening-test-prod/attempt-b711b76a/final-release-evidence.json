@@ -1,0 +1,160 @@
+{
+  "status": "PASS",
+  "observedAt": "2026-12-07T16:14:21.137777+00:00",
+  "releaseTag": "2026-12-07-22-02-52",
+  "gitCommit": "b711b76a329bf79ea66d79e85c1ee404ad573c09",
+  "packageSha256": "46b9ede42eed8a61bfc685bfbbd3d5472a1b37c3f296d29a7924dfb5ded8d725",
+  "stage": "prod-accepted",
+  "environments": [
+    {
+      "environment": "test",
+      "runtime": {
+        "status": "PASS",
+        "environment": "test",
+        "releaseTag": "2026-12-07-22-02-52",
+        "gitCommit": "b711b76a329bf79ea66d79e85c1ee404ad573c09",
+        "operation": "SUCCESS",
+        "jobs": [
+          "JOB-ec7c8d13ec"
+        ],
+        "packageSha256": "46b9ede42eed8a61bfc685bfbbd3d5472a1b37c3f296d29a7924dfb5ded8d725",
+        "manifestSha256": "b1bdff380a35a5d476e94bd7213c89169ecdff76a5225010b86d60f397db741e",
+        "IMAGE_TAG": "2026-12-07-22-02-52",
+        "images": {
+          "backend": {
+            "name": "intruoyi-backend:2026-12-07-22-02-52",
+            "imageId": "sha256:30f671d1f573c1e5995f11fb92830f5f24d2ff01b02c122c76a7381bfae21eef"
+          },
+          "frontend": {
+            "name": "intruoyi-frontend:2026-12-07-22-02-52",
+            "imageId": "sha256:a7584dbedf04a8c1873587bc3d5054b2c3cc1d0772a7f1b149b04c58aa51d1b8"
+          }
+        },
+        "backendHealth": "UP",
+        "frontendHttpStatus": 200,
+        "maintenance": false,
+        "runtimeOpeningPending": false,
+        "backupSourceBindingPending": false,
+        "remoteOperationId": "OP-19c0f20046bdb7c9b9b8",
+        "remoteOperationStatus": "succeeded",
+        "remoteWorker": "stopped"
+      },
+      "databaseContract": {
+        "status": "PASS",
+        "environment": "test",
+        "releaseTag": "2026-12-07-22-02-52",
+        "packageIdentity": "e224b874a512652356022996a9921f5ebd4a664f6a192333fbddd3260cd1912e",
+        "manifestSha256": "b1bdff380a35a5d476e94bd7213c89169ecdff76a5225010b86d60f397db741e",
+        "packageSha256": "46b9ede42eed8a61bfc685bfbbd3d5472a1b37c3f296d29a7924dfb5ded8d725",
+        "phases": [
+          "after-migrations",
+          "before-backend-open",
+          "before-public-open",
+          "prospective-readiness"
+        ],
+        "checksPerPhase": 10
+      },
+      "pageReviewStatus": "PASS_WITH_OBSERVATIONS",
+      "pageChecks": 9,
+      "scheduler": {
+        "status": "PASS",
+        "originalEnabledIds": [
+          5600,
+          5601,
+          5609,
+          5610,
+          5620,
+          5621,
+          5623,
+          5624
+        ],
+        "restoredIds": [
+          5600,
+          5601,
+          5609,
+          5610,
+          5620,
+          5621,
+          5623,
+          5624
+        ],
+        "receiptSha256": "3df6d17077ca3712fda0f51b3142ac893838c412bc99b474989abc64a663d842"
+      }
+    },
+    {
+      "environment": "prod",
+      "runtime": {
+        "status": "PASS",
+        "environment": "prod",
+        "releaseTag": "2026-12-07-22-02-52",
+        "gitCommit": "b711b76a329bf79ea66d79e85c1ee404ad573c09",
+        "operation": "SUCCESS",
+        "jobs": [
+          "JOB-1956e35ebf",
+          "JOB-8e490affb4"
+        ],
+        "packageSha256": "46b9ede42eed8a61bfc685bfbbd3d5472a1b37c3f296d29a7924dfb5ded8d725",
+        "manifestSha256": "b1bdff380a35a5d476e94bd7213c89169ecdff76a5225010b86d60f397db741e",
+        "IMAGE_TAG": "2026-12-07-22-02-52",
+        "images": {
+          "backend": {
+            "name": "intruoyi-backend:2026-12-07-22-02-52",
+            "imageId": "sha256:30f671d1f573c1e5995f11fb92830f5f24d2ff01b02c122c76a7381bfae21eef"
+          },
+          "frontend": {
+            "name": "intruoyi-frontend:2026-12-07-22-02-52",
+            "imageId": "sha256:a7584dbedf04a8c1873587bc3d5054b2c3cc1d0772a7f1b149b04c58aa51d1b8"
+          }
+        },
+        "backendHealth": "UP",
+        "frontendHttpStatus": 200,
+        "maintenance": false,
+        "runtimeOpeningPending": false,
+        "backupSourceBindingPending": false,
+        "remoteOperationId": "OP-407d2fa7b98cda124320",
+        "remoteOperationStatus": "succeeded",
+        "remoteWorker": "stopped"
+      },
+      "databaseContract": {
+        "status": "PASS",
+        "environment": "prod",
+        "releaseTag": "2026-12-07-22-02-52",
+        "packageIdentity": "e224b874a512652356022996a9921f5ebd4a664f6a192333fbddd3260cd1912e",
+        "manifestSha256": "b1bdff380a35a5d476e94bd7213c89169ecdff76a5225010b86d60f397db741e",
+        "packageSha256": "46b9ede42eed8a61bfc685bfbbd3d5472a1b37c3f296d29a7924dfb5ded8d725",
+        "phases": [
+          "after-migrations",
+          "before-backend-open",
+          "before-public-open",
+          "prospective-readiness"
+        ],
+        "checksPerPhase": 10
+      },
+      "pageReviewStatus": "PASS_WITH_OBSERVATIONS",
+      "pageChecks": 9,
+      "scheduler": {
+        "status": "PASS",
+        "originalEnabledIds": [
+          5601,
+          5609,
+          5610,
+          5620,
+          5621,
+          5623,
+          5624
+        ],
+        "restoredIds": [
+          5601,
+          5609,
+          5610,
+          5620,
+          5621,
+          5623,
+          5624
+        ],
+        "receiptSha256": "e55d5bbbc6802195c4fab1055e7d8ec5df1b5abf994d2671a4d4517add684864"
+      }
+    }
+  ],
+  "scope": "Test and production only; no audit/backup server deployment. UI smoke excludes business writes."
+}

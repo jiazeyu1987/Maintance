@@ -1,0 +1,29 @@
+{
+  "releaseTag": "2026-12-07-22-02-52",
+  "gitCommit": "b711b76a329bf79ea66d79e85c1ee404ad573c09",
+  "packageSha256": "46b9ede42eed8a61bfc685bfbbd3d5472a1b37c3f296d29a7924dfb5ded8d725",
+  "manifestSha256": "b1bdff380a35a5d476e94bd7213c89169ecdff76a5225010b86d60f397db741e",
+  "status": "PASS",
+  "buildJob": "JOB-4435fff518",
+  "completionJob": "JOB-4435fff518",
+  "originalBuildStatus": "succeeded",
+  "buildWorktreeCleanup": {
+    "status": "pending",
+    "path": "C:\\SpugHandoff\\release\\build\\2026-12-07-22-02-52",
+    "commit": "b711b76a329bf79ea66d79e85c1ee404ad573c09",
+    "ownershipVerified": true,
+    "sourceVerified": true,
+    "verifiedTrackedFiles": 25758,
+    "packageSha256": "46b9ede42eed8a61bfc685bfbbd3d5472a1b37c3f296d29a7924dfb5ded8d725",
+    "manifestSha256": "b1bdff380a35a5d476e94bd7213c89169ecdff76a5225010b86d60f397db741e",
+    "removalOperation": {
+      "token": "c75ec1b02efc4e63880bdf0115ba5953",
+      "repo": "C:\\Users\\D01021\\Documents\\ChatGPT\\IntRuoyi",
+      "path": "C:\\SpugHandoff\\release\\build\\2026-12-07-22-02-52",
+      "commit": "b711b76a329bf79ea66d79e85c1ee404ad573c09",
+      "requestFile": "C:\\SpugHandoff\\release\\build\\.cleanup-operations\\c75ec1b02efc4e63880bdf0115ba5953.json",
+      "pid": 10876,
+      "createTime": 1796655789.8975384
+    }
+  }
+}

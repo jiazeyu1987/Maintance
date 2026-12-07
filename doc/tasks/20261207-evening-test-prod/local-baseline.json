@@ -1,0 +1,14 @@
+{
+  "repo": "C:\\Users\\D01021\\Documents\\ChatGPT\\IntRuoyi",
+  "branch": "int_main",
+  "head": "ba733cc848c20c6e1050999fa3a3414291118f31",
+  "tracking": "ba733cc848c20c6e1050999fa3a3414291118f31",
+  "dirtyCount": 35,
+  "executorPid": 66224,
+  "jobs": 622,
+  "active": [],
+  "environments": {
+    "test": "2026-12-07-13-09-12",
+    "prod": "2026-12-07-13-09-12"
+  }
+}

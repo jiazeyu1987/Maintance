@@ -1,0 +1,14 @@
+{
+  "command": [
+    "C:/Users/D01021/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe",
+    "C:\\SpugHandoff\\release\\app-evening-1207\\IntRuoyiFronted\\node_modules\\playwright\\cli.js",
+    "install",
+    "chromium",
+    "--only-shell"
+  ],
+  "cwd": "C:\\SpugHandoff\\release\\app-evening-1207\\IntRuoyiFronted",
+  "pid": 55472,
+  "startedAtEpoch": 1796649257.8452961,
+  "log": "C:\\SpugHandoff\\release\\private\\repaired-test-prod-20261207\\browser-install-routed.log",
+  "transport": "official installer: CDN direct, official redirect target through local proxy"
+}

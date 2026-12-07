@@ -1,0 +1,31 @@
+{
+  "observedAt": "2026-12-07T11:29:40.135467+00:00",
+  "candidate": "5a41fdf124f507eb70397e00d9cb16360e933205",
+  "frontend": [
+    "# tests 487",
+    "# pass 450",
+    "# fail 37",
+    "# skipped 0"
+  ],
+  "backend": {
+    "tests": 911,
+    "failures": 7,
+    "errors": 4,
+    "skipped": 0
+  },
+  "executorPid": 66224,
+  "activeJobs": [],
+  "worktrees": [
+    {
+      "path": "C:\\SpugHandoff\\release\\app-evening-1207",
+      "commit": "5a41fdf124f507eb70397e00d9cb16360e933205",
+      "preserved": true
+    },
+    {
+      "path": "C:\\SpugHandoff\\release\\mt-evening-1207",
+      "commit": "7a17b29ba7539eeb8f2328d03c41c130be914a98",
+      "preserved": true
+    }
+  ],
+  "confirmationReceived": false
+}
