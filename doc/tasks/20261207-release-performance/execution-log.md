@@ -1,5 +1,14 @@
 # 执行记录
 
+GREEN: 精确5缓存已验证/保全/移除。首次默认marshal v4编码比较因引用/字符串驻留标记不等而拒绝；改为完整代码对象等值及无引用标记的marshal v0规范编码逐字比较，全部源码/头/路径/尾随检查保持，未执行缓存内容。
+GREEN: 正式清理器 -> PASS，5950受控文件、Git exit0、registeredAfter=false、physicalPathExists=false，持久worker回执保留；无其他worktree/进程被删除或停止。最终运行核验 -> PASS，PID69876、HTTP200、安装源码pins及声明外配置保持、613任务/72包原历史SHA保持、activeJobs=0。
+完成：第一阶段completed，最终任务记录单独提交；不将本轮状态保存23.4倍改善解释为整次发布同等加速。后续真实发布验证端到端耗时，构建缓存/传输和备份方案仍以实际耗时与恢复验证为依据。
+
+首次正式清理被5个ignored pyc拦截，未开始删除工作区。GREEN: experience-preflight -> PASS，适用精确派生缓存处理：按worktree-memory门禁验证Git受控源码、magic/flags/mtime/size、完整marshal与重新编译字节、无尾随/链接；全部通过后外部保全原字节/SHA，再核无消费者，仅unlink精确5文件并rmdir空缓存目录。不扩大正式清理白名单，之后续用原清理器。
+
+GREEN: FF融合int_main=ae1ce33e001011a63db7080fdcded3083f831175；在相同融合提交的隔离工作区运行state增量/容量/持久性45项 -> PASS/17.112s。远端int_main=a7126a86为当前祖先（0 behind/18 ahead），本轮未推送其他任务链提交。
+GREEN: experience-preflight -> PASS，适用本任务工作区删除：目标C:/SpugHandoff/release/performance-20261207、父根C:/SpugHandoff/release、分支codex/release-performance-20261207、提交ae1ce33e，已合入int_main且隔离区tracked/untracked均干净；未运行业务构建。使用已安装正式清理器核归属、消费者、逐文件和链接，从目标外执行并持久化原操作回执。原稳定执行器69876不依赖待删除目录。
+
 GREEN: 安装态配套fixture与明确安装PYTHONPATH -> 57 PASS/60.625s、无skip；7个关键生产模块来源均核为稳定安装目录。测试仅操作隔离数据/临时Git仓库。开始ready_for_closeout。
 GREEN: experience-preflight -> PASS，适用维护int_main融合：主区当前a7047644/int_main、索引空，本次31个实现/规则文件均无其他改动；其他任务及6294行共享日志未纳入。先提交本轮ready_for_closeout记录，保存主区本任务原始3份bootstrap文档，再FF融合；在同一融合提交的隔离区复核功能后删除本任务工作区。不得清理其他工作区或停止其他进程。
 

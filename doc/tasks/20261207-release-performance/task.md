@@ -1,10 +1,10 @@
 # 发布性能优化
 ## Current Status
-ready_for_closeout — 第一阶段实现、组合验证、真实历史基准及稳定执行器安装完成；待合回int_main、融合验证及删除本任务工作区。
+completed — 第一阶段实现、验证、稳定执行器安装、合回int_main及自有临时工作区清理均完成。
 
-进展：里程碑1～3完成；里程碑4已安装、待融合。隔离副本613任务/72发布包完整迁移及重读等值；保存中位21.1765s→0.90484s。组合回归251项、portable交接10项及安装态57项全通过、无skip。稳定执行器PID69876，原历史保持；未修改远端，不宣称整次发布已达到目标时长。
+进展：本轮里程碑1～5完成。隔离副本613任务/72发布包完整迁移及重读等值；保存中位21.1765s→0.90484s。组合回归251项、portable交接10项、安装态57项及融合后45项均通过、无skip。稳定执行器PID69876，原历史保持；未修改远端，不宣称整次发布已达到目标时长。
 
-工作区：C:/SpugHandoff/release/performance-20261207；基线a704764474cf4ccbfa3f4c0388efe89fc77c86a5；分支codex/release-performance-20261207。产生实现提交76afc8b0；尚待合回。未构建业务发布包（构建命令不适用）；验证命令和安装命令见execution-log及三个agent日志，统一Python -X utf8 -B。删除结果待补齐。
+工作区：C:/SpugHandoff/release/performance-20261207；基线a704764474cf4ccbfa3f4c0388efe89fc77c86a5；分支codex/release-performance-20261207。产生实现提交76afc8b0及收尾前记录ae1ce33e，均已合回int_main并验证。未构建业务发布包（构建命令不适用）；验证命令和安装命令见execution-log及三个agent日志，统一Python -X utf8 -B。正式清理器核5950受控文件，Git删除exit0，registeredAfter=false、physicalPathExists=false，详见worktree-cleanup.json。
 ## 目标与实施顺序
 按用户批准方案逐阶段降低发布总耗时，保留备份、事务持久性、审计和恢复保障。第一阶段交付状态存储、容量预检及清理续办；随后评估统一构建缓存与流程编排。按风险的备份变化必须通过真实恢复验证后启用，不能按发布次数直接跳过。
 ## 里程碑与预期验证

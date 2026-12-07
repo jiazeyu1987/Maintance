@@ -6432,3 +6432,5 @@ Runtime clarification: user asked whether agent can start it directly. Checked e
 - 2026-12-07 test-backup-cleanup: 用户授权读取继续发布工作并删除测试58老旧备份包。读取原聊天、经验与访问/备份门禁，固定26批130文件清单，公共锁内逐文件完整SHA验证后精确删除479901141764字节；保留最近两个恢复点、失败/演练/回滚引用及全部清单历史，未操作57/59/NAS。cleanup.py apply及verify.py PASS，free约16GB增至496GB，193958后端UP/前端200。任务doc/tasks/20261206-test-backup-cleanup，无凭据输出。
 
 - 2026-12-07 test-storage-audit: 用户询问测试服还有什么可以清理。本轮只读盘点58，Docker报告构建缓存4.989GB、镜像16.54GB、容器可写层2.069GB可回收；发现588.8GB与105.1GB旧演练目录需核退役，后者有NAS子挂载保护。完整根du曾超时，定向统计均exit0。未删除或停服务，报告doc/tasks/20261207-test-storage-audit/report.md，无凭据输出。
+- 2026-12-07 release-performance: 用户批准发布性能优化；先状态存储、容量预检和清理续办，保留恢复与审计保障。当前仅本地隔离实现及验证，运行执行器保持，配置与历史副本不提交。
+- 2026-12-07 release-performance-completed: 已启用增量状态、候选容量门禁和清理续办；613任务/72包原历史保持，保存中位21.18s→0.905s；261项组合/交接、57项安装态、45项融合验证通过，合回int_main且自有工作区已删除。备份策略保持，整次发布耗时待真实发布验证；证据doc/tasks/20261207-release-performance/。

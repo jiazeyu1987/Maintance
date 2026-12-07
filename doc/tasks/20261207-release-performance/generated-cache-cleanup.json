@@ -1,0 +1,32 @@
+{
+  "status": "passed",
+  "commit": "ae1ce33e001011a63db7080fdcded3083f831175",
+  "preservedOriginals": true,
+  "files": [
+    {
+      "path": "ops/spug/release-center/__pycache__/build_worktree_cleanup.cpython-312.pyc",
+      "cacheSha256": "bb9e2628937ead8d6d2ca52f1e95f4c023ea1a78ee8798b8c67b17639d35f91e",
+      "sourceSha256": "461cd6c7d0fd550cf5f9f463543d8ffb6f2e4ad40d30ceb16cfd8f6b50c03943"
+    },
+    {
+      "path": "ops/spug/release-center/__pycache__/cleanup_worker.cpython-312.pyc",
+      "cacheSha256": "5bd79bb32c376b60fddbd6f95277c5088a409fc116e18ad1d3c42e66ab050ea9",
+      "sourceSha256": "10209c40f6c4ded0e75718582299ab38dc1a67439d0d2a8c8e9f2572e1dea583"
+    },
+    {
+      "path": "ops/spug/release-center/__pycache__/executor.cpython-312.pyc",
+      "cacheSha256": "dc140b1f80a9a89d8667512116b0a9d27490887e5e0407fcad29a4c3ae9f16a9",
+      "sourceSha256": "fa1264e258b0b2d8f6e17904d0574856595c92f614a8ebd6b26a86967efc3411"
+    },
+    {
+      "path": "ops/spug/release-center/__pycache__/release_order.cpython-312.pyc",
+      "cacheSha256": "c8e9911e128a6675b8b0dad71ed9455a1cd0216e0761df3875652194be738dfe",
+      "sourceSha256": "0b7c7bd1c31f1f68c319a6ac1319988b98b2a811ac3daf9619d69a3e7137f10f"
+    },
+    {
+      "path": "ops/spug/release-center/__pycache__/state_store.cpython-312.pyc",
+      "cacheSha256": "0af161b40973d17af7a10873ab5ef29c2bb91d7b3289707d2ede9dd29f0f96ba",
+      "sourceSha256": "a71738c78934db0bc96fed9ad08ed5c6f2d37d50441607f11935ff0b030e9c4f"
+    }
+  ]
+}
