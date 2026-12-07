@@ -1,0 +1,75 @@
+{
+  "receiptSha256": "4db79afbd672299cbfc2a9e2511f9a2f1a5efac4019d86b49a0cfb424dac03fa",
+  "observations": [
+    {
+      "index": 0,
+      "eventSha256": "430c495228a5cff16c020277a520a69525baf7073996e68751a2a1d8231ad0de",
+      "classification": "nonblocking-observation",
+      "reason": "External analytics connection closed. Current real login, nine required UI checks and version/changelog passed; telemetry is unavailable and outside required application functionality.",
+      "followupOwner": "Application external resource configuration owner"
+    },
+    {
+      "index": 1,
+      "eventSha256": "3b913c5c8f7a5e7165e6b7d89f7e9ea22f342e8bdce7a74e6256ae97e1753019",
+      "classification": "nonblocking-observation",
+      "reason": "External analytics connection closed. Current real login, nine required UI checks and version/changelog passed; telemetry is unavailable and outside required application functionality.",
+      "followupOwner": "Application external resource configuration owner"
+    },
+    {
+      "index": 2,
+      "eventSha256": "2578683be07c6aef341b830ea426f9228f51a62c7c670716b79bfee967d5ea9e",
+      "classification": "nonblocking-observation",
+      "reason": "Predeclared readonly boundary blocked workbench-context POST. Current actual schedule page GET and navigation succeeded; workbench mutations are outside this smoke scope.",
+      "followupOwner": "Application business workflow owner; separate authorized write acceptance"
+    },
+    {
+      "index": 3,
+      "eventSha256": "5046634063128aceec9e3ef3a2e4de333184a2b1e77d1eee911b68733d027c9d",
+      "classification": "nonblocking-observation",
+      "reason": "Predeclared readonly boundary blocked workbench-context POST. Current actual schedule page GET and navigation succeeded; workbench mutations are outside this smoke scope.",
+      "followupOwner": "Application business workflow owner; separate authorized write acceptance"
+    },
+    {
+      "index": 4,
+      "eventSha256": "0682aea23a58ae714100ced7a833bb2d1292fca10db05eb59084ffab310c5d77",
+      "classification": "nonblocking-observation",
+      "reason": "Predeclared readonly boundary blocked workbench-context POST. Current actual schedule page GET and navigation succeeded; workbench mutations are outside this smoke scope.",
+      "followupOwner": "Application business workflow owner; separate authorized write acceptance"
+    },
+    {
+      "index": 5,
+      "eventSha256": "cf8d228cf9e7ec093111f48a411117994767bf75bd62689749e65c438042c03d",
+      "classification": "nonblocking-observation",
+      "reason": "Decorative external avatar returned HTTP 502. Current identity verified through login permissions and actual required data/navigation passed; avatar availability remains unresolved.",
+      "followupOwner": "Application external resource configuration owner"
+    },
+    {
+      "index": 6,
+      "eventSha256": "bc24b3c8b2988c4f656e51e60b960a90c9f0b8f1575ca345c56c424e537bbcba",
+      "classification": "nonblocking-observation",
+      "reason": "Decorative external avatar returned HTTP 502. Current identity verified through login permissions and actual required data/navigation passed; avatar availability remains unresolved.",
+      "followupOwner": "Application external resource configuration owner"
+    },
+    {
+      "index": 7,
+      "eventSha256": "d76fd78aa0601c83e170da6e6d2b59dbc82c066ab27ecf6094e821ef0d99fdf0",
+      "classification": "nonblocking-observation",
+      "reason": "Predeclared readonly boundary blocked default signature-image creation. Actual signature-settings GET, tab and controls loaded; signature creation/signing is excluded, not claimed passed.",
+      "followupOwner": "Application business workflow owner; separate authorized write acceptance"
+    },
+    {
+      "index": 8,
+      "eventSha256": "b6933c19c956abc8cc2bfdb0ba0503609c2cddd4b165a9ad7ae2608612ab01b8",
+      "classification": "nonblocking-observation",
+      "reason": "Predeclared readonly boundary blocked default signature-image creation. Actual signature-settings GET, tab and controls loaded; signature creation/signing is excluded, not claimed passed.",
+      "followupOwner": "Application business workflow owner; separate authorized write acceptance"
+    },
+    {
+      "index": 9,
+      "eventSha256": "95a341b90b5e2dd18e731c98f44bd4cd2f3edae93515647642e066fb4ff6f9ee",
+      "classification": "nonblocking-observation",
+      "reason": "Predeclared readonly boundary blocked default signature-image creation. Actual signature-settings GET, tab and controls loaded; signature creation/signing is excluded, not claimed passed.",
+      "followupOwner": "Application business workflow owner; separate authorized write acceptance"
+    }
+  ]
+}

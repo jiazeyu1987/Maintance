@@ -6434,3 +6434,5 @@ Runtime clarification: user asked whether agent can start it directly. Checked e
 - 2026-12-07 test-storage-audit: 用户询问测试服还有什么可以清理。本轮只读盘点58，Docker报告构建缓存4.989GB、镜像16.54GB、容器可写层2.069GB可回收；发现588.8GB与105.1GB旧演练目录需核退役，后者有NAS子挂载保护。完整根du曾超时，定向统计均exit0。未删除或停服务，报告doc/tasks/20261207-test-storage-audit/report.md，无凭据输出。
 - 2026-12-07 release-performance: 用户批准发布性能优化；先状态存储、容量预检和清理续办，保留恢复与审计保障。当前仅本地隔离实现及验证，运行执行器保持，配置与历史副本不提交。
 - 2026-12-07 release-performance-completed: 已启用增量状态、候选容量门禁和清理续办；613任务/72包原历史保持，保存中位21.18s→0.905s；261项组合/交接、57项安装态、45项融合验证通过，合回int_main且自有工作区已删除。备份策略保持，整次发布耗时待真实发布验证；证据doc/tasks/20261207-release-performance/。
+- 2026-12-07 latest-test-prod: 用户重新激活更新最新IntRuoyi并先测试后同包晋级正式的目标；先核远端提交及两服实际状态，沿用优化后的执行器与原备份策略，证据doc/tasks/20261207-latest-test-prod/。
+- 2026-12-07 latest-test-prod-completed: 最新提交ba733cc848c20c6e1050999fa3a3414291118f31已封存为2026-12-07-13-09-12，测试验证后同包晋级正式；运行身份、数据库合同、真实页面、原调度恢复及自有工作区清理均通过。证据doc/tasks/20261207-latest-test-prod/；耗时见release-timings.json。

@@ -1,0 +1,189 @@
+{
+  "status": "PASS_WITH_OBSERVATIONS",
+  "environment": "test",
+  "releaseTag": "2026-12-07-13-09-12",
+  "packageSha256": "4552be70b18dba2fdc860d767cdcc9c43c42b000f8fced189f135f84eb4ac9d4",
+  "jobId": "JOB-da59db54f8",
+  "entry": "http://172.30.30.58:8081",
+  "reviewer": "Codex",
+  "startedAt": "2026-12-07T07:14:46.964Z",
+  "endedAt": "2026-12-07T07:15:13.501Z",
+  "scriptSha256": "74a862aefef3022b3bbef18aa379a584cce9571a6ce5f5e4fb7d433abd4788bb",
+  "receiptSha256": "4db79afbd672299cbfc2a9e2511f9a2f1a5efac4019d86b49a0cfb424dac03fa",
+  "checks": [
+    {
+      "name": "real-login",
+      "status": "PASS"
+    },
+    {
+      "name": "menu-navigation-and-real-data",
+      "status": "PASS",
+      "path": "/mes/pro/schedule-order",
+      "total": 0,
+      "rows": 0,
+      "latestStatus": 0
+    },
+    {
+      "name": "process-navigation-grouping",
+      "status": "PASS",
+      "path": "/mes/pro/route",
+      "parent": 991514,
+      "settingsPaths": [
+        "/mes/md/item-type",
+        "/mes/md/unit-measure",
+        "/mes/md/item",
+        "/mes/pro/route",
+        "/mes/pro/craft",
+        "/mes/pro/process",
+        "/mes/pro/mes-process"
+      ]
+    },
+    {
+      "name": "loss-reason-navigation-grouping",
+      "status": "PASS",
+      "path": "/mes/pro/loss-reason",
+      "parent": 991516,
+      "executionPaths": [
+        "/mes/pro/in-process-order",
+        "/mes/pro/process-pool/production-leader",
+        "/mes/pro/feedback/edhr-batch-production-fill",
+        "/mes/pro/feedback/edhr-batch-pqc-fill",
+        "/mes/pro/process-pool/pqc-leader",
+        "/mes/production-release/pqc",
+        "/mes/pro/loss-reason",
+        "/mes/pro/feedback/edhr-batch-execution",
+        "/mes/pro/feedback/edhr-work-task",
+        "/mes/pro/feedback/edhr-nonconformance-review",
+        "/mes/pro/feedback/edhr-deviation"
+      ]
+    },
+    {
+      "name": "operation-log-navigation-and-real-data",
+      "status": "PASS",
+      "path": "/system/log/operate-log",
+      "total": 2162,
+      "rows": 20
+    },
+    {
+      "name": "certificate-download-audit-navigation-and-read",
+      "status": "PASS",
+      "path": "/system/log/operate-log",
+      "total": 0,
+      "rows": 0
+    },
+    {
+      "name": "tenant-common-permissions-read-only",
+      "status": "PASS",
+      "choiceCount": 1387,
+      "assignedCount": 0
+    },
+    {
+      "name": "profile-signature-settings-read-only",
+      "status": "PASS",
+      "path": "/user/profile",
+      "oldMenuRemoved": true
+    },
+    {
+      "name": "page-version-and-changelog",
+      "status": "PASS",
+      "releaseTag": "2026-12-07-13-09-12",
+      "sourceCommit": "ba733cc848c20c6e1050999fa3a3414291118f31",
+      "changes": [
+        "ba733cc84 fix(mes): 修正排产筛选、活跃工单汇总与PQC提交状态",
+        "7e8ece9dc Merge remote-tracking branch 'origin/int_main' into int_main",
+        "f1a6873a3 fix(mes): 完善排产展示、分页与甘特图定位",
+        "1cb7cb3f1 发布: 登记索引迁移并隔离测试临时存储",
+        "18443d780 merge: 将 int_qms 注册证表单更新合入 int_main",
+        "d6e65fca3 Merge remote-tracking branch 'origin/int_main' into int_main",
+        "ac766e2f3 fix: 完善排产并发、签名幂等与提交反馈",
+        "d1e01a67a fix(dcc): 统一注册证变更表单并隔离类型切换数据",
+        "d7a029af8 测试: 补齐工艺路线依赖并兼容换行",
+        "20fa2d04b Merge remote-tracking branch 'origin/int_main' into int_main"
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "index": 0,
+      "eventSha256": "430c495228a5cff16c020277a520a69525baf7073996e68751a2a1d8231ad0de",
+      "classification": "nonblocking-observation",
+      "reason": "External analytics connection closed. Current real login, nine required UI checks and version/changelog passed; telemetry is unavailable and outside required application functionality.",
+      "followupOwner": "Application external resource configuration owner",
+      "kind": "requestfailed"
+    },
+    {
+      "index": 1,
+      "eventSha256": "3b913c5c8f7a5e7165e6b7d89f7e9ea22f342e8bdce7a74e6256ae97e1753019",
+      "classification": "nonblocking-observation",
+      "reason": "External analytics connection closed. Current real login, nine required UI checks and version/changelog passed; telemetry is unavailable and outside required application functionality.",
+      "followupOwner": "Application external resource configuration owner",
+      "kind": "console"
+    },
+    {
+      "index": 2,
+      "eventSha256": "2578683be07c6aef341b830ea426f9228f51a62c7c670716b79bfee967d5ea9e",
+      "classification": "nonblocking-observation",
+      "reason": "Predeclared readonly boundary blocked workbench-context POST. Current actual schedule page GET and navigation succeeded; workbench mutations are outside this smoke scope.",
+      "followupOwner": "Application business workflow owner; separate authorized write acceptance",
+      "kind": "interception"
+    },
+    {
+      "index": 3,
+      "eventSha256": "5046634063128aceec9e3ef3a2e4de333184a2b1e77d1eee911b68733d027c9d",
+      "classification": "nonblocking-observation",
+      "reason": "Predeclared readonly boundary blocked workbench-context POST. Current actual schedule page GET and navigation succeeded; workbench mutations are outside this smoke scope.",
+      "followupOwner": "Application business workflow owner; separate authorized write acceptance",
+      "kind": "requestfailed"
+    },
+    {
+      "index": 4,
+      "eventSha256": "0682aea23a58ae714100ced7a833bb2d1292fca10db05eb59084ffab310c5d77",
+      "classification": "nonblocking-observation",
+      "reason": "Predeclared readonly boundary blocked workbench-context POST. Current actual schedule page GET and navigation succeeded; workbench mutations are outside this smoke scope.",
+      "followupOwner": "Application business workflow owner; separate authorized write acceptance",
+      "kind": "console"
+    },
+    {
+      "index": 5,
+      "eventSha256": "cf8d228cf9e7ec093111f48a411117994767bf75bd62689749e65c438042c03d",
+      "classification": "nonblocking-observation",
+      "reason": "Decorative external avatar returned HTTP 502. Current identity verified through login permissions and actual required data/navigation passed; avatar availability remains unresolved.",
+      "followupOwner": "Application external resource configuration owner",
+      "kind": "http"
+    },
+    {
+      "index": 6,
+      "eventSha256": "bc24b3c8b2988c4f656e51e60b960a90c9f0b8f1575ca345c56c424e537bbcba",
+      "classification": "nonblocking-observation",
+      "reason": "Decorative external avatar returned HTTP 502. Current identity verified through login permissions and actual required data/navigation passed; avatar availability remains unresolved.",
+      "followupOwner": "Application external resource configuration owner",
+      "kind": "console"
+    },
+    {
+      "index": 7,
+      "eventSha256": "d76fd78aa0601c83e170da6e6d2b59dbc82c066ab27ecf6094e821ef0d99fdf0",
+      "classification": "nonblocking-observation",
+      "reason": "Predeclared readonly boundary blocked default signature-image creation. Actual signature-settings GET, tab and controls loaded; signature creation/signing is excluded, not claimed passed.",
+      "followupOwner": "Application business workflow owner; separate authorized write acceptance",
+      "kind": "interception"
+    },
+    {
+      "index": 8,
+      "eventSha256": "b6933c19c956abc8cc2bfdb0ba0503609c2cddd4b165a9ad7ae2608612ab01b8",
+      "classification": "nonblocking-observation",
+      "reason": "Predeclared readonly boundary blocked default signature-image creation. Actual signature-settings GET, tab and controls loaded; signature creation/signing is excluded, not claimed passed.",
+      "followupOwner": "Application business workflow owner; separate authorized write acceptance",
+      "kind": "requestfailed"
+    },
+    {
+      "index": 9,
+      "eventSha256": "95a341b90b5e2dd18e731c98f44bd4cd2f3edae93515647642e066fb4ff6f9ee",
+      "classification": "nonblocking-observation",
+      "reason": "Predeclared readonly boundary blocked default signature-image creation. Actual signature-settings GET, tab and controls loaded; signature creation/signing is excluded, not claimed passed.",
+      "followupOwner": "Application business workflow owner; separate authorized write acceptance",
+      "kind": "console"
+    }
+  ],
+  "blockers": [],
+  "scope": "Current nine required readonly UI smoke checks only. Business write workflows and unavailable external resources are not accepted by this report."
+}

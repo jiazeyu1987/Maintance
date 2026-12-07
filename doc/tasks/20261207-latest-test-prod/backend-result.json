@@ -1,0 +1,86 @@
+{
+  "commit": "ba733cc848c20c6e1050999fa3a3414291118f31",
+  "mode": "backend",
+  "exitCode": 0,
+  "command": [
+    "C:/Users/D01021/AppData/Local/Programs/JavaMaven/apache-maven-3.9.12/bin/mvn.cmd",
+    "-B",
+    "-ntp",
+    "-f",
+    "C:\\SpugHandoff\\release\\app-latest-1207\\IntRuoyiBackend\\pom.xml",
+    "-pl",
+    "yudao-module-mes",
+    "-am",
+    "-Dtest=GlobalExceptionHandlerTest,MesProcessPoolActiveOrderDetailReadMapperXmlTest,MesProEdhrNonconformanceReviewApplicationScopeTest,MesTeamLeaderActiveOrderCompletionServiceTest,MesTeamLeaderActiveOrderDetailServiceImplTest,MesProAutoScheduleServiceImplTest,SchedulePlannerTest,MesProAdmissionListServiceTest,MesProScheduleOrderProductFilterTest",
+    "-Dsurefire.failIfNoSpecifiedTests=false",
+    "test"
+  ],
+  "logSha256": "946cb4b71acd1a7709d3cf456b4b3a9faa8715be04cbe7fbfda78470283d88fc",
+  "tests": [
+    {
+      "name": "GlobalExceptionHandlerTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProcessPoolActiveOrderDetailReadMapperXmlTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProEdhrNonconformanceReviewApplicationScopeTest",
+      "tests": 82,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesTeamLeaderActiveOrderCompletionServiceTest",
+      "tests": 25,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesTeamLeaderActiveOrderDetailServiceImplTest",
+      "tests": 113,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProAutoScheduleServiceImplTest",
+      "tests": 125,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "SchedulePlannerTest",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProAdmissionListServiceTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProScheduleOrderProductFilterTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "complete": true,
+  "status": "PASS"
+}

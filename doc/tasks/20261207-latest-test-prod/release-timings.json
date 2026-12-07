@@ -1,0 +1,516 @@
+{
+  "status": "observed",
+  "jobs": [
+    {
+      "id": "JOB-0f410342c5",
+      "action": "accept-prod",
+      "status": "succeeded",
+      "releaseTag": "2026-12-07-13-09-12",
+      "createdAt": "2026-12-07-15-31-54",
+      "finishedAt": "2026-12-07-15-35-48",
+      "steps": [
+        {
+          "step": "verify-package",
+          "time": "2026-12-07-15-31-58",
+          "elapsedSeconds": 3.0
+        },
+        {
+          "step": "technical-version",
+          "time": "2026-12-07-15-32-01",
+          "elapsedSeconds": 11.0
+        },
+        {
+          "step": "technical-upgrade",
+          "time": "2026-12-07-15-32-12",
+          "elapsedSeconds": 16.0
+        },
+        {
+          "step": "technical-login",
+          "time": "2026-12-07-15-32-28",
+          "elapsedSeconds": 19.0
+        },
+        {
+          "step": "open-business",
+          "time": "2026-12-07-15-32-47",
+          "elapsedSeconds": 181.0
+        }
+      ],
+      "elapsedSeconds": 234.0
+    },
+    {
+      "id": "JOB-6bacfea4a2",
+      "action": "promote-prod",
+      "status": "succeeded",
+      "releaseTag": "2026-12-07-13-09-12",
+      "createdAt": "2026-12-07-15-23-22",
+      "finishedAt": "2026-12-07-15-29-41",
+      "steps": [
+        {
+          "step": "verify-package",
+          "time": "2026-12-07-15-23-29",
+          "elapsedSeconds": 3.0
+        },
+        {
+          "step": "check-target-origin",
+          "time": "2026-12-07-15-23-32",
+          "elapsedSeconds": 27.0
+        },
+        {
+          "step": "check-migration-plan",
+          "time": "2026-12-07-15-23-59",
+          "elapsedSeconds": 10.0
+        },
+        {
+          "step": "prepare-original-package",
+          "time": "2026-12-07-15-24-09",
+          "elapsedSeconds": 56.0
+        },
+        {
+          "step": "check-executor-acceptance-ingress",
+          "time": "2026-12-07-15-25-05",
+          "elapsedSeconds": 22.0
+        },
+        {
+          "step": "remote-deploy-starting-side-effects",
+          "time": "2026-12-07-15-25-27",
+          "elapsedSeconds": 207.0
+        },
+        {
+          "step": "technical-version",
+          "time": "2026-12-07-15-28-54",
+          "elapsedSeconds": 13.0
+        },
+        {
+          "step": "technical-upgrade",
+          "time": "2026-12-07-15-29-07",
+          "elapsedSeconds": 11.0
+        },
+        {
+          "step": "technical-login",
+          "time": "2026-12-07-15-29-18",
+          "elapsedSeconds": 23.0
+        }
+      ],
+      "elapsedSeconds": 379.0
+    },
+    {
+      "id": "JOB-7e01001f32",
+      "action": "check-prerequisites",
+      "status": "succeeded",
+      "releaseTag": "2026-12-07-13-09-12",
+      "createdAt": "2026-12-07-15-21-28",
+      "finishedAt": "2026-12-07-15-22-06",
+      "steps": [
+        {
+          "step": "发布包原件及全部摘要",
+          "time": "2026-12-07-15-21-33",
+          "elapsedSeconds": 3.0
+        },
+        {
+          "step": "候选包展开与镜像导入空间依据",
+          "time": "2026-12-07-15-21-36",
+          "elapsedSeconds": 6.0
+        },
+        {
+          "step": "NAS 发布目录认证及读写",
+          "time": "2026-12-07-15-21-42",
+          "elapsedSeconds": 3.0
+        },
+        {
+          "step": "所选操作的流程前置条件",
+          "time": "2026-12-07-15-21-45",
+          "elapsedSeconds": 2.0
+        },
+        {
+          "step": "SSH、SCP 工具及连接配置",
+          "time": "2026-12-07-15-21-47",
+          "elapsedSeconds": 2.0
+        },
+        {
+          "step": "正式服：SSH、程序版本与数据库状态读取",
+          "time": "2026-12-07-15-21-49",
+          "elapsedSeconds": 9.0
+        },
+        {
+          "step": "正式服：前后端健康与维护状态",
+          "time": "2026-12-07-15-21-58",
+          "elapsedSeconds": 2.0
+        },
+        {
+          "step": "正式服：发布空间与资源前置条件",
+          "time": "2026-12-07-15-22-00",
+          "elapsedSeconds": 4.0
+        },
+        {
+          "step": "目标起点、迁移计划与已验证升级路径",
+          "time": "2026-12-07-15-22-04",
+          "elapsedSeconds": 2.0
+        }
+      ],
+      "elapsedSeconds": 38.0
+    },
+    {
+      "id": "JOB-1e583bfa6a",
+      "action": "mark-tested",
+      "status": "succeeded",
+      "releaseTag": "2026-12-07-13-09-12",
+      "createdAt": "2026-12-07-15-20-16",
+      "finishedAt": "2026-12-07-15-21-10",
+      "steps": [
+        {
+          "step": "verify-package",
+          "time": "2026-12-07-15-20-21",
+          "elapsedSeconds": 2.0
+        },
+        {
+          "step": "technical-version",
+          "time": "2026-12-07-15-20-23",
+          "elapsedSeconds": 12.0
+        },
+        {
+          "step": "technical-upgrade",
+          "time": "2026-12-07-15-20-35",
+          "elapsedSeconds": 11.0
+        },
+        {
+          "step": "technical-login",
+          "time": "2026-12-07-15-20-46",
+          "elapsedSeconds": 24.0
+        }
+      ],
+      "elapsedSeconds": 54.0
+    },
+    {
+      "id": "JOB-da59db54f8",
+      "action": "publish-test",
+      "status": "succeeded",
+      "releaseTag": "2026-12-07-13-09-12",
+      "createdAt": "2026-12-07-14-39-37",
+      "finishedAt": "2026-12-07-15-13-48",
+      "steps": [
+        {
+          "step": "verify-package",
+          "time": "2026-12-07-14-39-43",
+          "elapsedSeconds": 3.0
+        },
+        {
+          "step": "check-target-origin",
+          "time": "2026-12-07-14-39-46",
+          "elapsedSeconds": 28.0
+        },
+        {
+          "step": "check-migration-plan",
+          "time": "2026-12-07-14-40-14",
+          "elapsedSeconds": 11.0
+        },
+        {
+          "step": "prepare-original-package",
+          "time": "2026-12-07-14-40-25",
+          "elapsedSeconds": 61.0
+        },
+        {
+          "step": "check-executor-acceptance-ingress",
+          "time": "2026-12-07-14-41-26",
+          "elapsedSeconds": 31.0
+        },
+        {
+          "step": "remote-deploy-starting-side-effects",
+          "time": "2026-12-07-14-41-57",
+          "elapsedSeconds": 1855.0
+        },
+        {
+          "step": "technical-version",
+          "time": "2026-12-07-15-12-52",
+          "elapsedSeconds": 14.0
+        },
+        {
+          "step": "technical-upgrade",
+          "time": "2026-12-07-15-13-06",
+          "elapsedSeconds": 13.0
+        },
+        {
+          "step": "technical-login",
+          "time": "2026-12-07-15-13-19",
+          "elapsedSeconds": 29.0
+        }
+      ],
+      "elapsedSeconds": 2051.0
+    },
+    {
+      "id": "JOB-c54a700d69",
+      "action": "check-prerequisites",
+      "status": "succeeded",
+      "releaseTag": "2026-12-07-13-09-12",
+      "createdAt": "2026-12-07-14-32-19",
+      "finishedAt": "2026-12-07-14-33-03",
+      "steps": [
+        {
+          "step": "发布包原件及全部摘要",
+          "time": "2026-12-07-14-32-25",
+          "elapsedSeconds": 3.0
+        },
+        {
+          "step": "候选包展开与镜像导入空间依据",
+          "time": "2026-12-07-14-32-28",
+          "elapsedSeconds": 6.0
+        },
+        {
+          "step": "NAS 发布目录认证及读写",
+          "time": "2026-12-07-14-32-34",
+          "elapsedSeconds": 3.0
+        },
+        {
+          "step": "所选操作的流程前置条件",
+          "time": "2026-12-07-14-32-37",
+          "elapsedSeconds": 3.0
+        },
+        {
+          "step": "SSH、SCP 工具及连接配置",
+          "time": "2026-12-07-14-32-40",
+          "elapsedSeconds": 3.0
+        },
+        {
+          "step": "测试服：SSH、程序版本与数据库状态读取",
+          "time": "2026-12-07-14-32-43",
+          "elapsedSeconds": 12.0
+        },
+        {
+          "step": "测试服：前后端健康与维护状态",
+          "time": "2026-12-07-14-32-55",
+          "elapsedSeconds": 2.0
+        },
+        {
+          "step": "测试服：发布空间与资源前置条件",
+          "time": "2026-12-07-14-32-57",
+          "elapsedSeconds": 4.0
+        },
+        {
+          "step": "目标起点、迁移计划与已验证升级路径",
+          "time": "2026-12-07-14-33-01",
+          "elapsedSeconds": 2.0
+        }
+      ],
+      "elapsedSeconds": 44.0
+    },
+    {
+      "id": "JOB-da3792006e",
+      "action": "resolve-task",
+      "status": "succeeded",
+      "releaseTag": "2026-12-07-13-09-12",
+      "createdAt": "2026-12-07-14-29-11",
+      "finishedAt": "2026-12-07-14-30-08",
+      "steps": [
+        {
+          "step": "verify-original-sealed-package",
+          "time": "2026-12-07-14-29-16",
+          "elapsedSeconds": 9.0
+        },
+        {
+          "step": "republish-original-package-to-nas",
+          "time": "2026-12-07-14-29-25",
+          "elapsedSeconds": 43.0
+        }
+      ],
+      "elapsedSeconds": 57.0
+    },
+    {
+      "id": "JOB-1fde7ea1e2",
+      "action": "build-release",
+      "status": "failed",
+      "releaseTag": "2026-12-07-13-09-12",
+      "createdAt": "2026-12-07-13-08-14",
+      "finishedAt": "2026-12-07-14-19-28",
+      "steps": [
+        {
+          "step": "check-committed-release-contract",
+          "time": "2026-12-07-13-08-19",
+          "elapsedSeconds": 1.0
+        },
+        {
+          "step": "capture-saved-gxp-mode",
+          "time": "2026-12-07-13-08-20",
+          "elapsedSeconds": 47.0
+        },
+        {
+          "step": "check-local-build-storage",
+          "time": "2026-12-07-13-09-07",
+          "elapsedSeconds": 3.0
+        },
+        {
+          "step": "authenticate-package-storage",
+          "time": "2026-12-07-13-09-10",
+          "elapsedSeconds": 3.0
+        },
+        {
+          "step": "freeze-source",
+          "time": "2026-12-07-13-09-13",
+          "elapsedSeconds": 212.0
+        },
+        {
+          "step": "migration-policy-and-history",
+          "time": "2026-12-07-13-12-45",
+          "elapsedSeconds": 109.0
+        },
+        {
+          "step": "compile-backend",
+          "time": "2026-12-07-13-14-34",
+          "elapsedSeconds": 616.0
+        },
+        {
+          "step": "install-frontend-dependencies",
+          "time": "2026-12-07-13-24-50",
+          "elapsedSeconds": 338.0
+        },
+        {
+          "step": "compile-frontend",
+          "time": "2026-12-07-13-30-28",
+          "elapsedSeconds": 851.0
+        },
+        {
+          "step": "build-complete-images",
+          "time": "2026-12-07-13-44-39",
+          "elapsedSeconds": 521.0
+        },
+        {
+          "step": "verify-image-release-identity",
+          "time": "2026-12-07-13-53-20",
+          "elapsedSeconds": 19.0
+        },
+        {
+          "step": "verify-packaged-backend-contract",
+          "time": "2026-12-07-13-53-39",
+          "elapsedSeconds": 104.0
+        },
+        {
+          "step": "export-original-package",
+          "time": "2026-12-07-13-55-23",
+          "elapsedSeconds": 171.0
+        },
+        {
+          "step": "publish-original-package-to-nas",
+          "time": "2026-12-07-13-58-14",
+          "elapsedSeconds": 1274.0
+        }
+      ],
+      "elapsedSeconds": 4274.0
+    },
+    {
+      "id": "JOB-8fb2a53d39",
+      "action": "check-prerequisites",
+      "status": "failed",
+      "releaseTag": null,
+      "createdAt": "2026-12-07-12-51-32",
+      "finishedAt": "2026-12-07-12-55-16",
+      "steps": [
+        {
+          "step": "固定源码提交",
+          "time": "2026-12-07-12-51-52",
+          "elapsedSeconds": 8.0
+        },
+        {
+          "step": "本地构建空间与读写权限",
+          "time": "2026-12-07-12-52-00",
+          "elapsedSeconds": 8.0
+        },
+        {
+          "step": "构建工具 java",
+          "time": "2026-12-07-12-52-08",
+          "elapsedSeconds": 12.0
+        },
+        {
+          "step": "构建工具 mvn.cmd",
+          "time": "2026-12-07-12-52-20",
+          "elapsedSeconds": 11.0
+        },
+        {
+          "step": "构建工具 node",
+          "time": "2026-12-07-12-52-31",
+          "elapsedSeconds": 5.0
+        },
+        {
+          "step": "构建工具 pnpm.cmd",
+          "time": "2026-12-07-12-52-36",
+          "elapsedSeconds": 9.0
+        },
+        {
+          "step": "本机 Docker 引擎",
+          "time": "2026-12-07-12-52-45",
+          "elapsedSeconds": 38.0
+        },
+        {
+          "step": "本地前后端基础镜像",
+          "time": "2026-12-07-12-53-23",
+          "elapsedSeconds": 19.0
+        },
+        {
+          "step": "NAS 发布目录认证及读写",
+          "time": "2026-12-07-12-53-42",
+          "elapsedSeconds": 12.0
+        },
+        {
+          "step": "所选操作的流程前置条件",
+          "time": "2026-12-07-12-53-54",
+          "elapsedSeconds": 5.0
+        },
+        {
+          "step": "SSH、SCP 工具及连接配置",
+          "time": "2026-12-07-12-53-59",
+          "elapsedSeconds": 12.0
+        },
+        {
+          "step": "测试服：SSH、程序版本与数据库状态读取",
+          "time": "2026-12-07-12-54-11",
+          "elapsedSeconds": 12.0
+        },
+        {
+          "step": "测试服：前后端健康与维护状态",
+          "time": "2026-12-07-12-54-23",
+          "elapsedSeconds": 5.0
+        },
+        {
+          "step": "测试服：发布空间与资源前置条件",
+          "time": "2026-12-07-12-54-28",
+          "elapsedSeconds": 7.0
+        },
+        {
+          "step": "正式服：SSH、程序版本与数据库状态读取",
+          "time": "2026-12-07-12-54-35",
+          "elapsedSeconds": 16.0
+        },
+        {
+          "step": "正式服：前后端健康与维护状态",
+          "time": "2026-12-07-12-54-51",
+          "elapsedSeconds": 3.0
+        },
+        {
+          "step": "正式服：发布空间与资源前置条件",
+          "time": "2026-12-07-12-54-54",
+          "elapsedSeconds": 8.0
+        },
+        {
+          "step": "备用服：SSH、程序版本与数据库状态读取",
+          "time": "2026-12-07-12-55-02",
+          "elapsedSeconds": 5.0
+        },
+        {
+          "step": "备用服：前后端健康与维护状态",
+          "time": "2026-12-07-12-55-07",
+          "elapsedSeconds": 3.0
+        },
+        {
+          "step": "备用服：发布空间与资源前置条件",
+          "time": "2026-12-07-12-55-10",
+          "elapsedSeconds": 6.0
+        }
+      ],
+      "elapsedSeconds": 224.0
+    }
+  ],
+  "localValidation": {
+    "frontendTests": 106,
+    "backendTests": 383,
+    "backendReactorSeconds": 1009,
+    "frontendDependencyInstallSeconds": 565.7
+  },
+  "note": "Local validation ran concurrently. Do not sum overlapping durations. Checkpoint/upload times are only claimed where actual job steps distinguish them."
+}

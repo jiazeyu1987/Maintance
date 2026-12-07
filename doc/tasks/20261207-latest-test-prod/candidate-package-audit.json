@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "releaseTag": "2026-12-07-13-09-12",
+  "gitCommit": "ba733cc848c20c6e1050999fa3a3414291118f31",
+  "files": 1339,
+  "databaseChecks": 10,
+  "manifestSha256": "e93dc9f4ec891a9eb48382693bdb35ed321cdef5d91cf62b4ed75c3dcce238b6",
+  "scope": "Current candidate sealed package integrity only; not deployment or business acceptance"
+}

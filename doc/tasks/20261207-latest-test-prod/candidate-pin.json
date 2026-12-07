@@ -1,0 +1,18 @@
+{
+  "commit": "ba733cc848c20c6e1050999fa3a3414291118f31",
+  "maintenanceCommit": "f16f7681ecec1af6569db97aed227a95ac2595be",
+  "worktrees": [
+    {
+      "path": "C:\\SpugHandoff\\release\\app-latest-1207",
+      "commit": "ba733cc848c20c6e1050999fa3a3414291118f31",
+      "status": "PASS",
+      "producedNewCommits": false
+    },
+    {
+      "path": "C:\\SpugHandoff\\release\\mt-latest-1207",
+      "commit": "f16f7681ecec1af6569db97aed227a95ac2595be",
+      "status": "PASS",
+      "producedNewCommits": false
+    }
+  ]
+}

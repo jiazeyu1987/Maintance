@@ -1,0 +1,37 @@
+{
+  "commit": "ba733cc848c20c6e1050999fa3a3414291118f31",
+  "mode": "frontend",
+  "attempt": "dependencies-ready",
+  "exitCode": 0,
+  "command": [
+    "C:/Users/D01021/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe",
+    "--test",
+    "--test-reporter=tap",
+    "tests/frontline-pqc-unsaved-piece.test.mjs",
+    "tests/unit/active-order-detail-review-status-sql.test.cjs",
+    "tests/unit/active-order-production-review-totals.test.cjs",
+    "tests/unit/deviation-list-http-uuid.test.cjs",
+    "tests/unit/frontline-pqc-blocked-orders.test.cjs",
+    "tests/unit/frontline-pqc-busy-state.test.cjs",
+    "tests/unit/frontline-pqc-group-http-uuid.test.cjs",
+    "tests/unit/frontline-pqc-order-refresh-selection.test.cjs",
+    "tests/unit/frontline-pqc-patrol-rounds.test.cjs",
+    "tests/unit/frontline-pqc-post-submit-refresh.test.cjs",
+    "tests/unit/frontline-pqc-return-equipment.test.cjs",
+    "tests/unit/frontline-pqc-signature-credential.test.cjs",
+    "tests/unit/frontline-pqc-submitted-readonly.test.cjs",
+    "tests/unit/ncr-create-signature.test.cjs",
+    "tests/unit/ncr-review-summary.test.cjs",
+    "tests/unit/pqc-snapshot-standard.test.cjs",
+    "tests/unit/pqc-source-event.test.cjs"
+  ],
+  "logSha256": "9106dc46ed8e1e178136450ea0a75cb8104f33a2cd262ed1712491fa0d4c0a9b",
+  "summary": [
+    "# tests 106",
+    "# pass 106",
+    "# fail 0",
+    "# skipped 0"
+  ],
+  "complete": true,
+  "status": "PASS"
+}
