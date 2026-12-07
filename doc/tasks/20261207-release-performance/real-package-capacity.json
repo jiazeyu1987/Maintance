@@ -1,0 +1,17 @@
+{
+  "releaseTag": "2026-12-06-19-39-58",
+  "originalDigestsVerified": true,
+  "capacity": {
+    "version": "release-capacity-v1",
+    "packageIdentity": "28a5f81a9cbe97d3eb98c7f4a9f32f1a6acfd64deffdf6d223bdf5460216fb79",
+    "archiveSha256": "aaf122a80d92ce005e9b878737a76b19b08ed12f2070031f185aeca3bdfbfbc4",
+    "manifestSha256": "2d3e5004add199ba72fc5f6c37658f90187bc5197e597d02041d509faae6ef85",
+    "archiveBytes": 728770560,
+    "expandedBytes": 734965760,
+    "imageArchiveBytes": 715485184,
+    "imageImportBytes": 3431235584,
+    "allocationUnitBytes": 4096
+  },
+  "hashSeconds": 66.70095140021294,
+  "capacitySeconds": 3.945415699854493
+}

@@ -1,0 +1,15 @@
+{
+  "mode": "legacy",
+  "jobs": 613,
+  "packages": 72,
+  "originalFingerprint": "f2b39083c44c5804f656b838132c32af31b87aebb56783085c6ec80db3980dbc",
+  "sourceBytes": 421994496,
+  "saveSeconds": [
+    21.17654460016638,
+    21.977289200294763,
+    15.449282500427216
+  ],
+  "medianSaveSeconds": 21.17654460016638,
+  "finalFingerprint": "a5adeb16ca3f8ceb8c212bd668ba24dd0df01c7c5b9e73b2a7413529bc1c3e7f",
+  "reloadEqual": true
+}

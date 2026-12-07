@@ -1,0 +1,17 @@
+{
+  "mode": "incremental",
+  "jobs": 613,
+  "packages": 72,
+  "originalFingerprint": "f2b39083c44c5804f656b838132c32af31b87aebb56783085c6ec80db3980dbc",
+  "sourceBytes": 421994496,
+  "migrationSeconds": 36.491380899678916,
+  "migrationEqual": true,
+  "saveSeconds": [
+    0.9048384996131063,
+    0.8767249998636544,
+    0.9248740002512932
+  ],
+  "medianSaveSeconds": 0.9048384996131063,
+  "finalFingerprint": "a5adeb16ca3f8ceb8c212bd668ba24dd0df01c7c5b9e73b2a7413529bc1c3e7f",
+  "reloadEqual": true
+}
