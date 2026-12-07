@@ -195,6 +195,7 @@ class IsolationDiscardTests(unittest.TestCase):
 class PreparationPrerequisiteFailureTests(unittest.TestCase):
     def setUp(self):
         self.executor = object.__new__(IntRuoyiExecutor)
+        self.executor.lock = threading.RLock()
         self.executor.c = {}
         self.original = dict(id='failed-prepare', action='prepare-rehearsal', status='failed',
                              target='rehearsal', sourceEnv='prod', releaseTag='2026-10-24-02-00-00',

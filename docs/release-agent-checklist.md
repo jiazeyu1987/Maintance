@@ -2,6 +2,19 @@
 
 ## 发布状态增量存储与容量清理门禁
 
+### 封存构建包与独立清理状态
+
+- Trigger：封存后构建工作区删除超过等待时限、执行器重启或后续发布与本地删除重叠。
+- Preflight check：固定commit、完整受控内容/未知文件/消费者核验通过后才允许启动删除；pending必须绑定releaseTag、包与清单双摘要、sourceVerified、删除request/token/PID/createTime。包仍须NAS完整保存后才就绪。
+- Blocker：来源未核、包或删除身份漂移、未知残留、删除真实失败、状态保存失败；不能把这些情况当作正常pending。恢复原操作，不重新派第二次删除。
+- Verification：运行`python -X utf8 -B -m unittest test_build_cleanup_state test_cleanup_resume test_cleanup_scan_budget test_build_stages`；核API/UI明确区分产物成功与收尾pending/blocked，重启只观察同一worker，最终Git登记与物理路径都消失。运行日志记录buildTimings分段，前后端Docker上下文各含自身产物，不能跨角色复制无关大文件。
+- Forbidden action：不后台跳过完整扫描、不让清理pending等同completed、不将清理worker归为后续发布的进程、不共享跨任务可变node_modules/target，不用暖缓存小样本宣称整次发布提速。
+- Evidence：`doc/tasks/20261207-release-pipeline-optimization/`；保存原始构建状态、清理证明、阶段耗时与重启/失败验证。安装前必须空闲且无pending清理；Windows服务正常停止等待已启动删除（包括状态blocked但仍存活的原worker），console或进程异常终止留下的未知残留保持阻断。
+
+阶段必查：封存与源核验→保存删除身份→NAS保存与包登记→独立观察→收尾确认。Fail Fast按上述Blocker执行；只有正常已验证删除pending允许部署继续，真实异常保留并阻止相应候选动作。最终任务仍必须按ready_for_closeout→completed完成清理。
+
+### 状态存储与容量预检
+
 - Trigger：升级 SQLite 状态格式、候选发布空间检查或续办工作区删除。
 - Preflight check：仅在唯一执行器空闲时离线迁移；保存数据库、配置及源码原件。新状态格式 `user_version=2`，普通启动不自动迁移；使用 `state_store.read_state` 只读观察，禁止直接读取旧 `release_state` 表。候选容量须绑定原包双摘要、展开文件及 Docker layer 清单；checkpoint 目标必须显式配置正整数 `recoveryCheckpointBudgetBytes`。
 - 阶段必查项：上传前、展开前及停止业务写入前按文件系统设备合并预算，同盘需求相加、安全余量取最大；已落盘部分只凭已验证阶段回执扣除。无候选的构建预检仅代表通用资源检查。恢复预算是保守预留，实际 capture 空间检查仍执行，生成检查点超预算时禁止迁移。不得声称 SQL dump 的准确上界已经证明。

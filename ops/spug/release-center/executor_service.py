@@ -80,13 +80,16 @@ class ReleaseExecutorService(win32serviceutil.ServiceFramework):
                 if self.stopping.is_set():
                     with self.executor.lock:
                         self.executor.draining = True
-                        running = any(j['status'] == 'running' for j in self.executor.state['jobs'])
-                    if not running and not (self.executor.worker and self.executor.worker.is_alive()):
+                    from build_cleanup_state import observe_service_shutdown
+                    if observe_service_shutdown(self.executor):
                         break
                     self.ReportServiceStatus(win32service.SERVICE_STOP_PENDING, waitHint=30000)
                 server.handle_request()
         finally:
             server.server_close()
+            observer = getattr(self.executor, 'build_cleanup_coordinator', None)
+            if observer is not None:
+                observer.close()
             self.executor.process_lock.close()
 
 

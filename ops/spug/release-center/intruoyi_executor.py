@@ -361,6 +361,9 @@ class _IntRuoyiExecutor(Executor):
         self.save()
         if 'rehearsal' in self.state['environments']:
             self.runtime.targets['rehearsal'] = registered_rehearsal_profile(config, self.state['environments']['rehearsal'])
+        from build_cleanup_state import start_observer
+        self.build_cleanup_coordinator = None
+        start_observer(self)
 
     def current_versions(self):
         """Live, read-only observations stay separate from deployment/baseline state."""
@@ -436,7 +439,8 @@ class _IntRuoyiExecutor(Executor):
                 application['nasPath'] = self.c['nasPath']
             import os
             from backup_retry import available, test_retry_available
-            return json.loads(json.dumps(dict(self.state, application=application, deploymentBlocks=deployment_blocks(self.state),
+            from build_cleanup_state import summary
+            return json.loads(json.dumps(dict(self.state, application=application, buildCloseouts=summary(self), deploymentBlocks=deployment_blocks(self.state),
                 backupRetries={p['releaseTag']: available(self.state, p) for p in self.state['packages']},
                 testRetries={p['releaseTag']: test_retry_available(self.state, p) for p in self.state['packages']},
                 executorRuntime=dict(pid=os.getpid(), mode=self.c.get('executionMode', 'console'),
@@ -461,8 +465,16 @@ class _IntRuoyiExecutor(Executor):
                 return existing
         from intruoyi_recovery import RECOVERY_ACTIONS, submit_recovery
         requested_tag = payload.get('releaseTag')
-        if not requested_tag and payload.get('jobId'):
-            requested_tag = next((j.get('releaseTag') for j in self.state['jobs'] if j['id'] == payload['jobId']), None)
+        with self.lock:
+            selected = next((j for j in self.state['jobs'] if j['id'] == payload.get('jobId')), None)
+            if selected:
+                require(not requested_tag or requested_tag==selected.get('releaseTag'), 'Original task release tag differs')
+                requested_tag = selected.get('releaseTag')
+            local_build_resolution = action=='resolve-task' and selected and (
+                selected['action']=='build-release' or selected.get('originalBuildJobId'))
+        if requested_tag and not local_build_resolution and action!='retry-release-cleanup':
+            from build_cleanup_state import require_candidate_ready
+            require_candidate_ready(self, requested_tag, require_closed=action=='accept-backup')
         requested_package = next((p for p in self.state['packages'] if p['releaseTag'] == requested_tag), None)
         require(not (requested_package and requested_package.get('portableLocalOmission')),
                 '当前电脑未携带此历史包，仅可查看记录；请使用持有原包的发布电脑')
@@ -599,10 +611,16 @@ class _IntRuoyiExecutor(Executor):
             self.log(job, 'Task stopped before dispatch completed: ' + job['error'])
         finally:
             self.cleanup_active = False
-            if context is not None:
-                context.binding = None
-            if tracker:
-                tracker.close()
+            try:
+                if context is not None:
+                    context.binding = None
+            finally:
+                try:
+                    if tracker:
+                        tracker.close()
+                finally:
+                    from build_cleanup_state import start_observer
+                    start_observer(self)
 
     def execute_bound(self, job):
         if job['action']=='retry-release-cleanup':
@@ -1133,6 +1151,8 @@ class _IntRuoyiExecutor(Executor):
             if original['action'] == 'build-release' or original.get('originalBuildJobId'):
                 from nas_package_retry import resume
                 return resume(self, job, original)
+            from build_cleanup_state import require_candidate_ready
+            require_candidate_ready(self, original['releaseTag'])
             if original['action'] == 'prepare-rehearsal' or original.get('originalPreparationJobId'):
                 return self.resume_rehearsal_preparation(job, original)
             return self.resume_test_deployment(job, original)

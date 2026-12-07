@@ -3,6 +3,7 @@ import time
 import json
 import subprocess
 import sys
+import threading
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -13,7 +14,7 @@ from test_build_worktree_cleanup import BuildWorktreeCleanupTest
 
 class CleanupResumeTest(BuildWorktreeCleanupTest):
     def test_sealed_package_keeps_pending_operation(self):
-        executor = SimpleNamespace(c={'repo':str(self.repo), 'buildWorktreeRoot':str(self.build_root)}, save=lambda:None)
+        executor = SimpleNamespace(c={'repo':str(self.repo), 'buildWorktreeRoot':str(self.build_root)}, lock=threading.RLock(), save=lambda:None)
         job = dict(buildWorktree=str(self.worktree), releaseTag='candidate',
                    payload={'commit':self.commit}, sealedPackage={'gitCommit':self.commit})
         def pending(*args, **kwargs):

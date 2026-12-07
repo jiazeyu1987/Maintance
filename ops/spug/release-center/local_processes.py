@@ -21,10 +21,14 @@ class Tracker:
             try:
                 children = self.parent.children(recursive=True)
                 additions = []
+                from build_cleanup_state import excluded_processes
+                excluded = excluded_processes(self.executor)
                 for process in children:
                     try:
                         identity = (process.pid, process.create_time())
                     except psutil.NoSuchProcess:
+                        continue
+                    if identity in excluded:
                         continue
                     if identity not in self.seen:
                         self.seen.add(identity)

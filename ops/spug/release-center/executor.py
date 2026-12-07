@@ -1037,7 +1037,15 @@ def main(executor_type=Executor):
     args = parser.parse_args()
     config = json.loads(Path(args.config).read_text('utf-8-sig'))
     executor = executor_type(config)
-    create_server(executor, config).serve_forever()
+    server = create_server(executor, config)
+    try:
+        server.serve_forever()
+    finally:
+        server.server_close()
+        observer = getattr(executor, 'build_cleanup_coordinator', None)
+        if observer is not None:
+            observer.close()
+        executor.process_lock.close()
 
 
 if __name__ == '__main__':

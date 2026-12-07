@@ -152,45 +152,56 @@ def _generated_links(directory):
 
 
 def _inspect(target, tree, allow_metadata):
+    """Use scandir metadata once; every tracked file is still read and hashed.
+
+    Windows directory enumeration supplies reparse attributes without a separate
+    path lstat. os.walk discarded that information, doubling metadata work for
+    tens of thousands of source files. Never traverse reparse points here.
+    """
     count = 0; links = []
-    for directory, dirs, files in os.walk(_long(target), followlinks=False):
-        relative_dir = Path(os.path.relpath(directory, _long(target)))
-        for name in list(dirs):
-            path = Path(directory)/name
-            rel = (relative_dir/name).as_posix()
-            if rel.startswith('./'): rel = rel[2:]
-            require(name != '.git', 'Embedded Git repository must be preserved')
-            generated = (rel in ('IntRuoyiFronted/node_modules', 'IntRuoyiFronted/dist',
-                                'IntRuoyiFronted/dist-prod', 'IntRuoyiFronted/dist-intruoyi-test', 'IntRuoyiFronted/.vite')
-                         or rel.startswith('IntRuoyiBackend/') and name == 'target')
-            require(not _linked(path), 'Directory link must be preserved: '+rel)
-            if generated:
-                require(not any(p == rel or p.startswith(rel+'/') for p in tree), 'Tracked content in generated directory')
-                links.extend(_generated_links(path))
-                dirs.remove(name)
-        for name in files:
-            path = Path(directory)/name
-            rel = (relative_dir/name).as_posix()
-            if rel.startswith('./'): rel = rel[2:]
-            if rel == '.git' and allow_metadata:
-                continue
-            require(name != '.git' and not _linked(path), 'Linked file or embedded Git metadata must be preserved')
-            if rel in tree:
-                data = path.read_bytes()
-                def blob(value):
-                    return hashlib.sha1(b'blob '+str(len(value)).encode()+b'\0'+value).hexdigest()
-                require(blob(data) == tree[rel] or blob(data.replace(b'\r\n', b'\n')) == tree[rel],
-                        'Build worktree modified tracked source must be preserved: '+rel)
-                count += 1
-            elif rel.startswith('IntRuoyiBackend/') and name == '.flattened-pom.xml':
-                continue
-            else:
-                bytecode = re.fullmatch(r'((?:scripts|IntRuoyiBackend/script)(?:/[^/]+)*)/__pycache__/([^/]+)\.cpython-\d+\.pyc', rel)
-                allowed = False
-                if bytecode and bytecode[1]+'/'+bytecode[2]+'.py' in tree:
+    pending = [(_long(target), '')]
+    while pending:
+        directory, relative = pending.pop()
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                name = entry.name
+                rel = relative+'/'+name if relative else name
+                attributes = entry.stat(follow_symlinks=False)
+                linked = stat.S_ISLNK(attributes.st_mode) or bool(getattr(attributes, 'st_file_attributes', 0) & 0x400)
+                path = Path(entry.path)
+                if stat.S_ISDIR(attributes.st_mode):
+                    require(name != '.git', 'Embedded Git repository must be preserved')
+                    generated = (rel in ('IntRuoyiFronted/node_modules', 'IntRuoyiFronted/dist',
+                                        'IntRuoyiFronted/dist-prod', 'IntRuoyiFronted/dist-intruoyi-test', 'IntRuoyiFronted/.vite')
+                                 or rel.startswith('IntRuoyiBackend/') and name == 'target')
+                    require(not linked, 'Directory link must be preserved: '+rel)
+                    if generated:
+                        require(not any(p == rel or p.startswith(rel+'/') for p in tree), 'Tracked content in generated directory')
+                        links.extend(_generated_links(path))
+                    else:
+                        pending.append((entry.path, rel))
+                    continue
+                if rel == '.git' and allow_metadata:
+                    require(not linked and stat.S_ISREG(attributes.st_mode), 'Linked Git metadata must be preserved')
+                    continue
+                require(name != '.git' and not linked and stat.S_ISREG(attributes.st_mode),
+                        'Linked file, special file or embedded Git metadata must be preserved')
+                if rel in tree:
                     data = path.read_bytes()
-                    allowed = len(data) >= 16 and data[:4] == importlib.util.MAGIC_NUMBER and int.from_bytes(data[4:8], 'little') in (0, 1, 3)
-                require(allowed, 'Unknown non-generated build file must be preserved: '+rel)
+                    def blob(value):
+                        return hashlib.sha1(b'blob '+str(len(value)).encode()+b'\0'+value).hexdigest()
+                    require(blob(data) == tree[rel] or blob(data.replace(b'\r\n', b'\n')) == tree[rel],
+                            'Build worktree modified tracked source must be preserved: '+rel)
+                    count += 1
+                elif rel.startswith('IntRuoyiBackend/') and name == '.flattened-pom.xml':
+                    continue
+                else:
+                    bytecode = re.fullmatch(r'((?:scripts|IntRuoyiBackend/script)(?:/[^/]+)*)/__pycache__/([^/]+)\.cpython-\d+\.pyc', rel)
+                    allowed = False
+                    if bytecode and bytecode[1]+'/'+bytecode[2]+'.py' in tree:
+                        data = path.read_bytes()
+                        allowed = len(data) >= 16 and data[:4] == importlib.util.MAGIC_NUMBER and int.from_bytes(data[4:8], 'little') in (0, 1, 3)
+                    require(allowed, 'Unknown non-generated build file must be preserved: '+rel)
     return count, links
 
 
@@ -240,7 +251,8 @@ def cleanup_build_worktree(repo, worktree, build_root, commit, *, prior_proof=No
             tree[name.decode('utf-8')] = oid.decode()
     _consumers(target)
     verified, links = _inspect(target, tree, registered is not None) if exists else (0, [])
-    proof=dict(prior_proof or {}, status='verified', path=str(target), commit=commit, ownershipVerified=True)
+    proof=dict(prior_proof or {}, status='verified', path=str(target), commit=commit, ownershipVerified=True,
+               sourceVerified=True, verifiedTrackedFiles=verified)
     if integration_branch is not None:
         proof.update(branch='refs/heads/'+integration_branch,mergedInto=merged_into)
     if before_remove:

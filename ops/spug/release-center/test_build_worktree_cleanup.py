@@ -5,6 +5,7 @@ import py_compile
 import shutil
 import subprocess
 import tempfile
+import threading
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -146,7 +147,7 @@ class BuildWorktreeCleanupTest(unittest.TestCase):
         self.assertFalse(self.worktree.exists())
 
     def test_sealed_cleanup_can_resume_after_physical_removal_before_success_save(self):
-        executor = SimpleNamespace(c={'repo':str(self.repo),'buildWorktreeRoot':str(self.build_root)},save=lambda:None)
+        executor = SimpleNamespace(c={'repo':str(self.repo),'buildWorktreeRoot':str(self.build_root)},lock=threading.RLock(),save=lambda:None)
         original = dict(buildWorktree=str(self.worktree),releaseTag='candidate', payload={'commit':self.commit},
                         sealedPackage={'gitCommit':self.commit}, buildWorktreeCleanup={
                             'status':'running','path':str(self.worktree),'commit':self.commit,'ownershipVerified':True})

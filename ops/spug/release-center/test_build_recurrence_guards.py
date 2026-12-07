@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import subprocess
 import tempfile
+import threading
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
@@ -158,9 +159,9 @@ class ArtifactGuardTest(unittest.TestCase):
                 if command[:3] == ['docker','image','inspect']: return ('sha256:'+'b'*64).encode()
                 if command[:2] == ['docker','create']: return b'unit-container'
                 if command[:2] == ['docker','cp']:
-                    Path(command[-1]).write_bytes((root/'packages'/job['releaseTag']/'build-context/release-info.json').read_bytes())
+                    Path(command[-1]).write_bytes((root/'packages'/job['releaseTag']/'build-context/backend/release-info.json').read_bytes())
                 return b''
-            executor = SimpleNamespace(c=config,root=root,run=run,save=lambda:None,
+            executor = SimpleNamespace(c=config,root=root,run=run,save=lambda:None,lock=threading.RLock(),
                 step=lambda job,name:steps.append(name),state={'packages':[],
                     'environments':{e:{'baselineStatus':'registered','ledgerRecords':[]} for e in ('test','prod','backup')}})
             with patch.object(builder,'validate_source_contract',return_value={'commit':'a'*40}), \
@@ -178,6 +179,18 @@ class ArtifactGuardTest(unittest.TestCase):
             self.assertIn('verify-packaged-backend-contract',steps)
             self.assertFalse(any(c[:2]==['docker','save'] for c in commands))
             self.assertNotIn('sealedPackage',job)
+            image_commands=[c for c in commands if c[:2]==['docker','build']]
+            self.assertEqual(len(image_commands),2)
+            self.assertEqual([Path(c[-1]).name for c in image_commands],['backend','frontend'])
+            for command in image_commands:
+                context=Path(command[-1]);dockerfile=Path(command[command.index('-f')+1])
+                self.assertEqual(dockerfile.parent,context)
+                self.assertEqual((context/'app.jar').exists(),context.name=='backend')
+                self.assertEqual((context/'frontend').exists(),context.name=='frontend')
+            self.assertEqual([r['name'] for r in job['buildTimings']],
+                ['compile-backend','install-frontend-dependencies','compile-frontend',
+                 'prepare-image-contexts','build-image-backend','build-image-frontend'])
+            self.assertTrue(all(r['status']=='passed' for r in job['buildTimings']))
 
 
 class DirectDiagnosticTest(unittest.TestCase):

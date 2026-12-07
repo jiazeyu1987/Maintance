@@ -20,6 +20,7 @@ from build_artifact_guard import (validate_source_contract, validate_required_gx
                                   verify_backend_jar, validate_offline_cli_report, verify_backend_image)
 from build_worktree_cleanup import cleanup_build_worktree, CleanupPending
 from candidate_history import requires_candidate_history
+from build_stages import measured_stage, prepare_role_contexts
 
 MAINTENANCE_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(MAINTENANCE_ROOT))
@@ -361,33 +362,38 @@ def build(executor, job):
     pnpm = shutil.which('pnpm.cmd' if os.name == 'nt' else 'pnpm')
     require(mvn and pnpm, 'Maven and pnpm required')
     executor.step(job, 'compile-backend')
-    executor.run([mvn, '-B', '-ntp', '-f', str(worktree/'IntRuoyiBackend/pom.xml'), '-pl', 'yudao-server', '-am',
-                  '-DskipTests', 'clean', 'package'], timeout=5400)
+    with measured_stage(executor, job, 'compile-backend'):
+        executor.run([mvn, '-B', '-ntp', '-f', str(worktree/'IntRuoyiBackend/pom.xml'), '-pl', 'yudao-server', '-am',
+                      '-DskipTests', 'clean', 'package'], timeout=5400)
     frontend = worktree/'IntRuoyiFronted'
     executor.step(job, 'install-frontend-dependencies')
-    install_frontend(executor, job, pnpm, frontend)
+    with measured_stage(executor, job, 'install-frontend-dependencies'):
+        install_frontend(executor, job, pnpm, frontend)
     executor.step(job, 'compile-frontend')
     build_env = dict(os.environ, NODE_OPTIONS='--max-old-space-size=8192', VITE_BASE_URL='', VITE_BASE_PATH='/', VITE_OUT_DIR='dist-intruoyi-test')
-    executor.run(['node', 'node_modules/vite/bin/vite.js', 'build', '--mode', 'prod'], cwd=frontend, env=build_env, timeout=2700)
+    with measured_stage(executor, job, 'compile-frontend'):
+        executor.run(['node', 'node_modules/vite/bin/vite.js', 'build', '--mode', 'prod'], cwd=frontend, env=build_env, timeout=2700)
     info = build_release_info(executor, worktree, tag, commit)
     (frontend/'dist-intruoyi-test/release-info.json').write_text(json.dumps(info, ensure_ascii=False), 'utf-8')
     require(not executor.run(['git', '-C', str(worktree), 'status', '--porcelain']).strip(), 'Build changed frozen source')
     executor.step(job, 'build-complete-images')
     context = folder/'build-context'
-    context.mkdir()
-    shutil.copyfile(worktree/'IntRuoyiBackend/yudao-server/target/yudao-server-exec.jar', context/'app.jar')
-    shutil.copytree(frontend/'dist-intruoyi-test', context/'frontend')
-    shutil.copyfile(worktree/'IntRuoyiBackend/script/deploy/int-ruoyi-test/nginx.conf', context/'nginx.conf')
-    (context/'release-info.json').write_text(json.dumps(info), 'utf-8')
+    with measured_stage(executor, job, 'prepare-image-contexts'):
+        contexts = prepare_role_contexts(context,
+            worktree/'IntRuoyiBackend/yudao-server/target/yudao-server-exec.jar',
+            frontend/'dist-intruoyi-test',
+            worktree/'IntRuoyiBackend/script/deploy/int-ruoyi-test/nginx.conf', info)
     templates = {
         'backend': 'WORKDIR /yudao-server\nCOPY app.jar app.jar\nCOPY release-info.json release-info.json\nENV TZ=Asia/Shanghai JAVA_OPTS="-Xms512m -Xmx512m" ARGS="" INTRUOYI_EXTRA_ARGS=""\nEXPOSE 48081\nCMD ["sh","-c","exec java ${JAVA_OPTS} -jar app.jar ${ARGS} ${INTRUOYI_EXTRA_ARGS}"]\n',
         'frontend': 'COPY nginx.conf /etc/nginx/conf.d/default.conf\nCOPY frontend/ /usr/share/nginx/html/\nEXPOSE 80\n'}
     images = {}
     for role in ('backend', 'frontend'):
-        dockerfile = context/('Dockerfile.'+role)
+        role_context = contexts[role]
+        dockerfile = role_context/'Dockerfile'
         dockerfile.write_text('FROM '+bases[role]['name']+'\n'+templates[role], 'utf-8')
         name = 'intruoyi-'+role+':'+tag
-        executor.run(['docker', 'build', '--pull=false', '-f', str(dockerfile), '-t', name, str(context)], timeout=1800)
+        with measured_stage(executor, job, 'build-image-'+role):
+            executor.run(['docker', 'build', '--pull=false', '-f', str(dockerfile), '-t', name, str(role_context)], timeout=1800)
         images[role] = dict(name=name, id=executor.run(['docker', 'image', 'inspect', '--format', '{{.Id}}', name]).decode().strip())
     executor.step(job, 'verify-image-release-identity')
     for role, image in images.items():
@@ -400,7 +406,7 @@ def build(executor, job):
         finally:
             executor.run(['docker', 'rm', container])
     executor.step(job, 'verify-packaged-backend-contract')
-    artifact_proof = verify_backend_image(executor, job, images['backend'], context/'app.jar',
+    artifact_proof = verify_backend_image(executor, job, images['backend'], contexts['backend']/'app.jar',
                                           executor.root/'technical-evidence'/job['id'])
     (folder/'backend-artifact-contract.json').write_text(json.dumps(artifact_proof, indent=2), encoding='utf-8')
     job['backendArtifactContract'] = artifact_proof
@@ -430,7 +436,7 @@ def build(executor, job):
     job['sealedPackage'] = dict(package)
     executor.step(job, 'publish-original-package-to-nas')
     # The seal makes NAS/cleanup retries possible without another compilation.
-    cleanup_sealed_build(executor, job)
+    cleanup_sealed_build(executor, job, defer_deletion=True)
     package['nasDirectory'] = publish_nas(folder, manifest, c['nasPath'], c.get('nasCredentialsFile'))
     executor.state['packages'].insert(0, package)
     job['releaseTag'] = tag
@@ -438,7 +444,7 @@ def build(executor, job):
     executor.log(job, 'Complete immutable images, cumulative SQL and original package sealed; no target deployed')
 
 
-def cleanup_sealed_build(executor, original):
+def cleanup_sealed_build(executor, original, *, defer_deletion=False):
     """Called by both the normal sealed build and explicit original-package retry."""
     require(original.get('sealedPackage'), 'Build worktree cleanup requires a sealed package')
     if not original.get('buildWorktree'):
@@ -451,18 +457,28 @@ def cleanup_sealed_build(executor, original):
     if proof.get('status') == 'passed':
         require(not path.exists(), 'Previously cleaned build worktree path reappeared; preserved')
     def checkpoint(value):
-        original['buildWorktreeCleanup'] = value
-        executor.save()
+        value.update({key:original['sealedPackage'][key] for key in ('packageSha256','manifestSha256')
+                      if key in original['sealedPackage']})
+        with executor.lock:
+            original['buildWorktreeCleanup'] = value
+            executor.save()
     try:
-        original['buildWorktreeCleanup'] = cleanup_build_worktree(
+        result = cleanup_build_worktree(
             executor.c['repo'], path, executor.c['buildWorktreeRoot'], original['payload']['commit'],
-            prior_proof=proof, before_remove=checkpoint)
+            prior_proof=proof, before_remove=checkpoint, wait_seconds=0 if defer_deletion else 180)
     except CleanupPending:
         # The durable worker owns this deletion. Preserve its identity for retry.
+        if defer_deletion:
+            from build_cleanup_state import validate_pending
+            validate_pending(executor, original)
+            return
         raise
     except Exception:
-        original['buildWorktreeCleanup'] = dict(original.get('buildWorktreeCleanup',{}), status='blocked', path=str(path),
-            reason='Owned checkout cleanup failed; sealed original preserved, verify and retry without compilation')
-        executor.save()
+        with executor.lock:
+            original['buildWorktreeCleanup'] = dict(original.get('buildWorktreeCleanup',{}), status='blocked', path=str(path),
+                reason='Owned checkout cleanup failed; sealed original preserved, verify and retry without compilation')
+            executor.save()
         raise
-    executor.save()
+    with executor.lock:
+        original['buildWorktreeCleanup'] = result
+        executor.save()
