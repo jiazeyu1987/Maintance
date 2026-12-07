@@ -1,5 +1,7 @@
 # 项目经验索引
 
+- 发布保存慢 / SQLite全历史JSON / state_meta / generation / recoveryCheckpointBudgetBytes / 候选容量峰值 / CleanupPending / 删除超时子进程：`docs/release-agent-checklist.md#发布状态增量存储与容量清理门禁`。离线事务迁移与完整历史等值；按实体和日志增量写入，调用者统一只读API；候选空间同设备合并、停写前复查；Windows持久worker等待后代并保存回执，pending只续办原操作。
+
 - 迁移前新表不存在 / prospective-precheck / selected合同 / 新结构合同阶段顺序：`docs/release-agent-checklist.md#迁移前检查与迁移后检查的阶段边界`。完整包摘要始终验证；前检只执行已审定路线合同，迁移后和开放前完整执行，禁止预建表或以局部PASS代替完整就绪。
 
 - 维护worktree生成缓存 / ops/release/__pycache__ / Unknown non-generated build file / Python -B / ignored pyc：`docs/worktree-memory.md#维护工作区python生成缓存门禁`。先核ignored清单及完整派生字节，未知文件保持；精确缓存处理后继续原正式清理器。

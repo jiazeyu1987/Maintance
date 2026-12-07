@@ -5,7 +5,7 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import patch, Mock
 
 sys.path.insert(0, str(Path(__file__).parent))
 import intruoyi_runtime_agent as agent
@@ -152,13 +152,14 @@ class SnapshotHandlerTests(unittest.TestCase):
             def readiness(*args):
                 events.append('terminal-readiness')
                 raise RuntimeBlocked('CANONICAL_IDENTITY_MISMATCH')
-            with patch.object(agent, 'preflight'), patch.object(agent, 'directory', return_value=root), \
+            with patch.multiple(agent, preflight=Mock(), staged_capacity=Mock(), check_storage=Mock()), patch.object(agent, 'directory', return_value=root), \
                     patch('ops.release.release_database_contract.validate_package'), \
                     patch.object(agent.remote, 'inspect', return_value={'State': {'Running': False}}), \
                     patch.object(agent, 'verify_files'), patch.object(agent.remote, 'run', side_effect=lambda cmd:(cmd[-1]+'\n').encode()), \
                     patch.object(agent, 'observe', return_value={}), patch.object(agent, 'migration_plan', return_value=[]), \
                     patch.object(agent, 'check_fence'), patch.object(agent, 'stop_writers', side_effect=lambda *args:events.append('stop')), \
                     patch('intruoyi_recovery_agent.capture', return_value={}), \
+                    patch('release_capacity.verify_checkpoint_budget'), \
                     patch.object(agent, 'persist_gxp_release_mode', side_effect=lambda *args:events.append('gxp-setting')), \
                     patch.object(agent, 'apply_migration_plan', side_effect=lambda *args, **kw:events.append('all-sql')), \
                     patch.object(agent, 'run_snapshot_cli', side_effect=readiness), \

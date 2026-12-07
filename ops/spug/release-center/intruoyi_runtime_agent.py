@@ -552,6 +552,7 @@ def check_storage(profile, images_imported=False):
     base = Path(profile['stagingRoot'])
     require(base.is_absolute() and base.is_dir(), 'Registered staging filesystem directory must exist')
     filesystem = os.statvfs(str(base))
+    staging_unit = filesystem.f_frsize
     staging_free = filesystem.f_bavail * filesystem.f_frsize
     validate_storage_budget(profile, staging_free)
     budget_key = 'minimumDockerRuntimeFreeBytes' if images_imported else 'minimumDockerFreeBytes'
@@ -565,11 +566,37 @@ def check_storage(profile, images_imported=False):
     phase = 'after verified import' if images_imported else 'before staging'
     require(free >= minimum, 'Insufficient Docker image storage ' + phase + ': freeBytes='
             + str(free) + ', requiredBytes=' + str(minimum))
-    return dict(staging=dict(path=str(base), freeBytes=staging_free, requiredBytes=profile['minimumStagingFreeBytes']),
-                docker=dict(path=str(docker_root), freeBytes=free, requiredBytes=minimum))
+    return dict(scope='generic-only', candidateChecked=False,
+                staging=dict(path=str(base), freeBytes=staging_free, requiredBytes=profile['minimumStagingFreeBytes'],
+                             device=base.stat().st_dev, allocationUnitBytes=staging_unit),
+                docker=dict(path=str(docker_root), freeBytes=free, requiredBytes=minimum,
+                            device=docker_root.stat().st_dev, allocationUnitBytes=filesystem.f_frsize))
 
 
-def prerequisite_resources(profile):
+def check_candidate_capacity(profile, payload, phase, storage=None):
+    from release_capacity import validate_capacity, storage_plan
+    facts = payload.get('capacity')
+    validate_capacity(facts, payload.get('manifest'), payload.get('archive'))
+    require(isinstance(payload.get('manifest'),dict) and isinstance(payload.get('archive'),dict),
+            'Candidate capacity manifest and archive identity required')
+    runtime_manifest = dict(payload['manifest'])
+    if payload.get('capacityPolicy') is not None:
+        runtime_manifest['workflowPolicy'] = payload['capacityPolicy']
+    mode = runtime_recovery_policy(profile['environment'],runtime_manifest)
+    storage = storage if storage is not None else check_storage(profile,images_imported=phase == 'before-stop')
+    return storage_plan(profile,facts,phase,mode,storage['staging'],storage['docker'])
+
+
+def staged_capacity(profile, root, manifest, receipt):
+    from release_capacity import package_capacity
+    original = json.loads((root/'manifest.json').read_text('utf-8'))
+    require(package_identity(original) == package_identity(manifest), 'Staged capacity manifest identity differs')
+    identity = dict(sha256=receipt['archive']['archiveSha256'],manifestSha256=receipt['archive']['manifestSha256'])
+    facts = package_capacity(root,original,identity)
+    return check_candidate_capacity(profile,dict(manifest=manifest,archive=identity,capacity=facts),'before-stop')
+
+
+def prerequisite_resources(profile, candidate=None):
     """Independent diagnostics without staging, importing, SQL writes or stop/start."""
     from intruoyi_recovery_agent import inventory
     def writers():
@@ -582,7 +609,8 @@ def prerequisite_resources(profile):
         return {'containers': names + [profile['frontend']]}
     checks = []
     for identity, label, callback in (
-        ('storage', '发布暂存、恢复及 Docker 空间', lambda: check_storage(profile)),
+        ('storage', '发布暂存、恢复及 Docker 空间', lambda: check_candidate_capacity(profile,candidate,'before-upload')
+         if candidate is not None else check_storage(profile)),
         ('writers', '登记应用与写入进程', writers),
         ('recovery', '恢复资源配置与挂载归属', lambda: inventory(profile, globals())),
         ('startup', '启动超时配置', lambda: startup_timeout(profile)),
@@ -1261,6 +1289,7 @@ def deploy(profile, manifest):
     plan = migration_plan(profile, manifest, obs)
     validate_direct_target_origin(profile, manifest, obs, plan)
     check_fence(profile)
+    staged_capacity(profile,root,manifest,staged)
     before_stop={role:remote.inspect(profile[role]) for role in ('backend','frontend')}
     private_json(root/'application-before-stop.private.json',before_stop)
     stop_writers(profile)
@@ -1275,6 +1304,9 @@ def deploy(profile, manifest):
     else:
         from intruoyi_recovery_agent import capture
         recovery = capture(profile, root, manifest, obs, globals())
+        from release_capacity import verify_checkpoint_budget
+        verify_checkpoint_budget(profile,root)
+        check_storage(profile,images_imported=True)
     # Repeat against stopped writers, immediately before any SQL mutation.
     stopped_origin = observe(profile)
     plan = migration_plan(profile, manifest, stopped_origin)
@@ -2157,7 +2189,7 @@ def dispatch(payload):
     if action == 'dependencies':
         return dependencies(profile)
     if action == 'prerequisite-resources':
-        return prerequisite_resources(profile)
+        return prerequisite_resources(profile, payload.get('candidate'))
     if action == 'acceptance-check':
         value = acceptance_spec(profile)
         return {'network': value['network'], 'backendIp': value['backendIp'], 'nginxSha256': hashlib.sha256(value['nginx'].encode()).hexdigest(), 'mutations': False}
@@ -2169,9 +2201,11 @@ def dispatch(payload):
         require(root.parent == Path(profile['stagingRoot']) and re.fullmatch(r'\d{4}(-\d{2}){5}', root.name), 'Unregistered staging path')
         if root.exists() or root.is_symlink():
             reused = reuse_verified_stage(root, payload)
-            check_storage(profile, images_imported=True)
+            storage = check_storage(profile, images_imported=True)
+            check_candidate_capacity(profile,payload,'before-stop',storage)
             return reused
-        check_storage(profile)
+        storage = check_storage(profile)
+        check_candidate_capacity(profile,payload,'before-upload',storage)
         root.mkdir(mode=0o700, parents=True, exist_ok=False)
         for item in payload['files']:
             path = (root / item['name']).resolve()
@@ -2180,11 +2214,15 @@ def dispatch(payload):
         return {'directory': str(root)}
     if action == 'verify-stage':
         check_fence(profile)
-        check_storage(profile)
+        storage = check_storage(profile)
+        check_candidate_capacity(profile,payload,'before-expand',storage)
         root = directory(profile, payload['manifest']['releaseTag'])
         require(str(root) == payload['directory'], 'Staging target mismatch')
         require(payload['files'] == [{'name': item['name'], 'sha256': item['sha256']} for item in payload['manifest']['files']],
                 'Staging file list differs from manifest')
+        from release_capacity import package_capacity
+        require(package_capacity(root,payload['manifest'],payload['archive']) == payload['capacity'],
+                'Actual staged capacity facts differ; extraction and Docker import refused')
         archive_evidence = unpack_original_package(root, payload['manifest'], payload['archive'])
         verify_files(root, payload['files'])
         archives = [item for item in payload['files'] if item['name'].endswith(('.tar', '.tar.gz')) and 'image' in item['name']]

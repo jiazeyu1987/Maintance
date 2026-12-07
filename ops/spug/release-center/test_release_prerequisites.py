@@ -43,10 +43,10 @@ class PersistenceTests(unittest.TestCase):
             reader = sqlite3.connect(store.path)
             try:
                 reader.execute('BEGIN')
-                before = reader.execute('SELECT payload FROM release_state').fetchone()[0]
+                before = reader.execute('SELECT generation FROM state_meta').fetchone()[0]
                 after = dict(jobs=[dict(id='new', status='succeeded')], packages=[], environments={})
                 store.save(after)
-                self.assertEqual(reader.execute('SELECT payload FROM release_state').fetchone()[0], before)
+                self.assertEqual(reader.execute('SELECT generation FROM state_meta').fetchone()[0], before)
                 self.assertEqual(StateStore(folder).load(), after)
             finally:
                 reader.close()
@@ -63,7 +63,7 @@ class PersistenceTests(unittest.TestCase):
             executor = Executor(dict(stateDir=folder, applicationId='persistence-check', mysqlImage='mysql:8.0.39'))
             try:
                 connection = executor.store.connect()
-                connection.execute("CREATE TRIGGER reject_update BEFORE UPDATE ON release_state BEGIN SELECT RAISE(ABORT, 'injected write failure'); END")
+                connection.execute("CREATE TRIGGER reject_update BEFORE UPDATE ON state_meta BEGIN SELECT RAISE(ABORT, 'injected write failure'); END")
                 connection.commit()
                 connection.close()
                 executor.state['packages'] = [dict(stage='built')]
@@ -93,7 +93,7 @@ class PersistenceTests(unittest.TestCase):
             before = dict(jobs=[dict(id='original',status='failed')],packages=[],environments={})
             store.save(before)
             script = ('import sqlite3,sys,os; c=sqlite3.connect(sys.argv[1]); '
-                      'c.execute("BEGIN IMMEDIATE"); c.execute("UPDATE release_state SET payload=\'{}\'"); os._exit(7)')
+                      'c.execute("BEGIN IMMEDIATE"); c.execute("DELETE FROM state_documents"); os._exit(7)')
             result = subprocess.run([sys.executable,'-c',script,str(store.path)],capture_output=True)
             self.assertEqual(result.returncode,7)
             self.assertEqual(StateStore(folder).load(),before)

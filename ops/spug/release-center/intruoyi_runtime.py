@@ -529,6 +529,7 @@ class Runtime:
         contract = Path(__file__).read_text('utf-8')
         rehearsal = (self.sources / 'intruoyi_rehearsal_agent.py').read_text('utf-8')
         recovery = (self.sources / 'intruoyi_recovery_agent.py').read_text('utf-8')
+        capacity = (self.sources / 'release_capacity.py').read_text('utf-8')
         journal = (self.sources / 'operation_journal.py').read_text('utf-8')
         artifacts = (self.sources / 'artifact_files.py').read_text('utf-8')
         resource_cleanup = (self.sources / 'runtime_resource_cleanup.py').read_text('utf-8')
@@ -582,6 +583,9 @@ class Runtime:
                   '_contract=types.ModuleType("intruoyi_runtime")\n'
                   'sys.modules["intruoyi_runtime"]=_contract\n'
                   'exec(compile(' + repr(contract) + ',"intruoyi_runtime.py","exec"),_contract.__dict__)\n'
+                  '_capacity=types.ModuleType("release_capacity")\n'
+                  'sys.modules["release_capacity"]=_capacity\n'
+                  'exec(compile(' + repr(capacity) + ',"release_capacity.py","exec"),_capacity.__dict__)\n'
                   '_rehearsal=types.ModuleType("intruoyi_rehearsal_agent")\n'
                   'sys.modules["intruoyi_rehearsal_agent"]=_rehearsal\n'
                   'exec(compile(' + repr(rehearsal) + ',"intruoyi_rehearsal_agent.py","exec"),_rehearsal.__dict__)\n'
@@ -644,6 +648,11 @@ class Runtime:
         audit['remotePreflight'] = self.call(env, 'preflight', manifest=manifest)
         return audit
 
+    def capacity_policy(self, env):
+        policy = release_workflow(self.config)
+        return dict(policy, targetEnvironment=env,
+                    recoveryMode=policy['productionRecovery'] if env == 'prod' else 'checkpoint') if policy else None
+
     def stage(self, env, packageDirectory, manifest):
         root = Path(packageDirectory).resolve()
         require(root.is_dir(), 'Release package directory missing')
@@ -683,8 +692,11 @@ class Runtime:
         require(archive.is_file() and manifest_path.is_file(), 'Original release.tar and manifest.json required')
         require(json.loads(manifest_path.read_text('utf-8')) == manifest, 'Original package manifest differs from staging request')
         archive_evidence = dict(sha256=file_sha(archive), manifestSha256=file_sha(manifest_path))
+        from release_capacity import package_capacity
+        capacity = package_capacity(root, manifest, archive_evidence)
         prepared = self.call(env, 'stage-directory', directory=remote, files=validated, manifest=manifest,
-                             archive=archive_evidence, validatedPreflights=checked_preflights)
+                             archive=archive_evidence, validatedPreflights=checked_preflights,
+                             capacity=capacity, capacityPolicy=self.capacity_policy(env))
         if prepared.get('reused') is True:
             require(prepared.get('verified') is True and prepared.get('manifestSha256') == package_identity(manifest)
                     and prepared.get('directory') == remote, 'Reused stage verification identity differs')
@@ -694,7 +706,8 @@ class Runtime:
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=3600)
         require(proc.returncode == 0, 'Pinned original package upload failed: release.tar')
         return self.call(env, 'verify-stage', directory=remote, files=validated, manifest=manifest,
-                         archive=archive_evidence, validatedPreflights=checked_preflights)
+                         archive=archive_evidence, validatedPreflights=checked_preflights,
+                         capacity=capacity, capacityPolicy=self.capacity_policy(env))
 
     def deploy(self, env, manifest, jobcallback, job_id):
         jobcallback('check-executor-acceptance-ingress')

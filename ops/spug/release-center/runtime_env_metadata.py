@@ -10,7 +10,6 @@ import os
 from pathlib import Path
 import re
 import shlex
-import sqlite3
 import stat
 import subprocess
 import sys
@@ -98,9 +97,8 @@ def main():
     parser.add_argument('--apply',action='store_true')
     args=parser.parse_args()
     config=json.loads(Path(args.config).read_text(encoding='utf-8-sig'))
-    root=Path(config['stateDir']);uri=(root/'state.sqlite3').resolve().as_uri()+'?mode=ro'
-    with sqlite3.connect(uri,uri=True) as connection:
-        state=json.loads(connection.execute('SELECT payload FROM release_state WHERE id=1').fetchone()[0])
+    from state_store import read_state
+    state=read_state(Path(config['stateDir'])/'state.sqlite3')
     candidates=[p for p in state['packages'] if p['releaseTag']==args.release_tag]
     require(len(candidates)==1,'Immutable package is not uniquely registered')
     package=candidates[0]

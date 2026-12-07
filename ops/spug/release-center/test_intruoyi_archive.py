@@ -22,7 +22,18 @@ class OriginalArchiveTests(unittest.TestCase):
         self.root.mkdir()
 
     def package(self, artifacts=None, extra=None, change=None, omit=None):
-        artifacts = artifacts or {'images.tar': b'original image archive', 'sql/a.sql': b'SELECT 1;'}
+        if artifacts is None:
+            layer=io.BytesIO()
+            with tarfile.open(fileobj=layer,mode='w') as tar:
+                member=tarfile.TarInfo('app');member.size=3
+                tar.addfile(member,io.BytesIO(b'app'))
+            images=io.BytesIO()
+            with tarfile.open(fileobj=images,mode='w') as tar:
+                for name,data in {'manifest.json':json.dumps([{'Layers':['layer.tar']}]).encode(),
+                                  'layer.tar':layer.getvalue()}.items():
+                    member=tarfile.TarInfo(name);member.size=len(data)
+                    tar.addfile(member,io.BytesIO(data))
+            artifacts={'images.tar':images.getvalue(),'sql/a.sql':b'SELECT 1;'}
         artifacts = dict(artifacts)
         prefix = 'sql/mysql/database-contracts/'
         catalog = dict(schemaVersion='ApplicationDatabaseContract/v1', contracts=[dict(id='fixture', file='fixture.sql')])

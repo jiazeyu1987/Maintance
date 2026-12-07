@@ -9,6 +9,7 @@ import subprocess
 import tarfile
 import urllib.request
 from contextlib import closing
+from state_access import load_history
 
 
 def run(args, output=None):
@@ -54,9 +55,7 @@ def main():
     with closing(sqlite3.connect((source/'state.sqlite3').as_uri()+'?mode=ro', uri=True)) as src:
         with closing(sqlite3.connect(out/'private/state.snapshot.sqlite3')) as dst:
             src.backup(dst)
-    with closing(sqlite3.connect(out/'private/state.snapshot.sqlite3')) as db:
-        original_state=db.execute('SELECT payload FROM release_state WHERE id=1').fetchone()[0]
-    history=json.loads(original_state)
+    history=load_history(out/'private/state.snapshot.sqlite3')
     keep={v.get('releaseTag') for v in history['environments'].values() if v.get('releaseTag')}
     prod=history['environments']['prod']['releaseTag']
     previous=next((j.get('originState',{}).get('releaseTag') for j in history['jobs']
@@ -98,9 +97,8 @@ def main():
     if revision['origin']!='https://github.com/jiazeyu1987/IntRuoyiAll.git':
         raise RuntimeError('Unexpected source origin; review before distributing')
     (out/'source-revision.json').write_text(json.dumps(revision,indent=2),encoding='utf-8')
-    with closing(sqlite3.connect((source/'state.sqlite3').as_uri()+'?mode=ro',uri=True)) as db:
-        if json.loads(original_state)!=json.loads(db.execute('SELECT payload FROM release_state WHERE id=1').fetchone()[0]):
-            raise RuntimeError('Release history changed during export; create a fresh handoff')
+    if history!=load_history(source/'state.sqlite3'):
+        raise RuntimeError('Release history changed during export; create a fresh handoff')
     manifest = {'format':1, 'scope':'intruoyi', 'sourceStateDir':str(source),
                 'files':{str(f.relative_to(out)).replace('\\','/'):sha(f) for f in out.rglob('*') if f.is_file()}}
     (out/'integrity.json').write_text(json.dumps(manifest,indent=2), encoding='utf-8')

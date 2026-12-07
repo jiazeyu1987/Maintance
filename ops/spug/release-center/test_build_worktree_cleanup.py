@@ -10,6 +10,9 @@ import unittest
 from unittest.mock import patch
 
 import intruoyi_build as builder
+import build_worktree_cleanup as cleanup
+from cleanup_worker import atomic_json
+import uuid
 
 
 class BuildWorktreeCleanupTest(unittest.TestCase):
@@ -40,6 +43,23 @@ class BuildWorktreeCleanupTest(unittest.TestCase):
         function = getattr(builder, 'cleanup_build_worktree', None)
         self.assertTrue(callable(function), 'Formal build is missing safe worktree cleanup')
         return function(self.repo, self.worktree, self.build_root, self.commit)
+
+    def completed_worker(self, execute):
+        """Inject an OS failure at the worker boundary, with its real receipt contract."""
+        def start(repo, target, root, commit, proof, checkpoint):
+            token = uuid.uuid4().hex
+            directory = root/'.cleanup-operations'; directory.mkdir(exist_ok=True)
+            path = directory/(token+'.json')
+            request = dict(token=token, repo=str(repo.resolve()), path=str(target), commit=commit)
+            atomic_json(path, request)
+            result = execute(['git','-C',str(repo),'worktree','remove','--force',str(target)],
+                             capture_output=True)
+            atomic_json(path.with_suffix('.result.json'), dict(request, status='exited',
+                        gitRemovalExitCode=result.returncode))
+            proof.update(status='pending', removalOperation=dict(request, requestFile=str(path)))
+            checkpoint(proof)
+            return proof
+        return start
 
     def test_real_long_generated_path_removed_and_sibling_preserved(self):
         p = self.worktree/'IntRuoyiFronted/node_modules'
@@ -103,7 +123,7 @@ class BuildWorktreeCleanupTest(unittest.TestCase):
             if 'remove' in command:
                 return subprocess.CompletedProcess(command, 255, b'', b'fixture removal failed')
             return original(command, **kwargs)
-        with patch('subprocess.run', side_effect=broken), self.assertRaisesRegex((ValueError, RuntimeError), 'remov|register'):
+        with patch.object(cleanup, '_start_removal', side_effect=self.completed_worker(broken)), self.assertRaisesRegex((ValueError, RuntimeError), 'remov|register'):
             self.clean()
         self.assertTrue(self.worktree.exists())
 
@@ -119,7 +139,7 @@ class BuildWorktreeCleanupTest(unittest.TestCase):
             holding.rename(self.worktree)
             (self.worktree/'.git').unlink()
             return subprocess.CompletedProcess(command, 255, b'', b'fixture partial physical removal')
-        with patch('subprocess.run', side_effect=partial):
+        with patch.object(cleanup, '_start_removal', side_effect=self.completed_worker(partial)):
             result = self.clean()
         self.assertTrue(result['residualRemoved'])
         self.assertEqual(result['gitRemovalExitCode'], 255)

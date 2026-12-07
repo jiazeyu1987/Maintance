@@ -1,16 +1,91 @@
 """Remove only an unchanged, detached, registered build checkout owned by a job."""
 import hashlib
 import importlib.util
+import json
 import os
 from pathlib import Path
 import re
 import shutil
 import stat
 import subprocess
+import sys
+import time
+import uuid
 
 import psutil
 
 from executor import require
+from cleanup_worker import atomic_json
+
+_workers = {}
+
+
+class CleanupPending(RuntimeError):
+    """Deletion is still owned by a durable worker; retry only observes it."""
+
+
+def _start_removal(repo, target, root, commit, proof, checkpoint):
+    operations = root/'.cleanup-operations'
+    if operations.exists():
+        require(not _linked(operations), 'Cleanup operation directory link must be preserved')
+    operations.mkdir(exist_ok=True)
+    token = uuid.uuid4().hex
+    request_path = operations/(token+'.json')
+    request = dict(token=token, repo=str(Path(repo).resolve()), path=str(target), commit=commit)
+    # Cross-process exclusion also covers the interval before Git becomes a consumer.
+    claim_path = operations/(hashlib.sha256(str(target).casefold().encode('utf-8')).hexdigest()+'.claim.json')
+    try:
+        with claim_path.open('x', encoding='utf-8') as claim:
+            json.dump(request, claim)
+            claim.flush(); os.fsync(claim.fileno())
+    except FileExistsError:
+        raise ValueError('Checkout already has a cleanup operation; resume its saved proof') from None
+    atomic_json(request_path, request)
+    proof.update(status='pending', removalOperation=dict(request, requestFile=str(request_path)))
+    checkpoint(proof)  # Durable launch intent before any subprocess exists.
+    process = subprocess.Popen([sys.executable, '-X', 'utf8', '-B',
+        str(Path(__file__).with_name('cleanup_worker.py')), str(request_path)],
+        cwd=str(root), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+    _workers[token] = process
+    identity = psutil.Process(process.pid)
+    proof['removalOperation'].update(pid=process.pid, createTime=identity.create_time())
+    checkpoint(proof)
+    atomic_json(request_path.with_suffix('.permit.json'), {'token':token})
+    return proof
+
+
+def _observe_removal(operation, repo, target, root, commit, wait_seconds):
+    request_path = Path(operation.get('requestFile', ''))
+    require(request_path.parent == root/'.cleanup-operations' and not _linked(request_path.parent)
+            and request_path.name == operation.get('token','')+'.json', 'Invalid cleanup operation path')
+    expected = dict(token=operation['token'], repo=str(Path(repo).resolve()), path=str(target), commit=commit)
+    require(all(operation.get(key) == value for key, value in expected.items()) and
+            json.loads(request_path.read_text('utf-8')) == expected, 'Cleanup operation ownership differs')
+    deadline = time.monotonic()+wait_seconds
+    while True:
+        receipt = request_path.with_suffix('.result.json')
+        if receipt.exists():
+            result = json.loads(receipt.read_text('utf-8'))
+            require(all(result.get(key) == value for key, value in expected.items()), 'Cleanup receipt ownership differs')
+            require(result.get('status') == 'exited', 'Cleanup worker blocked; inspect operation receipt')
+            worker = _workers.pop(operation['token'], None)
+            if worker is not None:
+                worker.wait(timeout=10)
+            return result['gitRemovalExitCode']
+        require(operation.get('pid') and operation.get('createTime'),
+                'Cleanup launch identity missing; inspect operation before retry')
+        try:
+            process = psutil.Process(operation['pid'])
+            require(process.create_time() == operation['createTime'], 'Cleanup PID was reused; preserved')
+        except psutil.NoSuchProcess:
+            # A crash cannot certify that descendants have exited. Never start a second delete.
+            require(not os.path.lexists(_long(target)) and _registration(repo, target) is None,
+                    'Cleanup worker exited without receipt; residual preserved')
+            return None
+        if time.monotonic() >= deadline:
+            raise CleanupPending('Owned checkout deletion still running; retry observes the same operation')
+        time.sleep(min(.1, max(0, deadline-time.monotonic())))
 
 
 def _git(repo, *args):
@@ -120,7 +195,7 @@ def _inspect(target, tree, allow_metadata):
 
 
 def cleanup_build_worktree(repo, worktree, build_root, commit, *, prior_proof=None, before_remove=None,
-                           integration_branch=None, merged_into=None):
+                           integration_branch=None, merged_into=None, wait_seconds=180):
     original = Path(worktree).absolute()
     root = Path(build_root).resolve(strict=True)
     exists = os.path.lexists(_long(original))
@@ -129,6 +204,13 @@ def cleanup_build_worktree(repo, worktree, build_root, commit, *, prior_proof=No
     target = original.resolve()
     require(target != Path(repo).resolve() and not Path(repo).resolve().is_relative_to(target),
             'Source repository cannot be removed')
+    resumed_exit = None
+    operation = (prior_proof or {}).get('removalOperation')
+    if operation:
+        require(prior_proof.get('ownershipVerified') is True and prior_proof.get('commit') == commit
+                and Path(prior_proof.get('path','')).resolve() == target, 'Cleanup ownership proof differs')
+        resumed_exit = _observe_removal(operation, repo, target, root, commit, wait_seconds)
+        exists = os.path.lexists(_long(target))
     registered = _registration(repo, target)
     if integration_branch is not None:
         owned_branch = registered.get('branch') if registered else (prior_proof or {}).get('branch')
@@ -158,10 +240,10 @@ def cleanup_build_worktree(repo, worktree, build_root, commit, *, prior_proof=No
             tree[name.decode('utf-8')] = oid.decode()
     _consumers(target)
     verified, links = _inspect(target, tree, registered is not None) if exists else (0, [])
+    proof=dict(prior_proof or {}, status='verified', path=str(target), commit=commit, ownershipVerified=True)
+    if integration_branch is not None:
+        proof.update(branch='refs/heads/'+integration_branch,mergedInto=merged_into)
     if before_remove:
-        proof=dict(status='verified', path=str(target), commit=commit, ownershipVerified=True)
-        if integration_branch is not None:
-            proof.update(branch='refs/heads/'+integration_branch,mergedInto=merged_into)
         before_remove(proof)
     # All source/unknown-file/consumer checks have passed. Remove only link
     # entries, never their targets, before allowing Git to remove dependencies.
@@ -170,11 +252,12 @@ def cleanup_build_worktree(repo, worktree, build_root, commit, *, prior_proof=No
             os.rmdir(link)
         else:
             os.unlink(link)
-    exit_code = None
+    exit_code = resumed_exit
     if registered:
-        removed = subprocess.run(['git', '-c', 'core.longpaths=true', '-C', str(repo),
-                                  'worktree', 'remove', '--force', str(target)], capture_output=True, timeout=180)
-        exit_code = removed.returncode
+        require(not operation, 'Previous removal retained registration; inspect before retry')
+        proof = _start_removal(repo, target, root, commit, proof, before_remove or (lambda value: None))
+        operation = proof['removalOperation']
+        exit_code = _observe_removal(operation, repo, target, root, commit, wait_seconds)
     require(_registration(repo, target) is None, 'Build worktree removal did not unregister the checkout; preserved')
     residual = os.path.lexists(_long(target))
     if residual:
@@ -198,4 +281,6 @@ def cleanup_build_worktree(repo, worktree, build_root, commit, *, prior_proof=No
                 registeredAfter=False, physicalPathExists=False)
     if integration_branch is None:
         result['producedNewCommits'] = False
+    if operation:
+        result['removalOperation'] = operation
     return result

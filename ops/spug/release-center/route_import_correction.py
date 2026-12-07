@@ -4,7 +4,6 @@ import hashlib
 import json
 from pathlib import Path
 import secrets
-import sqlite3
 
 from intruoyi_build import target_input_plan
 from intruoyi_runtime import Runtime, file_sha, release_workflow, require
@@ -93,8 +92,8 @@ def main():
     require(output.is_absolute() and not output.exists(), 'Fresh absolute private output required')
     config=json.loads(Path(args.config).read_text('utf-8-sig'))
     database=Path(config['stateDir'])/'state.sqlite3'
-    with sqlite3.connect(database.as_uri()+'?mode=ro',uri=True) as connection:
-        state=json.loads(connection.execute('SELECT payload FROM release_state WHERE id=1').fetchone()[0])
+    from state_store import read_state
+    state=read_state(database)
     def load_manifest(package):
         path=Path(package['directory'])/'manifest.json'
         require(file_sha(path)==package['manifestSha256'],'Immutable manifest checksum differs')

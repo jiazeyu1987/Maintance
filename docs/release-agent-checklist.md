@@ -1,5 +1,17 @@
 # IntRuoyi Codex 发布执行检查清单
 
+## 发布状态增量存储与容量清理门禁
+
+- Trigger：升级 SQLite 状态格式、候选发布空间检查或续办工作区删除。
+- Preflight check：仅在唯一执行器空闲时离线迁移；保存数据库、配置及源码原件。新状态格式 `user_version=2`，普通启动不自动迁移；使用 `state_store.read_state` 只读观察，禁止直接读取旧 `release_state` 表。候选容量须绑定原包双摘要、展开文件及 Docker layer 清单；checkpoint 目标必须显式配置正整数 `recoveryCheckpointBudgetBytes`。
+- 阶段必查项：上传前、展开前及停止业务写入前按文件系统设备合并预算，同盘需求相加、安全余量取最大；已落盘部分只凭已验证阶段回执扣除。无候选的构建预检仅代表通用资源检查。恢复预算是保守预留，实际 capture 空间检查仍执行，生成检查点超预算时禁止迁移。不得声称 SQL dump 的准确上界已经证明。
+- Blocker / Fail Fast：迁移前后任意历史差异、锁冲突、过时 generation、未知格式、容量依据缺失/漂移/不足、清理身份或回执不明均阻断对应动作。SQLite 写入失败后执行器保持拒绝继续任务。
+- Verification：`python -X utf8 -B -m unittest test_state_store_incremental test_release_prerequisites test_release_capacity test_cleanup_resume`；真实历史副本执行 `state_store.py --root <隔离目录> --migrate-sqlite`，核完整历史等值及重启读取。清理必须同时核 Git 注册和物理路径消失。
+- Forbidden action：不按发布次数取消备份、不删历史换速度、不热换执行器源码、不让旧 SQLite 表静默保留陈旧值；删除等待超时不重复启动删除。Windows 清理 worker 用 Job Object 等待全部 Git 后代，`pending` 原操作及 `.cleanup-operations` 回执必须保留；无回执且有残留不能推断删除已经结束。
+- Evidence：记录源码提交、原/新执行器身份、配置差异、历史摘要、迁移备份、基准、实际容量预算/设备/余量、清理 token/PID/createTime/完成回执。参考 `doc/tasks/20261207-release-performance/`；私密历史及配置只放受保护目录。
+
+部署先运行替换与 ACL 探针，再确认空闲并停止旧执行器，按提交安装 `state_store.py`、调用者和新增 `release_capacity.py` / `cleanup_worker.py` 依赖闭包，离线迁移后从原稳定路径启动。回退必须使用相配套的旧源码与迁移前数据库；新格式运行产生新任务后禁止直接回退旧库丢失历史，应另行审查转换方案。备份频率和正式服已有 external 恢复责任合同保持。
+
 ## 下一次发布菜单修复待办
 
 构建前先执行[下一次发布菜单漂移修复](next-release-menu-repair.md)。用户已授权纳入下一次发布；当前状态为pending_next_release。必须先确认新增前向修复和最终菜单验收，不能把更新代码或SKIPPED_ALREADY_APPLIED当作修复完成。

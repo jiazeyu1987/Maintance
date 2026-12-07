@@ -74,7 +74,7 @@ class PortableTests(unittest.TestCase):
             file=root/'private/state.snapshot.sqlite3'
             with contextlib.closing(sqlite3.connect(file)) as db:
                 db.execute('CREATE TABLE release_state (id INTEGER,payload TEXT)')
-                db.execute('INSERT INTO release_state VALUES(1,?)',(json.dumps({'jobs':[],'packages':[]}),))
+                db.execute('INSERT INTO release_state VALUES(1,?)',(json.dumps({'jobs':[],'packages':[], 'environments':{}}),))
                 db.commit()
             (root/'integrity.json').write_text(json.dumps({'files':{'private/state.snapshot.sqlite3':hashlib.sha256(file.read_bytes()).hexdigest()}}))
             with contextlib.redirect_stdout(io.StringIO()): verify(root)
@@ -86,7 +86,7 @@ class PortableTests(unittest.TestCase):
             root=Path(tmp);(root/'private').mkdir()
             with contextlib.closing(sqlite3.connect(root/'private/state.snapshot.sqlite3')) as db:
                 db.execute('CREATE TABLE release_state (id INTEGER,payload TEXT)')
-                db.execute('INSERT INTO release_state VALUES(1,?)',(json.dumps({'jobs':[{'status':'running'}],'packages':[]}),))
+                db.execute('INSERT INTO release_state VALUES(1,?)',(json.dumps({'jobs':[{'status':'running'}],'packages':[], 'environments':{}}),))
                 db.commit()
             (root/'integrity.json').write_text(json.dumps({'files':{}}))
             with self.assertRaisesRegex(ValueError,'active'):verify(root)

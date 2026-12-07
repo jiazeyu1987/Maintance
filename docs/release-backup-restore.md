@@ -1,5 +1,7 @@
 # IntRuoyi Release Backup Restore Rules
 
+发布性能优化不改变备份频率或恢复责任合同。状态存储升级、候选容量预算及删除超时续办按 [发布状态增量存储与容量清理门禁](release-agent-checklist.md#发布状态增量存储与容量清理门禁) 执行。checkpoint 目标的 `recoveryCheckpointBudgetBytes` 是显式保守预留，不能代替实际空间检查、恢复点身份校验或真实恢复验证。
+
 > 路径约定：`docs/...` 相对本维护仓根目录；`IntRuoyiBackend/...`、`IntRuoyiFronted/...` 及其源码命令相对当次已验证配置确定的主程序根目录。不依赖盘符，不猜测源码目录。此文件沿用交接资料中的规则；当前用户授权和 AGENTS.md 优先。
 
 ## 触发场景

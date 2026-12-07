@@ -50,25 +50,25 @@ class Executor:
         try:
             self.store = StateStore(self.root)
             self.state = self.store.load()
+            for job in self.state['jobs']:
+                if job['status'] == 'running':
+                    job.update(status='interrupted', finishedAt=stamp(), error='Service restarted; effects require investigation. Automatic retry refused.')
+                    for package in self.state['packages']:
+                        outcomes_to_reconcile = list(package.get('outcomes', {}).values()) + package.get('rehearsals', [])
+                        for outcomes in outcomes_to_reconcile:
+                            for outcome in outcomes.values():
+                                if isinstance(outcome, dict) and outcome.get('jobId') == job['id'] and outcome.get('status') == 'running':
+                                    outcome.update(status='interrupted', error=job['error'])
+            self.save()
+            require(re.fullmatch(r'[a-z][a-z0-9-]{2,35}', self.c['applicationId']), 'Invalid applicationId')
+            require(self.c['mysqlImage'] == 'mysql:8.0.39', 'MySQL must be pinned to 8.0.39')
+            self.secret_file = self.root / 'db-password.txt'
+            if not self.secret_file.exists():
+                self.secret_file.write_text(secrets.token_hex(24), 'utf-8')
+            self.password = self.secret_file.read_text('utf-8').strip()
         except BaseException:
             self.process_lock.close()
             raise
-        for job in self.state['jobs']:
-            if job['status'] == 'running':
-                job.update(status='interrupted', finishedAt=stamp(), error='Service restarted; effects require investigation. Automatic retry refused.')
-                for package in self.state['packages']:
-                    outcomes_to_reconcile = list(package.get('outcomes', {}).values()) + package.get('rehearsals', [])
-                    for outcomes in outcomes_to_reconcile:
-                        for outcome in outcomes.values():
-                            if isinstance(outcome, dict) and outcome.get('jobId') == job['id'] and outcome.get('status') == 'running':
-                                outcome.update(status='interrupted', error=job['error'])
-        self.save()
-        require(re.fullmatch(r'[a-z][a-z0-9-]{2,35}', self.c['applicationId']), 'Invalid applicationId')
-        require(self.c['mysqlImage'] == 'mysql:8.0.39', 'MySQL must be pinned to 8.0.39')
-        self.secret_file = self.root / 'db-password.txt'
-        if not self.secret_file.exists():
-            self.secret_file.write_text(secrets.token_hex(24), 'utf-8')
-        self.password = self.secret_file.read_text('utf-8').strip()
 
     def save(self):
         with self.lock:

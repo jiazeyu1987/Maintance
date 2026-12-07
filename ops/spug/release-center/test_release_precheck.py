@@ -30,7 +30,7 @@ class PrecheckTest(unittest.TestCase):
                         baselineStatus='registered', backendHealth={'status':'UP'}, frontendHttpStatus=200,
                         maintenance=False, readOnly={'read_only':False,'super_read_only':False})
         self.package = dict(releaseTag='2026-10-24-02-00-00', stage='built', baseline=False,
-                            packageSha256='archive', manifestSha256='manifest', rehearsals=[])
+                            packageSha256='archive', manifestSha256='manifest', rehearsals=[],directory='verified-package')
         self.manifest = dict(migrations=[], images={'backend':{'id':'sha256:'+'c'*64},'frontend':{'id':'sha256:'+'d'*64}})
         self.e.state = dict(jobs=[], packages=[self.package], environments={e:copy.deepcopy(self.obs) for e in ('test','prod','backup')})
         self.e.package = Mock(return_value=(self.package,self.manifest))
@@ -47,7 +47,8 @@ class PrecheckTest(unittest.TestCase):
         remote.observe.return_value = copy.deepcopy(self.obs)
         if observe_error:remote.observe.side_effect=observe_error
         remote.call.return_value={'checks':[{'id':'storage','label':'空间','status':'passed','detail':'检查通过','evidence':{}}]}
-        with patch('release_precheck.Runtime',return_value=remote), patch('release_precheck.nas_storage',side_effect=nas_error) as nas:
+        with patch('release_precheck.Runtime',return_value=remote), patch('release_precheck.nas_storage',side_effect=nas_error) as nas, \
+             patch('release_capacity.package_capacity',return_value={'unit-test-boundary':'verified package capacity'}):
             if not nas_error:nas.return_value={'writeReadRenameDelete':True}
             checks.execute(self.e,job)
         return remote

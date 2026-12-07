@@ -197,12 +197,13 @@ class DatabaseContractTests(unittest.TestCase):
         (self.root/'manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
         (self.root/'stage-verified.json').write_text(json.dumps({'manifestSha256':package_identity(manifest), 'files':manifest['files']}), encoding='utf-8')
         profile = dict(environment='test', backend='backend', frontend='frontend')
-        mocks = {name:Mock() for name in ('preflight','check_fence','stop_writers','persist_gxp_release_mode',
+        mocks = {name:Mock() for name in ('preflight','check_fence','staged_capacity','check_storage','stop_writers','persist_gxp_release_mode',
                                          'terminal_snapshot_readiness','replace','docker')}
         with patch.multiple(agent, **mocks), patch.object(agent, 'directory', return_value=self.root), \
              patch.object(agent, 'observe', return_value={}), \
              patch.object(agent, 'migration_plan', return_value=[{'action':'SKIPPED_ALREADY_APPLIED'}]), \
              patch('intruoyi_recovery_agent.capture', return_value={}), \
+             patch('release_capacity.verify_checkpoint_budget'), \
              patch.object(agent.remote, 'inspect', return_value={'State':{'Running':False}}), \
              patch.object(agent.remote, 'run', return_value=('sha256:'+'a'*64).encode()), \
              patch.object(agent.remote, 'sql', return_value='BLOCKED:rule-key') as sql:

@@ -18,7 +18,7 @@ from nas_connection import connect_nas
 from intruoyi_login import verify_login
 from build_artifact_guard import (validate_source_contract, validate_required_gxp_mode,
                                   verify_backend_jar, validate_offline_cli_report, verify_backend_image)
-from build_worktree_cleanup import cleanup_build_worktree
+from build_worktree_cleanup import cleanup_build_worktree, CleanupPending
 from candidate_history import requires_candidate_history
 
 MAINTENANCE_ROOT = Path(__file__).resolve().parents[3]
@@ -457,6 +457,9 @@ def cleanup_sealed_build(executor, original):
         original['buildWorktreeCleanup'] = cleanup_build_worktree(
             executor.c['repo'], path, executor.c['buildWorktreeRoot'], original['payload']['commit'],
             prior_proof=proof, before_remove=checkpoint)
+    except CleanupPending:
+        # The durable worker owns this deletion. Preserve its identity for retry.
+        raise
     except Exception:
         original['buildWorktreeCleanup'] = dict(original.get('buildWorktreeCleanup',{}), status='blocked', path=str(path),
             reason='Owned checkout cleanup failed; sealed original preserved, verify and retry without compilation')

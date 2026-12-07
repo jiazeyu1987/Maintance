@@ -284,7 +284,7 @@ class ExternalRecoveryAgentTest(unittest.TestCase):
             observation = dict(releaseTag=manifest['releaseTag'], images={'backend':'sha256:'+'a'*64,'frontend':'sha256:'+'a'*64},
                                schemaSha256='b'*64,ledgerSha256='c'*64,fingerprint='origin')
             policy['validationBasis']=dict(targetEnvironment='prod',targetOrigin=observation,migrationPlanSha256=sha([]))
-            names = ('preflight','verify_files','check_fence','stop_writers','apply_migration_plan',
+            names = ('preflight','verify_files','check_fence','staged_capacity','stop_writers','apply_migration_plan',
                      'persist_gxp_release_mode','terminal_snapshot_readiness','verify_database_contract','replace','docker','acceptance_frontend')
             with patch.multiple(agent, **{name:Mock() for name in names}), \
                     patch('ops.release.release_database_contract.validate_package'), \

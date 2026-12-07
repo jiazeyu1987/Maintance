@@ -170,7 +170,7 @@ def execute(executor, job):
         executor.save()
         return value, row['status'] == 'passed'
 
-    package = manifest = None
+    package = manifest = candidate = None
     if operation == 'build-release':
         check('source', '固定源码提交', lambda: source_commit(executor, job['payload']['commit']))
         check('local-storage', '本地构建空间与读写权限', lambda: local_storage(executor))
@@ -189,6 +189,12 @@ def execute(executor, job):
         if package_ok:
             package, manifest = verified
             report.update(identity)
+            def candidate_facts():
+                from release_capacity import package_capacity
+                archive = dict(sha256=package['packageSha256'],manifestSha256=package['manifestSha256'])
+                return dict(manifest=manifest,archive=archive,
+                            capacity=package_capacity(package['directory'],manifest,archive))
+            candidate, _ = check('candidate-capacity','候选包展开与镜像导入空间依据',candidate_facts)
     check('nas', 'NAS 发布目录认证及读写', lambda: nas_storage(executor))
     check('workflow', '所选操作的流程前置条件', lambda: workflow(executor, job, package),
           operation == 'build-release' or package is not None)
@@ -223,7 +229,9 @@ def execute(executor, job):
         if operation == 'promote-backup' and env == 'prod':
             continue
         remote_rows, remote_ok = check(env+'-resources', TARGET_NAMES[env]+'：发布空间与资源前置条件',
-                                      lambda e=env: runtime.call(e, 'prerequisite-resources'))
+                                      lambda e=env: runtime.call(e, 'prerequisite-resources',
+                                          **({'candidate':dict(candidate,capacityPolicy=runtime.capacity_policy(e))}
+                                             if candidate is not None else {})))
         if remote_ok:
             report['checks'].pop()
             for row in remote_rows['checks']:

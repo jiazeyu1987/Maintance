@@ -32,13 +32,17 @@ class FenbeitongExecutor(Executor):
         self.root.mkdir(parents=True, exist_ok=True)
         self.lock, self.worker, self.draining = threading.RLock(), None, False
         self.process_lock = process_lock(self.root)
-        self.store = StateStore(self.root)
-        self.state = self.store.load()
-        self.password = secrets.token_hex(32)
-        for job in self.state['jobs']:
-            if job['status'] == 'running':
-                job.update(status='interrupted', error='执行器重启；请核对原任务，禁止盲目重复发布。')
-        self.save()
+        try:
+            self.store = StateStore(self.root)
+            self.state = self.store.load()
+            self.password = secrets.token_hex(32)
+            for job in self.state['jobs']:
+                if job['status'] == 'running':
+                    job.update(status='interrupted', error='执行器重启；请核对原任务，禁止盲目重复发布。')
+            self.save()
+        except BaseException:
+            self.process_lock.close()
+            raise
 
     def snapshot(self):
         with self.lock:

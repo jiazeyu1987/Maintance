@@ -53,10 +53,11 @@ class StorageBudgetTest(unittest.TestCase):
     def test_reused_stage_proves_images_before_applying_runtime_reserve(self):
         root=self.stage/'2026-10-24-03-24-24';root.mkdir()
         payload=dict(profile=self.profile,action='stage-directory',directory=str(root))
-        with patch.object(agent,'check_fence'), patch.object(agent,'reuse_verified_stage',return_value={'verified':True,'reused':True}) as reuse, patch.object(agent,'check_storage') as check:
+        with patch.object(agent,'check_fence'), patch.object(agent,'reuse_verified_stage',return_value={'verified':True,'reused':True}) as reuse, patch.object(agent,'check_storage') as check, patch.object(agent,'check_candidate_capacity') as capacity:
             self.assertTrue(agent.dispatch(payload)['reused'])
             reuse.assert_called_once_with(root,payload)
             check.assert_called_once_with(self.profile,images_imported=True)
+            capacity.assert_called_once_with(self.profile,payload,'before-stop',check.return_value)
         with patch.object(agent,'check_fence'), patch.object(agent,'reuse_verified_stage',side_effect=RuntimeBlocked('image missing')), patch.object(agent,'check_storage') as check:
             with self.assertRaisesRegex(RuntimeBlocked,'image missing'):agent.dispatch(payload)
             check.assert_not_called()

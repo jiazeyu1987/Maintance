@@ -10,6 +10,7 @@ import sqlite3
 import subprocess
 import sys
 import tarfile
+from state_access import load_history, rebase_history, replace_paths
 
 
 def run(args, **kw):
@@ -29,23 +30,10 @@ def verify(root):
     with closing(sqlite3.connect('file:'+str(root/'private/state.snapshot.sqlite3')+'?mode=ro',uri=True)) as db:
         if db.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
             raise ValueError('State database integrity failure')
-        state = json.loads(db.execute('SELECT payload FROM release_state WHERE id=1').fetchone()[0])
+    state = load_history(root/'private/state.snapshot.sqlite3')
     if any(j['status'] in ('running','queued') for j in state['jobs']):
         raise ValueError('Snapshot contains active jobs')
     print(json.dumps({'verifiedFiles':len(manifest['files']),'packages':len(state['packages'])}))
-
-
-def replace_paths(value, pairs):
-    if isinstance(value,dict):
-        return {k:replace_paths(v,pairs) for k,v in value.items()}
-    if isinstance(value,list):
-        return [replace_paths(v,pairs) for v in value]
-    if isinstance(value,str):
-        for old,new in pairs:
-            for variant in (old,old.replace('\\','/'),old.replace('/','\\')):
-                if value == variant or value.startswith(variant+'/') or value.startswith(variant+'\\'):
-                    return new+value[len(variant):].replace('\\','/')
-    return value
 
 
 def main():
@@ -125,13 +113,7 @@ def main():
                                   credentialsFile=(dest/'private/loginCredentials.json').as_posix())
     (dest/'build').mkdir()
     (dest/'executor.private.json').write_text(json.dumps(c,ensure_ascii=False,indent=2),encoding='utf-8')
-    with closing(sqlite3.connect(state/'state.sqlite3')) as db:
-        payload=json.loads(db.execute('SELECT payload FROM release_state WHERE id=1').fetchone()[0])
-        for record in payload['packages']:
-            record['portableLocalOmission']=record['releaseTag'] not in included
-        db.execute('UPDATE release_state SET payload=? WHERE id=1',
-                   (json.dumps(replace_paths(payload,pairs),ensure_ascii=False),))
-        db.commit()
+    rebase_history(state,pairs,included)
     # Only the new copied key is changed. Do not change the source/user key ACL.
     identity=run(['whoami']).decode().strip()
     run(['icacls',c['sshIdentityFile'],'/inheritance:r'])
