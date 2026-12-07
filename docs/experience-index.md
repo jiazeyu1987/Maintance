@@ -1,5 +1,7 @@
 # 项目经验索引
 
+- 发布页面源码与实际入口不同 / nginx include alias / reload退出0但旧UI / 工作进程代际：`docs/release-agent-checklist.md#发布页面安装的实际入口门禁`。以nginx实际include、容器内外HTTP和原件摘要定位入口；独立候选保留旧文件，配置检查、进程身份和实际响应共同确认生效，不凭bind挂载或signal成功断言完成。
+
 - 构建包已封存 / buildWorktreeCleanup pending / sourceVerified / 清理观察器 / Docker双角色上下文 / buildTimings / scandir重复属性读取：`docs/release-agent-checklist.md#封存构建包与独立清理状态`。完整来源核验后删除可与后续部署重叠；绑定包双摘要和原删除身份，收尾状态独立展示，异常仍阻断；最终须目录和Git登记均消失。
 
 - 发布保存慢 / SQLite全历史JSON / state_meta / generation / recoveryCheckpointBudgetBytes / 候选容量峰值 / CleanupPending / 删除超时子进程：`docs/release-agent-checklist.md#发布状态增量存储与容量清理门禁`。离线事务迁移与完整历史等值；按实体和日志增量写入，调用者统一只读API；候选空间同设备合并、停写前复查；Windows持久worker等待后代并保存回执，pending只续办原操作。

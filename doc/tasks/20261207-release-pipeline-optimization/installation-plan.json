@@ -1,0 +1,62 @@
+{
+  "status": "preflight-passed",
+  "commit": "6010429f718dd8f3757e4e4de1b74f1cbd4a07ac",
+  "originalPid": 69876,
+  "originalCreated": 1796616290.325044,
+  "activeJobs": 0,
+  "jobs": 622,
+  "packages": 73,
+  "historySha256": "6c17b2e65a3eebd2896f8411bf767ae2a9c396244a224b299244412b757cfd34",
+  "targetFiles": [
+    "ops/spug/release-center/build_stages.py",
+    "ops/spug/release-center/build_cleanup_state.py",
+    "ops/spug/release-center/build_worktree_cleanup.py",
+    "ops/spug/release-center/executor.py",
+    "ops/spug/release-center/executor_service.py",
+    "ops/spug/release-center/intruoyi_build.py",
+    "ops/spug/release-center/intruoyi_executor.py",
+    "ops/spug/release-center/local_processes.py",
+    "ops/spug/release-center/ui/app.js"
+  ],
+  "candidateSha256": {
+    "ops/spug/release-center/build_stages.py": "24a9004ca5a684df60654347206ea53f9eff33878f4bcad78d6d8c5c2530ed65",
+    "ops/spug/release-center/build_cleanup_state.py": "bc3ccade1106090ebc14cc100be70f8e17370fa5843db802bb89d0056487a28b",
+    "ops/spug/release-center/build_worktree_cleanup.py": "ed0c61b89c751c80bb8ff73c1edbc13d432c3e469cc87318cd6e4ae04dba8a82",
+    "ops/spug/release-center/executor.py": "74414fec59eff095de1afc8c7f1a9003505b54c56ba4418cce5d1fe2c74758e0",
+    "ops/spug/release-center/executor_service.py": "820ad153e044c74dad3913bad604e617ef5d62fd6bc5e3b098162cccf120a4a8",
+    "ops/spug/release-center/intruoyi_build.py": "1d752700b20197c9686a2a276d0f8f8efce6d72109b676ac38a9c6aacb5034cc",
+    "ops/spug/release-center/intruoyi_executor.py": "b5e4a9815cb911f6fbf13937a92e9aa254ed1aa4ccf7cdfcbc6789b0e9b39fe8",
+    "ops/spug/release-center/local_processes.py": "5b480858f38ed5b93595641a0312affa538d9b9edd3176d04232fe9b44394f4e",
+    "ops/spug/release-center/ui/app.js": "9f01579a54444c10dd3aaf377166ee89e2f18af85e00d13d6997a04ba3077a38"
+  },
+  "uiDelivery": {
+    "mode": "committed-delta-on-pinned-installed-origin",
+    "commit": "6010429f718dd8f3757e4e4de1b74f1cbd4a07ac",
+    "baseCommit": "0e93744d42b017572a989c2f629fbbb11ea08ce9",
+    "baseSha256": "a43869e0347f3826c49f5140a58c604f1407cca8fabb30a8d1ec279bb51f6b5c",
+    "candidateSha256": "9f01579a54444c10dd3aaf377166ee89e2f18af85e00d13d6997a04ba3077a38",
+    "patchSha256": "aaa851c09dede71ccf3b3d3ac03967558a05c13d4c8ea2008c9ad3b97f5bbeba",
+    "originalTestSha256": "6221a971e9555516edcf7a1a0e0a76d5371d7e71e1e1fbd804146a6e20eb71e5",
+    "addedAssertions": 6,
+    "reverseExact": true,
+    "tests": [
+      {
+        "name": "stable-original-suite",
+        "returncode": 0,
+        "fixtureSha256": "6221a971e9555516edcf7a1a0e0a76d5371d7e71e1e1fbd804146a6e20eb71e5",
+        "stdoutSha256": "22e0d1cdb062b58abd1c49493a2082bc85168b3b2ce3cbb95e076fc354b9d655"
+      },
+      {
+        "name": "stable-suite-plus-six-committed-assertions",
+        "returncode": 0,
+        "fixtureSha256": "2caf7d95d2788ce2be27eef9fd2204db2dee6086cec9907268b0c0981a5db77a",
+        "stdoutSha256": "22e0d1cdb062b58abd1c49493a2082bc85168b3b2ce3cbb95e076fc354b9d655"
+      }
+    ]
+  },
+  "configurationSha256": "d7195617976aed3c7f508964d9a33a568e30b1d5e2e72f2f74a3ae60f18295cd",
+  "configurationChanged": false,
+  "stateMigration": false,
+  "backupFrequencyChanged": false,
+  "pinnedFiles": 550
+}

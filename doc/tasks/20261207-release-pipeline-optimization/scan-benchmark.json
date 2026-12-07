@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "fileCount": 2000,
+  "runs": {
+    "baseline": [
+      7.567714899778366,
+      0.16448460007086396,
+      0.16680620005354285
+    ],
+    "candidate": [
+      0.10115040000528097,
+      0.10399259999394417,
+      0.11119209975004196
+    ]
+  },
+  "medianSeconds": {
+    "baseline": 0.16680620005354285,
+    "candidate": 0.10399259999394417
+  },
+  "scope": "Disposable warm-cache files only; not an end-to-end release speed claim."
+}

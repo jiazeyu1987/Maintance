@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "implementationCommit": "6010429f718dd8f3757e4e4de1b74f1cbd4a07ac",
+  "executorPid": 66224,
+  "stableDirectory": "C:\\SpugHandoff\\release\\source\\ops\\spug\\release-center",
+  "historyPreserved": true,
+  "jobs": 622,
+  "packages": 73,
+  "configurationPreserved": true,
+  "activeUiHttpVerified": true,
+  "ownedWorktreeRemoved": true,
+  "gitRegistrationRemoved": true,
+  "mergedInto": "int_main",
+  "businessReleasePerformed": false
+}

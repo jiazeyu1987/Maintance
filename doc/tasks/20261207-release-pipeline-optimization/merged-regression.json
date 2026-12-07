@@ -1,0 +1,59 @@
+{
+  "groups": [
+    {
+      "command": [
+        "C:\\Users\\D01021\\Documents\\spug-handoff-work-20261030\\runtime\\Python312-3.12.14\\python.exe",
+        "-X",
+        "utf8",
+        "-B",
+        "-m",
+        "unittest",
+        "test_build_cleanup_state",
+        "test_cleanup_resume",
+        "test_cleanup_scan_budget",
+        "test_integration_worktree_cleanup",
+        "test_build_stages",
+        "test_intruoyi_build",
+        "test_build_recurrence_guards",
+        "test_nas_package_retry",
+        "test_interruption",
+        "test_intruoyi_flow",
+        "-v"
+      ],
+      "cwd": "C:\\SpugHandoff\\release\\pipeline-20261207\\ops\\spug\\release-center",
+      "exitCode": 0,
+      "elapsedSeconds": 173.51500000013039,
+      "finalLines": [
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 167 tests in 173.200s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "command": [
+        "C:\\Users\\D01021\\Documents\\spug-handoff-work-20261030\\runtime\\Python312-3.12.14\\python.exe",
+        "-X",
+        "utf8",
+        "-B",
+        "-m",
+        "unittest",
+        "test_portable",
+        "test_state_handoff",
+        "-v"
+      ],
+      "cwd": "C:\\SpugHandoff\\release\\pipeline-20261207\\ops\\spug\\portable",
+      "exitCode": 0,
+      "elapsedSeconds": 3.0630000000819564,
+      "finalLines": [
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 10 tests in 2.813s",
+        "",
+        "OK"
+      ]
+    }
+  ],
+  "exitCode": 0
+}

@@ -13,6 +13,17 @@
 
 阶段必查：封存与源核验→保存删除身份→NAS保存与包登记→独立观察→收尾确认。Fail Fast按上述Blocker执行；只有正常已验证删除pending允许部署继续，真实异常保留并阻止相应候选动作。最终任务仍必须按ready_for_closeout→completed完成清理。
 
+### 发布页面安装的实际入口门禁
+
+- Trigger：本机发布中心UI升级、稳定源码包与HTTP内容不一致、nginx reload退出0但仍返回旧页面。
+- Preflight check：先只读核容器/端口、`nginx -T`实际include与alias、master PID/starttime/argv、原目录完整文件/权限及配置摘要；容器内外HTTP须与该活动目录一致。不能由Docker bind路径推断实际静态入口。对部署差异只应用已提交的本任务变更，原件漂移或差分冲突立即停止。
+- Blocker：来源或进程身份未知、并发配置/文件漂移、原件与候选回归失败、配置检查失败、实际HTTP摘要不匹配。仅nginx信号命令退出0不构成成功证据。
+- Verification：本地原页面完整回归与本任务新增场景通过；独立候选目录完整保留其余文件，差分正反向读回一致；候选`nginx -t`通过后仅切换本入口并reload，观测新worker代际及容器内外HTTP候选摘要。有界等待未通过则核实际配置字节、精确恢复原配置并验证旧入口，保留失败记录。
+- Forbidden action：不覆盖未知部署差异、不修改共享旧版本、不以重启容器掩盖重载问题、不把源码包安装成功当作用户入口已更新，不因一次短等待失败断言根因。
+- Evidence：保存原件与完整目录私密备份、原/候选摘要、Git差分、原件回归、配置检查、master/worker代际、HTTP摘要及失败/回滚证据；本例见`doc/tasks/20261207-release-pipeline-optimization/`。
+
+阶段必查：实际入口定位→固定原件和提交差分→候选回归→备份并复核pin→配置检查→身份匹配重载→HTTP验收。Fail Fast按Blocker执行；必须记录信号退出码和实际响应两个独立结果。
+
 ### 状态存储与容量预检
 
 - Trigger：升级 SQLite 状态格式、候选发布空间检查或续办工作区删除。

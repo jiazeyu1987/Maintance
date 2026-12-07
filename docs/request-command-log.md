@@ -6436,3 +6436,6 @@ Runtime clarification: user asked whether agent can start it directly. Checked e
 - 2026-12-07 release-performance-completed: 已启用增量状态、候选容量门禁和清理续办；613任务/72包原历史保持，保存中位21.18s→0.905s；261项组合/交接、57项安装态、45项融合验证通过，合回int_main且自有工作区已删除。备份策略保持，整次发布耗时待真实发布验证；证据doc/tasks/20261207-release-performance/。
 - 2026-12-07 latest-test-prod: 用户重新激活更新最新IntRuoyi并先测试后同包晋级正式的目标；先核远端提交及两服实际状态，沿用优化后的执行器与原备份策略，证据doc/tasks/20261207-latest-test-prod/。
 - 2026-12-07 latest-test-prod-completed: 最新提交ba733cc848c20c6e1050999fa3a3414291118f31已封存为2026-12-07-13-09-12，测试验证后同包晋级正式；运行身份、数据库合同、真实页面、原调度恢复及自有工作区清理均通过。证据doc/tasks/20261207-latest-test-prod/；耗时见release-timings.json。
+
+- 2026-12-07 release-pipeline-optimization: 用户授权进行优化；隔离实现封存后持久清理状态、完整扫描元数据复用、独立镜像上下文和分段计时；BDD/TDD与独立审查后融合、空闲安装并清理本任务worktree，不重新发布业务版本。证据doc/tasks/20261207-release-pipeline-optimization/，私密资料不入库。
+- 2026-12-07 release-pipeline-optimization-completed: 实现6010429f已融合并启用；177项融合、66项安装态回归与实际UI HTTP验证通过，622任务/73包及配置保持，自有worktree经6017文件核验后删除并注销。完整源核验保留，清理可与后续步骤重叠，镜像上下文按角色分离并记录阶段耗时；整次发布时间待下一次实际发布确认。证据doc/tasks/20261207-release-pipeline-optimization/，无远端业务发布。

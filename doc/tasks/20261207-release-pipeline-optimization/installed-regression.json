@@ -1,0 +1,264 @@
+{
+  "commit": "6010429f718dd8f3757e4e4de1b74f1cbd4a07ac",
+  "tests": 66,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "installedSourceVerified": true,
+  "stateApiVerified": true,
+  "uiDelivery": {
+    "mode": "committed-delta-on-pinned-installed-origin",
+    "commit": "6010429f718dd8f3757e4e4de1b74f1cbd4a07ac",
+    "baseCommit": "0e93744d42b017572a989c2f629fbbb11ea08ce9",
+    "baseSha256": "a43869e0347f3826c49f5140a58c604f1407cca8fabb30a8d1ec279bb51f6b5c",
+    "candidateSha256": "9f01579a54444c10dd3aaf377166ee89e2f18af85e00d13d6997a04ba3077a38",
+    "patchSha256": "aaa851c09dede71ccf3b3d3ac03967558a05c13d4c8ea2008c9ad3b97f5bbeba",
+    "originalTestSha256": "6221a971e9555516edcf7a1a0e0a76d5371d7e71e1e1fbd804146a6e20eb71e5",
+    "addedAssertions": 6,
+    "reverseExact": true,
+    "tests": [
+      {
+        "name": "stable-original-suite",
+        "returncode": 0,
+        "fixtureSha256": "6221a971e9555516edcf7a1a0e0a76d5371d7e71e1e1fbd804146a6e20eb71e5",
+        "stdoutSha256": "22e0d1cdb062b58abd1c49493a2082bc85168b3b2ce3cbb95e076fc354b9d655"
+      },
+      {
+        "name": "stable-suite-plus-six-committed-assertions",
+        "returncode": 0,
+        "fixtureSha256": "2caf7d95d2788ce2be27eef9fd2204db2dee6086cec9907268b0c0981a5db77a",
+        "stdoutSha256": "22e0d1cdb062b58abd1c49493a2082bc85168b3b2ce3cbb95e076fc354b9d655"
+      }
+    ]
+  },
+  "sourceUiVerified": true,
+  "activeUiVerified": true,
+  "spugUiHttpVerified": true,
+  "jobs": 622,
+  "packages": 73,
+  "closeouts": 50,
+  "activeUiDeployment": {
+    "status": "deployed",
+    "commit": "6010429f718dd8f3757e4e4de1b74f1cbd4a07ac",
+    "container": "intruoyi-spug-handoff-20261030-spug-1",
+    "originalVersion": "/var/lib/intruoyi-spug/releases/dbabf7e",
+    "candidateVersion": "/var/lib/intruoyi-spug/releases/pipeline-6010429f",
+    "pins": {
+      "containerId": "e602ecd89345c67eccfe45e04a509b1c3e80bffa0eabcb3862648f70d71eaa26",
+      "configurationSha256": "dad1a96261a88a39d691e47c4eb2fd4f08d8454e44fee419138aea626f9d7f96",
+      "files": {
+        "locations.conf": "02e7c0db29054ad3905132ee925977bab885f73acd54e59abedb92f893065ef0",
+        "ui/app.before-direct-20261031.js": "44c3fa9cd34b10bdab27fdfee325d944323ea5aa9d258c8886ff541a62d36e08",
+        "ui/app.js": "764022920321f928ea8b90ad39d5420483e5df1f3f2fb6c3392b94c0bbf68dac",
+        "ui/app.js.before-fenbeitong-20261027": "89a5b3183c2908ae7ededca0bf4ab043eaf336a5c98ff19015fee275d847f287",
+        "ui/app.js.before-precheck-20261024": "c18e4cde42febffe1512b5072a550311c94b33f229d7ca5a150ad271783380b5",
+        "ui/app.js.before-retention-20261024": "f8bf836fd2ded19f054e8563f93ca9fcf5d12ab0cc90e1233cc03d6a3ba466f1",
+        "ui/app.js.before-service-20261024-1923": "b0279379d2cc1a334416b7c412b397e62d08a25ad60b12d0af16eb43ad2fac14",
+        "ui/app.js.before-test-retry-20261027": "1fe2eb7ca6678bb404256d015f2df86e4144a507f688b714a703f26b9181edfa",
+        "ui/backend-patch.html": "d4a8036f97c2129de351065ac67445cc1119046c0aba03227e142cf474437346",
+        "ui/backend-patch.js": "a933138a8830d2e89fd9adff41691839d7a8674c23c58e57049695ec35a1a313",
+        "ui/fenbeitong.html": "35ec40419ecd1a043fe0948fecedd5ce5345def71455e5ebdd3b2688fa1bb8a5",
+        "ui/fenbeitong.js": "928371a8f5f4e1507d5dca815a69fc4cf87e7d8a1bc51675d2724499a8eaefab",
+        "ui/fenbeitong.js.before-entry-url-20261028": "f311b7dbe58491d535f72f57e5f98ec222b677ede3c1f3619f6f638e1b270b35",
+        "ui/frontend-patch.html": "a7fceeb78964489081d8cf9ca5fb0de07daf1ace75fe5780feee71948694d652",
+        "ui/frontend-patch.js": "2e12ce6a3592bce4f3ab24a2bf215f244b6bcec249f4c5564c1b510c22f72490",
+        "ui/index.html": "5e8a4a52327af0d8de7e50e467c0c574d2d30e31a9521bdcb8996b3c621a8983",
+        "ui/release-center.svg": "6151000088ebff9d3d98511aa46101942a15c43588a8cf1c91d991afd224ac16",
+        "ui/style.css": "c79b915e1b87978b8f3da6e0ff5c71aa2fb95b3fef7be1db55bde9dd97b6ae23"
+      },
+      "modes": {
+        "locations.conf": 493,
+        "ui/app.js.before-precheck-20261024": 420,
+        "ui/app.js.before-fenbeitong-20261027": 420,
+        "ui/backend-patch.js": 493,
+        "ui/frontend-patch.html": 493,
+        "ui/fenbeitong.js": 493,
+        "ui/fenbeitong.js.before-entry-url-20261028": 493,
+        "ui/release-center.svg": 493,
+        "ui/fenbeitong.html": 493,
+        "ui/app.before-direct-20261031.js": 420,
+        "ui/app.js.before-retention-20261024": 420,
+        "ui/frontend-patch.js": 493,
+        "ui/style.css": 493,
+        "ui/backend-patch.html": 493,
+        "ui/app.js.before-test-retry-20261027": 420,
+        "ui/app.js": 420,
+        "ui/index.html": 493,
+        "ui/app.js.before-service-20261024-1923": 420
+      }
+    },
+    "uiDelivery": {
+      "mode": "committed-delta-on-pinned-installed-origin",
+      "commit": "6010429f718dd8f3757e4e4de1b74f1cbd4a07ac",
+      "baseCommit": "0e93744d42b017572a989c2f629fbbb11ea08ce9",
+      "baseSha256": "764022920321f928ea8b90ad39d5420483e5df1f3f2fb6c3392b94c0bbf68dac",
+      "candidateSha256": "cffa291be45ba3bc6b107d27aaae9945781b1df7a537b149b882df69417d1cfe",
+      "patchSha256": "aaa851c09dede71ccf3b3d3ac03967558a05c13d4c8ea2008c9ad3b97f5bbeba",
+      "originalTestSha256": "6221a971e9555516edcf7a1a0e0a76d5371d7e71e1e1fbd804146a6e20eb71e5",
+      "addedAssertions": 6,
+      "reverseExact": true,
+      "tests": [
+        {
+          "name": "stable-original-suite",
+          "returncode": 0,
+          "fixtureSha256": "6221a971e9555516edcf7a1a0e0a76d5371d7e71e1e1fbd804146a6e20eb71e5",
+          "stdoutSha256": "22e0d1cdb062b58abd1c49493a2082bc85168b3b2ce3cbb95e076fc354b9d655"
+        },
+        {
+          "name": "stable-suite-plus-six-committed-assertions",
+          "returncode": 0,
+          "fixtureSha256": "2caf7d95d2788ce2be27eef9fd2204db2dee6086cec9907268b0c0981a5db77a",
+          "stdoutSha256": "22e0d1cdb062b58abd1c49493a2082bc85168b3b2ce3cbb95e076fc354b9d655"
+        }
+      ]
+    },
+    "expectedSha256": "cffa291be45ba3bc6b107d27aaae9945781b1df7a537b149b882df69417d1cfe",
+    "candidateConfigurationSha256": "8e9f38b51b9e35c70bbb8568ffe2f8da3a53d453eb944758699a168bbf722224",
+    "candidateFiles": {
+      "locations.conf": "9cd8c09d614673f02d65264a8ca6aef0a3eee37932a25ddbfa7c0c87fae9fc44",
+      "ui/app.before-direct-20261031.js": "44c3fa9cd34b10bdab27fdfee325d944323ea5aa9d258c8886ff541a62d36e08",
+      "ui/app.js": "cffa291be45ba3bc6b107d27aaae9945781b1df7a537b149b882df69417d1cfe",
+      "ui/app.js.before-fenbeitong-20261027": "89a5b3183c2908ae7ededca0bf4ab043eaf336a5c98ff19015fee275d847f287",
+      "ui/app.js.before-precheck-20261024": "c18e4cde42febffe1512b5072a550311c94b33f229d7ca5a150ad271783380b5",
+      "ui/app.js.before-retention-20261024": "f8bf836fd2ded19f054e8563f93ca9fcf5d12ab0cc90e1233cc03d6a3ba466f1",
+      "ui/app.js.before-service-20261024-1923": "b0279379d2cc1a334416b7c412b397e62d08a25ad60b12d0af16eb43ad2fac14",
+      "ui/app.js.before-test-retry-20261027": "1fe2eb7ca6678bb404256d015f2df86e4144a507f688b714a703f26b9181edfa",
+      "ui/backend-patch.html": "d4a8036f97c2129de351065ac67445cc1119046c0aba03227e142cf474437346",
+      "ui/backend-patch.js": "a933138a8830d2e89fd9adff41691839d7a8674c23c58e57049695ec35a1a313",
+      "ui/fenbeitong.html": "35ec40419ecd1a043fe0948fecedd5ce5345def71455e5ebdd3b2688fa1bb8a5",
+      "ui/fenbeitong.js": "928371a8f5f4e1507d5dca815a69fc4cf87e7d8a1bc51675d2724499a8eaefab",
+      "ui/fenbeitong.js.before-entry-url-20261028": "f311b7dbe58491d535f72f57e5f98ec222b677ede3c1f3619f6f638e1b270b35",
+      "ui/frontend-patch.html": "a7fceeb78964489081d8cf9ca5fb0de07daf1ace75fe5780feee71948694d652",
+      "ui/frontend-patch.js": "2e12ce6a3592bce4f3ab24a2bf215f244b6bcec249f4c5564c1b510c22f72490",
+      "ui/index.html": "5e8a4a52327af0d8de7e50e467c0c574d2d30e31a9521bdcb8996b3c621a8983",
+      "ui/release-center.svg": "6151000088ebff9d3d98511aa46101942a15c43588a8cf1c91d991afd224ac16",
+      "ui/style.css": "c79b915e1b87978b8f3da6e0ff5c71aa2fb95b3fef7be1db55bde9dd97b6ae23"
+    },
+    "configurationSwitched": true,
+    "nginxTestPassed": true,
+    "reloadOnly": true,
+    "originalFilesPreserved": true,
+    "activeUiHttpVerified": true,
+    "masterIdentity": {
+      "pid": 10,
+      "startTime": "11950",
+      "argv": "nginx: master process nginx -g daemon off; "
+    },
+    "finalWorkers": [
+      {
+        "pid": 1599,
+        "startTime": "216318923"
+      },
+      {
+        "pid": 1600,
+        "startTime": "216318924"
+      },
+      {
+        "pid": 1601,
+        "startTime": "216318924"
+      },
+      {
+        "pid": 1602,
+        "startTime": "216318924"
+      },
+      {
+        "pid": 1603,
+        "startTime": "216318926"
+      },
+      {
+        "pid": 1604,
+        "startTime": "216318926"
+      },
+      {
+        "pid": 1605,
+        "startTime": "216318926"
+      },
+      {
+        "pid": 1606,
+        "startTime": "216318926"
+      },
+      {
+        "pid": 1607,
+        "startTime": "216318928"
+      },
+      {
+        "pid": 1608,
+        "startTime": "216318928"
+      },
+      {
+        "pid": 1609,
+        "startTime": "216318929"
+      },
+      {
+        "pid": 1610,
+        "startTime": "216318929"
+      },
+      {
+        "pid": 1611,
+        "startTime": "216318929"
+      },
+      {
+        "pid": 1612,
+        "startTime": "216318929"
+      },
+      {
+        "pid": 1613,
+        "startTime": "216318929"
+      },
+      {
+        "pid": 1614,
+        "startTime": "216318929"
+      },
+      {
+        "pid": 1615,
+        "startTime": "216318929"
+      },
+      {
+        "pid": 1616,
+        "startTime": "216318929"
+      },
+      {
+        "pid": 1617,
+        "startTime": "216318929"
+      },
+      {
+        "pid": 1618,
+        "startTime": "216318929"
+      },
+      {
+        "pid": 1619,
+        "startTime": "216318929"
+      },
+      {
+        "pid": 1620,
+        "startTime": "216318929"
+      },
+      {
+        "pid": 1621,
+        "startTime": "216318929"
+      },
+      {
+        "pid": 1622,
+        "startTime": "216318930"
+      },
+      {
+        "pid": 1623,
+        "startTime": "216318930"
+      },
+      {
+        "pid": 1624,
+        "startTime": "216318933"
+      },
+      {
+        "pid": 1625,
+        "startTime": "216318933"
+      },
+      {
+        "pid": 1627,
+        "startTime": "216318933"
+      }
+    ],
+    "reloadMethod": "identity-verified-master-SIGHUP",
+    "nginxErrors": []
+  }
+}

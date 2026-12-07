@@ -1,0 +1,127 @@
+{
+  "status": "preflight-passed",
+  "commit": "6010429f718dd8f3757e4e4de1b74f1cbd4a07ac",
+  "master": {
+    "pid": 10,
+    "startTime": "11950",
+    "argv": "nginx: master process nginx -g daemon off; "
+  },
+  "workers": [
+    {
+      "pid": 1088,
+      "startTime": "216237199"
+    },
+    {
+      "pid": 1089,
+      "startTime": "216237199"
+    },
+    {
+      "pid": 1090,
+      "startTime": "216237199"
+    },
+    {
+      "pid": 1091,
+      "startTime": "216237199"
+    },
+    {
+      "pid": 1092,
+      "startTime": "216237199"
+    },
+    {
+      "pid": 1093,
+      "startTime": "216237199"
+    },
+    {
+      "pid": 1094,
+      "startTime": "216237202"
+    },
+    {
+      "pid": 1095,
+      "startTime": "216237202"
+    },
+    {
+      "pid": 1096,
+      "startTime": "216237202"
+    },
+    {
+      "pid": 1097,
+      "startTime": "216237202"
+    },
+    {
+      "pid": 1098,
+      "startTime": "216237202"
+    },
+    {
+      "pid": 1099,
+      "startTime": "216237202"
+    },
+    {
+      "pid": 1100,
+      "startTime": "216237216"
+    },
+    {
+      "pid": 1101,
+      "startTime": "216237217"
+    },
+    {
+      "pid": 1102,
+      "startTime": "216237217"
+    },
+    {
+      "pid": 1103,
+      "startTime": "216237217"
+    },
+    {
+      "pid": 1104,
+      "startTime": "216237217"
+    },
+    {
+      "pid": 1105,
+      "startTime": "216237217"
+    },
+    {
+      "pid": 1106,
+      "startTime": "216237217"
+    },
+    {
+      "pid": 1107,
+      "startTime": "216237241"
+    },
+    {
+      "pid": 1108,
+      "startTime": "216237284"
+    },
+    {
+      "pid": 1109,
+      "startTime": "216237284"
+    },
+    {
+      "pid": 1110,
+      "startTime": "216237284"
+    },
+    {
+      "pid": 1111,
+      "startTime": "216237284"
+    },
+    {
+      "pid": 1112,
+      "startTime": "216237304"
+    },
+    {
+      "pid": 1113,
+      "startTime": "216237304"
+    },
+    {
+      "pid": 1114,
+      "startTime": "216237304"
+    },
+    {
+      "pid": 1115,
+      "startTime": "216237328"
+    }
+  ],
+  "expectedSha256": "cffa291be45ba3bc6b107d27aaae9945781b1df7a537b149b882df69417d1cfe",
+  "candidateVersion": "/var/lib/intruoyi-spug/releases/pipeline-6010429f",
+  "sourcePinsVerified": true,
+  "restart": false
+}
