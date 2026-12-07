@@ -1,5 +1,16 @@
 # 构建发布耗时问题预防清单
 
+## Playwright固定浏览器安装与分域代理门禁
+
+- Trigger：固定候选的浏览器测试报所需revision不存在，或官方安装器下载慢、代理TLS握手失败。
+- Preflight check：核候选锁文件与实际Playwright版本、所需浏览器revision和可执行文件；读取原安装进程身份与日志。先用严格TLS的HEAD核官方入口重定向，再对该实际目标分别检查直连/代理，必要时以小范围Range GET核状态206和耗时。不猜镜像地址，不预设所有域名都适合同一代理。
+- Blocker：来源或revision不明、证书失败、下载进程归属不明、原进程仍活跃且无路线变更证据、安装器非零或实际浏览器测试失败。
+- Verification：官方安装器退出0、对应exe存在、原失败测试实际通过三项齐全；保留版本、命令、代理作用范围、原/新进程身份、完整日志和独立结果。两个浏览器文件通过不能替代其它源码回归或真实业务E2E。
+- Forbidden action：不禁用TLS验证、不换非官方镜像或其它浏览器revision、不因观察超时重启、不停止他人进程、不把文件存在或下载100%冒充安装完成；不修改全局代理掩盖问题。
+- Evidence：`doc/tasks/20261207-evening-test-prod/attempt-37193baa/`的browser-install-direct-cancel.json、browser-install-routed-result.json、browser-tests-result.json。本次官方CDN需直连，官方重定向目标经本机代理可用；进程级NO_PROXY仅排除已验证CDN域，安装376.67秒，原两个文件9项通过。
+
+阶段必查：先核固定revision缓存→核原进程及逐跳官方来源→验证路线后仅调整安装进程环境→等待整体退出→重跑原失败用例。推荐命令：`curl.exe --head --connect-timeout 10 --max-time 20 <实际官方URL>`，以`--noproxy '*'`或`--proxy <已验证本机代理>`分别对照；经验证支持逐跳NO_PROXY后仍使用包自带的`node node_modules/playwright/cli.js install chromium --only-shell`。Fail Fast按Blocker保留证据；停止旧安装仅限命令/PID/createTime均匹配本任务且新路线已验证，原取消回执不得改写为成功。
+
 ## 新SQL归宿与旧数据身份预检门禁
 
 - Trigger: 新业务提交新增SQL、报SQL未登记、旧菜单ID冲突或已删除租户角色导致目标预检失败。

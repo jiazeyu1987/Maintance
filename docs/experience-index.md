@@ -1,5 +1,7 @@
 # 项目经验索引
 
+- Playwright浏览器revision缺失 / chromium-headless-shell / CDN代理TLS失败 / 官方重定向 / NO_PROXY：`docs/release-build-preflight-lessons.md#playwright固定浏览器安装与分域代理门禁`。先核固定版本和原进程，按实际官方重定向验证逐域路线；仅进程级调整，整体安装退出0后重跑原失败用例，不换镜像或关闭TLS验证。
+
 - 发布页面源码与实际入口不同 / nginx include alias / reload退出0但旧UI / 工作进程代际：`docs/release-agent-checklist.md#发布页面安装的实际入口门禁`。以nginx实际include、容器内外HTTP和原件摘要定位入口；独立候选保留旧文件，配置检查、进程身份和实际响应共同确认生效，不凭bind挂载或signal成功断言完成。
 
 - 构建包已封存 / buildWorktreeCleanup pending / sourceVerified / 清理观察器 / Docker双角色上下文 / buildTimings / scandir重复属性读取：`docs/release-agent-checklist.md#封存构建包与独立清理状态`。完整来源核验后删除可与后续部署重叠；绑定包双摘要和原删除身份，收尾状态独立展示，异常仍阻断；最终须目录和Git登记均消失。
