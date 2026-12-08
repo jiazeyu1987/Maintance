@@ -1,0 +1,17 @@
+[
+  "IntRuoyiBackend/yudao-module-mes/src/main/java/cn/iocoder/yudao/module/mes/service/pro/batchrecord/MesEdhrSourceCreationVerificationService.java",
+  "IntRuoyiBackend/yudao-module-mes/src/test/java/cn/iocoder/yudao/module/mes/service/pro/batchrecord/MesEdhrSourceCreationVerificationPersistenceTest.java",
+  "IntRuoyiBackend/yudao-module-mes/src/test/java/cn/iocoder/yudao/module/mes/service/pro/processpool/team/MesCompletionAggregationAuditTransactionTest.java",
+  "IntRuoyiBackend/yudao-module-mes/src/test/java/cn/iocoder/yudao/module/mes/service/pro/processpool/team/MesCompletionSourceProducerPersistenceTest.java",
+  "IntRuoyiBackend/yudao-module-mes/src/test/java/cn/iocoder/yudao/module/mes/service/pro/processpool/team/MesP0TeamLeaderReviewSignatureServiceTest.java",
+  "IntRuoyiBackend/yudao-module-mes/src/test/resources/sql/mes_edhr_completion_source_producer_tables.sql",
+  "IntRuoyiFronted/tests/e2e/mes-route-schedule-capacity-mode-unification-static.spec.js",
+  "IntRuoyiFronted/tests/e2e/mes-schedule-route-shared-config-static.spec.js",
+  "IntRuoyiFronted/tests/e2e/mes-scheduler-workbench-policy-settings-static.spec.js",
+  "IntRuoyiFronted/tests/e2e/mes-scheduler-workbench-settings-dialog-static.spec.js",
+  "IntRuoyiFronted/tests/e2e/scheduler-workbench-policy-refresh-static.spec.js",
+  "IntRuoyiFronted/tests/e2e/scheduler-workbench-process-capacity-edit-static.spec.js",
+  "IntRuoyiFronted/tests/e2e/team-leader-production-report-clearance-columns-static.spec.cjs",
+  "IntRuoyiFronted/tests/unit/craft-editor-http-uuid.test.cjs",
+  "IntRuoyiFronted/tests/unit/craft-parameter-validation.test.cjs"
+]

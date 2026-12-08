@@ -1,0 +1,367 @@
+{
+  "commit": "589e9918a405c8fbc41d1d0363a4aab3c62c6a7e",
+  "mode": "backend",
+  "attempt": "initial",
+  "exitCode": 0,
+  "command": [
+    "C:/Users/D01021/AppData/Local/Programs/JavaMaven/apache-maven-3.9.12/bin/mvn.cmd",
+    "-B",
+    "-ntp",
+    "-f",
+    "C:\\SpugHandoff\\release\\app-repaired-1208\\IntRuoyiBackend\\pom.xml",
+    "-pl",
+    "yudao-module-bpm,yudao-module-infra,yudao-module-mes,yudao-module-system",
+    "-am",
+    "-Dtest=ApprovalTaskFilteredWindowTest,ConfigSaveReqVOValidationTest,JobServiceImplTest,MesOperationalListFilterSqlTest,MesProScheduleOrderFreezeAuditMapperTest,MesProScheduleOrderMapperTest,MesProSchedulerWorkbenchReportedQuantityMapperTest,MesProcessPoolTeamLeaderControllerTest,MesProScheduleOrderControllerTest,MesProScheduleOrderSourceScopeControllerTest,MesProScheduleOrderPriorityBindingTest,MesDeviationReviewerCandidateServiceTest,MesEdhrSourceCreationVerificationPersistenceTest,MesProEdhrFormalReverseTraceAdapterR4Test,MesProEdhrNonconformanceReviewReadContextTest,MesQaReviewerCandidateServiceTest,MesProcessPoolProductionReportCorrectionServiceTest,ProcessPoolTimelinePqcGroupSqlTest,MesCompletionAggregationAuditTransactionTest,MesCompletionSourceProducerPersistenceTest,MesFormalProductionLossSummaryTest,MesP0TeamLeaderReviewSignatureServiceTest,MesPqcProcessInspectionAggregationServiceTest,MesReportAllocationCommandServiceTest,MesReportAllocationConcurrencyTest,MesReportAllocationFlowCycleRegressionTest,MesReportAllocationFrontlineSnapshotGuardTest,MesTeamLeaderActiveOrderCompletionBackfillPortImplTest,MesTeamLeaderActiveOrderCompletionServiceTest,MesTeamLeaderActiveOrderDetailServiceImplTest,MesTeamLeaderActiveOrderReleaseLossReportWriterTest,MesTeamLeaderActiveOrderReleaseLossSourceReaderTest,MesTeamLeaderReviewSignatureRoundTest,MesTeamLeaderSubmissionReviewServiceTest,MesActiveOrderDossierBusinessFileAccessProviderTest,MesActiveOrderDossierFileServiceTest,MesPqcReleaseDossierUsesP2BackfillReceiptTest,MesProScheduleCalendarServiceImplTest,MesProScheduleOrderProgressServiceTest,MesProScheduleOrderServiceImplTest,MesProScheduleOrderSourceScopeTest,MesProSchedulerWorkbenchMapperXmlTest,MesProSchedulerWorkbenchPlannedQuantityMapperTest,MesProSchedulerWorkbenchPlannedQuantityServiceTest,MesProSchedulerWorkbenchServiceImplTest,MesProSchedulerWorkbenchSettingsTransactionTest,ErpDataRolePermissionTest,PermissionCandidateBatchTest,PlatformConfigurationAccessTest",
+    "-Dsurefire.failIfNoSpecifiedTests=false",
+    "test"
+  ],
+  "logSha256": "e98df225ce3422f010fe38f51225c986e8fe0eb695fdfe61db2c6f2ff2b5072c",
+  "tests": [
+    {
+      "name": "ApprovalTaskFilteredWindowTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "ConfigSaveReqVOValidationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "JobServiceImplTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesOperationalListFilterSqlTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProScheduleOrderFreezeAuditMapperTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProScheduleOrderMapperTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProSchedulerWorkbenchReportedQuantityMapperTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProcessPoolTeamLeaderControllerTest",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProScheduleOrderControllerTest",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProScheduleOrderSourceScopeControllerTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProScheduleOrderPriorityBindingTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesDeviationReviewerCandidateServiceTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesEdhrSourceCreationVerificationPersistenceTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProEdhrFormalReverseTraceAdapterR4Test",
+      "tests": 62,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProEdhrNonconformanceReviewReadContextTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesQaReviewerCandidateServiceTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProcessPoolProductionReportCorrectionServiceTest",
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "ProcessPoolTimelinePqcGroupSqlTest",
+      "tests": 67,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesCompletionAggregationAuditTransactionTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesCompletionSourceProducerPersistenceTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesFormalProductionLossSummaryTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesP0TeamLeaderReviewSignatureServiceTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesPqcProcessInspectionAggregationServiceTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesReportAllocationCommandServiceTest",
+      "tests": 74,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesReportAllocationConcurrencyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesReportAllocationFlowCycleRegressionTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesReportAllocationFrontlineSnapshotGuardTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesTeamLeaderActiveOrderCompletionBackfillPortImplTest",
+      "tests": 46,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesTeamLeaderActiveOrderCompletionServiceTest",
+      "tests": 25,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesTeamLeaderActiveOrderDetailServiceImplTest",
+      "tests": 115,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesTeamLeaderActiveOrderReleaseLossReportWriterTest",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesTeamLeaderActiveOrderReleaseLossSourceReaderTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesTeamLeaderReviewSignatureRoundTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesTeamLeaderSubmissionReviewServiceTest",
+      "tests": 38,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesActiveOrderDossierBusinessFileAccessProviderTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesActiveOrderDossierFileServiceTest",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesPqcReleaseDossierUsesP2BackfillReceiptTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProScheduleCalendarServiceImplTest",
+      "tests": 60,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProScheduleOrderProgressServiceTest",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProScheduleOrderServiceImplTest",
+      "tests": 87,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProScheduleOrderSourceScopeTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProSchedulerWorkbenchMapperXmlTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProSchedulerWorkbenchPlannedQuantityMapperTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProSchedulerWorkbenchPlannedQuantityServiceTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProSchedulerWorkbenchServiceImplTest",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProSchedulerWorkbenchSettingsTransactionTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "ErpDataRolePermissionTest",
+      "tests": 23,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "PermissionCandidateBatchTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "PlatformConfigurationAccessTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "complete": true,
+  "status": "PASS"
+}

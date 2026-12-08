@@ -1,0 +1,189 @@
+{
+  "status": "PASS_WITH_OBSERVATIONS",
+  "environment": "prod",
+  "releaseTag": "2026-12-08-19-27-35",
+  "packageSha256": "bb4331705a02129837619921c2472f9e9a3da8d18aea813c94eba8acd2896e34",
+  "jobId": "JOB-b85dd87d67",
+  "entry": "http://172.30.30.57:38084",
+  "reviewer": "Codex",
+  "startedAt": "2026-12-08T16:18:27.105Z",
+  "endedAt": "2026-12-08T16:18:42.201Z",
+  "scriptSha256": "d88463994c9312205d4d422bf59dd460b99e805c40104d89403aa4c482a9ff6c",
+  "receiptSha256": "adba67fc84c7b83079cde50c30ffc7ca6b683182d59da053db1b2f09945983c5",
+  "checks": [
+    {
+      "name": "real-login",
+      "status": "PASS"
+    },
+    {
+      "name": "menu-navigation-and-real-data",
+      "status": "PASS",
+      "path": "/mes/pro/schedule-order",
+      "total": 0,
+      "rows": 0,
+      "latestStatus": 0
+    },
+    {
+      "name": "process-navigation-grouping",
+      "status": "PASS",
+      "path": "/mes/pro/route",
+      "parent": 991514,
+      "settingsPaths": [
+        "/mes/md/item-type",
+        "/mes/md/unit-measure",
+        "/mes/md/item",
+        "/mes/pro/route",
+        "/mes/pro/craft",
+        "/mes/pro/process",
+        "/mes/pro/mes-process"
+      ]
+    },
+    {
+      "name": "loss-reason-navigation-grouping",
+      "status": "PASS",
+      "path": "/mes/pro/loss-reason",
+      "parent": 991516,
+      "executionPaths": [
+        "/mes/pro/in-process-order",
+        "/mes/pro/process-pool/production-leader",
+        "/mes/pro/feedback/edhr-batch-production-fill",
+        "/mes/pro/feedback/edhr-batch-pqc-fill",
+        "/mes/pro/process-pool/pqc-leader",
+        "/mes/production-release/pqc",
+        "/mes/pro/loss-reason",
+        "/mes/pro/feedback/edhr-batch-execution",
+        "/mes/pro/feedback/edhr-work-task",
+        "/mes/pro/feedback/edhr-nonconformance-review",
+        "/mes/pro/feedback/edhr-deviation"
+      ]
+    },
+    {
+      "name": "operation-log-navigation-and-real-data",
+      "status": "PASS",
+      "path": "/system/log/operate-log",
+      "total": 2157,
+      "rows": 20
+    },
+    {
+      "name": "certificate-download-audit-navigation-and-read",
+      "status": "PASS",
+      "path": "/system/log/operate-log",
+      "total": 0,
+      "rows": 0
+    },
+    {
+      "name": "tenant-common-permissions-read-only",
+      "status": "PASS",
+      "choiceCount": 1388,
+      "assignedCount": 0
+    },
+    {
+      "name": "profile-signature-settings-read-only",
+      "status": "PASS",
+      "path": "/user/profile",
+      "oldMenuRemoved": true
+    },
+    {
+      "name": "page-version-and-changelog",
+      "status": "PASS",
+      "releaseTag": "2026-12-08-19-27-35",
+      "sourceCommit": "35a83ceba64528fa967a1bad10fc396153387783",
+      "changes": [
+        "35a83ceba Merge commit '589e9918a405c8fbc41d1d0363a4aab3c62c6a7e' into codex/release-regression-fixes-1208",
+        "d05aefe76 测试: 同步文件访问和受控预览验证合同",
+        "589e9918a fix(mes): 修复完工来源校验和失效回归测试",
+        "a1f3084c9 fix(mes): 统一排产设置前后端保存权限",
+        "2b713cfa5 feat: 完善排产配置、损耗汇总与文件预览授权",
+        "b711b76a3 test: 同步排产、通知签收及PQC抽样回归检查",
+        "37193baa4 test: 补齐H2路线结构并修正审批与任务测试",
+        "5ed4ce536 fix(mes): 明确上游作废输入并同步路线配置与工艺历史解析",
+        "5a41fdf12 merge: 将最新 int_qms 合入 int_main",
+        "405410268 feat: 整合排产、工序调整、审批与前端交互更新"
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "index": 0,
+      "eventSha256": "430c495228a5cff16c020277a520a69525baf7073996e68751a2a1d8231ad0de",
+      "classification": "nonblocking-observation",
+      "reason": "External Baidu analytics connection closed; actual login and all required application reads succeeded. Analytics availability is not accepted.",
+      "followupOwner": "External analytics provider",
+      "kind": "requestfailed"
+    },
+    {
+      "index": 1,
+      "eventSha256": "3b913c5c8f7a5e7165e6b7d89f7e9ea22f342e8bdce7a74e6256ae97e1753019",
+      "classification": "nonblocking-observation",
+      "reason": "Console reports the same analytics request as event 0; no application data request failed.",
+      "followupOwner": "External analytics provider",
+      "kind": "console"
+    },
+    {
+      "index": 2,
+      "eventSha256": "2578683be07c6aef341b830ea426f9228f51a62c7c670716b79bfee967d5ea9e",
+      "classification": "nonblocking-observation",
+      "reason": "Predeclared readonly policy blocked workbench context initialization POST; the required page navigation/read checks completed. This write path is outside smoke scope.",
+      "followupOwner": "Readonly verification scope",
+      "kind": "interception"
+    },
+    {
+      "index": 3,
+      "eventSha256": "8a5ee1b732603aab32f84b22df66d1ade844f8f24446e748b24fb6aad56e3cbb",
+      "classification": "nonblocking-observation",
+      "reason": "Exact workbench request blocked in event 2; all nine required checks completed.",
+      "followupOwner": "Readonly verification scope",
+      "kind": "requestfailed"
+    },
+    {
+      "index": 4,
+      "eventSha256": "8ca8bb1e27e54fb51c077fd1689738db024483f086eaccd4f9c286b3639620be",
+      "classification": "nonblocking-observation",
+      "reason": "Console matches the intentionally blocked workbench initialization, not a failed required read.",
+      "followupOwner": "Readonly verification scope",
+      "kind": "console"
+    },
+    {
+      "index": 5,
+      "eventSha256": "cf8d228cf9e7ec093111f48a411117994767bf75bd62689749e65c438042c03d",
+      "classification": "nonblocking-observation",
+      "reason": "External test.yudao.iocoder.cn avatar returned 502; authentication, permissions, data reads, profile settings and version checks passed. Avatar availability remains unverified.",
+      "followupOwner": "External avatar host",
+      "kind": "http"
+    },
+    {
+      "index": 6,
+      "eventSha256": "bc24b3c8b2988c4f656e51e60b960a90c9f0b8f1575ca345c56c424e537bbcba",
+      "classification": "nonblocking-observation",
+      "reason": "Console matches the external avatar 502 in event 5; no additional application failure.",
+      "followupOwner": "External avatar host",
+      "kind": "console"
+    },
+    {
+      "index": 7,
+      "eventSha256": "d76fd78aa0601c83e170da6e6d2b59dbc82c066ab27ecf6094e821ef0d99fdf0",
+      "classification": "nonblocking-observation",
+      "reason": "Readonly policy blocked default signature image initialization POST. Profile settings navigation/read passed; creation or signature-image initialization is not accepted by this smoke.",
+      "followupOwner": "Readonly verification scope",
+      "kind": "interception"
+    },
+    {
+      "index": 8,
+      "eventSha256": "5eacb77d59c638d8a9ca9ef8263a28acd35234dd1a293bcb1e3dc95462a754fe",
+      "classification": "nonblocking-observation",
+      "reason": "Network failure is the exact signature initialization blocked in event 7, outside the readonly smoke scope.",
+      "followupOwner": "Readonly verification scope",
+      "kind": "requestfailed"
+    },
+    {
+      "index": 9,
+      "eventSha256": "5c21d64c49c6309724f81481ef636664036001a02d5836d5606a4dd8fa07a5e4",
+      "classification": "nonblocking-observation",
+      "reason": "Console matches the blocked signature initialization. It remains recorded; no claim that signature initialization or signing works.",
+      "followupOwner": "Readonly verification scope",
+      "kind": "console"
+    }
+  ],
+  "blockers": [],
+  "scope": "Current nine required readonly UI smoke checks only. Business write workflows and unavailable external resources are not accepted by this report."
+}

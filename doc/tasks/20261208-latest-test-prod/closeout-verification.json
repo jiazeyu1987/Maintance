@@ -1,0 +1,54 @@
+{
+  "status": "PASS",
+  "releaseTag": "2026-12-08-19-27-35",
+  "ownedWorktrees": [
+    {
+      "path": "app-latest-1208",
+      "commit": "35a83ceba64528fa967a1bad10fc396153387783",
+      "status": "passed"
+    },
+    {
+      "path": "app-repaired-1208",
+      "commit": "35a83ceba64528fa967a1bad10fc396153387783",
+      "status": "passed"
+    },
+    {
+      "path": "mt-latest-1208",
+      "commit": "f064d37bd3a7ef94ab9ccac88934b2207db15b33",
+      "status": "passed"
+    },
+    {
+      "path": "mt-repaired-1208",
+      "commit": "f064d37bd3a7ef94ab9ccac88934b2207db15b33",
+      "status": "passed"
+    },
+    {
+      "path": "mt-operational-events-1208",
+      "commit": "e4f5acd765b21a67d43210f747176ef4e8d9a370",
+      "status": "passed"
+    },
+    {
+      "path": "mt-events-install-1208",
+      "commit": "af5664b9743a73efe09e0342db68b3e3ff0587ac",
+      "status": "passed"
+    },
+    {
+      "path": "build/2026-12-08-19-16-10",
+      "commit": "35a83ceba64528fa967a1bad10fc396153387783",
+      "status": "passed"
+    }
+  ],
+  "successfulBuildRemoved": true,
+  "slotReleased": true,
+  "stableExecutor": {
+    "pid": 62800,
+    "createTime": 1796745722.7551324,
+    "cwd": "C:\\SpugHandoff\\release\\source\\ops\\spug\\release-center",
+    "port": 18112,
+    "sourcePinsVerified": true
+  },
+  "taskFiles": 151,
+  "protectedCredentialScan": "PASS",
+  "activeJobs": 0,
+  "scope": "Test and production only; original ERP event and timezone preserved"
+}

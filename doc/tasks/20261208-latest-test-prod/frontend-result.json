@@ -1,0 +1,41 @@
+{
+  "commit": "a1f3084c909b9da07714b79c53cd37b49d7b7e95",
+  "mode": "frontend",
+  "attempt": "initial",
+  "exitCode": 0,
+  "command": [
+    "C:/Users/D01021/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe",
+    "--test",
+    "--test-reporter=tap",
+    "tests/calendar-workorder-locations.test.cjs",
+    "tests/d08-ui-display.test.mjs",
+    "tests/e2e/active-order-dossier-context-race.spec.cjs",
+    "tests/e2e/market-negative-decision-isolation.spec.cjs",
+    "tests/e2e/mes-pro-schedule-calendar-detail-total-quantity-static.spec.js",
+    "tests/e2e/mes-pro-schedule-order-manual-finish-static.spec.js",
+    "tests/e2e/mes-schedule-order-completed-source-label-static.spec.cjs",
+    "tests/e2e/profile-session-boundaries-behavior.spec.cjs",
+    "tests/frontline-pqc-initialization.test.mjs",
+    "tests/team-leader-correction-device-id.test.mjs",
+    "tests/team-leader-correction-initialization.test.mjs",
+    "tests/team-leader-correction-material-id.test.mjs",
+    "tests/unit/calendar-month-distinct.test.cjs",
+    "tests/unit/calendar-selection-race.test.cjs",
+    "tests/unit/formal-production-loss-display.test.cjs",
+    "tests/unit/release-info-validation.test.cjs",
+    "tests/unit/schedule-order-route-reentry.test.cjs",
+    "tests/unit/schedule-ui-improvements.test.cjs",
+    "tests/unit/scheduler-workbench-settings.test.cjs",
+    "tests/unit/scheduler-workbench-source-scope.test.cjs",
+    "tests/workbench-s3-behavior.spec.cjs"
+  ],
+  "logSha256": "42015f8275f9353a5777c7ae7305a03458c595eac86e5f5e11fbac16a4f78cc1",
+  "summary": [
+    "# tests 203",
+    "# pass 203",
+    "# fail 0",
+    "# skipped 0"
+  ],
+  "complete": true,
+  "status": "PASS"
+}

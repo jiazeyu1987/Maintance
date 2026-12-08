@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "commit": "35a83ceba64528fa967a1bad10fc396153387783",
+  "preservedDirtyFiles": 93,
+  "onlyChangedFiles": [
+    "IntRuoyiBackend/yudao-module-dcc/src/test/java/cn/iocoder/yudao/module/dcc/service/file/DccControlledFilePreviewProtectionTest.java",
+    "IntRuoyiBackend/yudao-module-infra/src/test/java/cn/iocoder/yudao/module/infra/service/file/access/BusinessFileAccessServiceTest.java"
+  ],
+  "verifiedExactMergedCommit": true
+}

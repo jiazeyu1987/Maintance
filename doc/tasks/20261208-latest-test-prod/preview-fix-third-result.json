@@ -1,0 +1,90 @@
+{
+  "status": "BLOCKED",
+  "exitCode": 1,
+  "tests": [
+    {
+      "name": "BusinessFileAccessServiceTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "DccControlledFilePreviewProtectionTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 1,
+      "skipped": 0
+    },
+    {
+      "name": "DccControlledFileDetailAuthorizationGuardTest",
+      "tests": 65,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "DccControlledFileBodyReadCurrentSourceTest",
+      "tests": 46,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "DccBusinessFileAccessProviderTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "DccBusinessFileAccessProviderContextTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "DccOnlineFilePreviewServiceTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "DccOnlineFilePreviewReadingSessionServiceTest",
+      "tests": 49,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "DccOnlineFilePreviewControllerTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "DccControlledFilePreviewDownloadApiTest",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "command": [
+    "C:/Users/D01021/AppData/Local/Programs/JavaMaven/apache-maven-3.9.12/bin/mvn.cmd",
+    "-B",
+    "-ntp",
+    "-f",
+    "C:\\SpugHandoff\\release\\app-latest-1208\\IntRuoyiBackend\\pom.xml",
+    "-pl",
+    "yudao-module-dcc,yudao-module-infra",
+    "-am",
+    "-Dtest=BusinessFileAccessServiceTest,DccControlledFilePreviewProtectionTest,DccControlledFileDetailAuthorizationGuardTest,DccControlledFileBodyReadCurrentSourceTest,DccBusinessFileAccessProviderTest,DccBusinessFileAccessProviderContextTest,DccOnlineFilePreviewServiceTest,DccOnlineFilePreviewReadingSessionServiceTest,DccOnlineFilePreviewControllerTest,DccControlledFilePreviewDownloadApiTest",
+    "-Dsurefire.failIfNoSpecifiedTests=false",
+    "test"
+  ],
+  "logSha256": "c22420d57c1c55421271b1be00e6b03c339281909ac328b3786237fa4ea301ab"
+}

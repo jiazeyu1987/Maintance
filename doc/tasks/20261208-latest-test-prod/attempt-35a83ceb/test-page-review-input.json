@@ -1,0 +1,75 @@
+{
+  "receiptSha256": "e8ae4502ef826e0ee5360f2b7fd6a33346b521835bfd9ed997a3ec17f63821cc",
+  "observations": [
+    {
+      "index": 0,
+      "eventSha256": "430c495228a5cff16c020277a520a69525baf7073996e68751a2a1d8231ad0de",
+      "classification": "nonblocking-observation",
+      "reason": "Analytics script connection closed; matching console event 1. Current real authentication and all nine required checks completed. Analytics is not a required application resource.",
+      "followupOwner": "External analytics provider"
+    },
+    {
+      "index": 1,
+      "eventSha256": "3b913c5c8f7a5e7165e6b7d89f7e9ea22f342e8bdce7a74e6256ae97e1753019",
+      "classification": "nonblocking-observation",
+      "reason": "Console corresponds to event 0 analytics request; current login, data reads, navigation and version checks passed. No event removed.",
+      "followupOwner": "External analytics provider"
+    },
+    {
+      "index": 2,
+      "eventSha256": "2578683be07c6aef341b830ea426f9228f51a62c7c670716b79bfee967d5ea9e",
+      "classification": "nonblocking-observation",
+      "reason": "Predeclared readonly route stopped workbench personal context initialization; the workbench initialization is outside the required navigation/read smoke. All required target pages and API reads passed.",
+      "followupOwner": "Readonly verification scope"
+    },
+    {
+      "index": 3,
+      "eventSha256": "5046634063128aceec9e3ef3a2e4de333184a2b1e77d1eee911b68733d027c9d",
+      "classification": "nonblocking-observation",
+      "reason": "Network failure is the exact request aborted by event 2, not a required data read. Nine smoke checks completed with real responses.",
+      "followupOwner": "Readonly verification scope"
+    },
+    {
+      "index": 4,
+      "eventSha256": "0682aea23a58ae714100ced7a833bb2d1292fca10db05eb59084ffab310c5d77",
+      "classification": "nonblocking-observation",
+      "reason": "Console is associated with the context request in events 2/3. No workbench initialization or write workflow is claimed accepted.",
+      "followupOwner": "Readonly verification scope"
+    },
+    {
+      "index": 5,
+      "eventSha256": "cf8d228cf9e7ec093111f48a411117994767bf75bd62689749e65c438042c03d",
+      "classification": "nonblocking-observation",
+      "reason": "External profile avatar image returned 502, associated with event 6. Current profile tab, signature settings response, dropdown navigation and version dialog worked; external image display remains unavailable.",
+      "followupOwner": "External avatar resource"
+    },
+    {
+      "index": 6,
+      "eventSha256": "bc24b3c8b2988c4f656e51e60b960a90c9f0b8f1575ca345c56c424e537bbcba",
+      "classification": "nonblocking-observation",
+      "reason": "Console 502 maps to the external avatar URL in event 5. All required profile settings and navigation interactions passed in this observation.",
+      "followupOwner": "External avatar resource"
+    },
+    {
+      "index": 7,
+      "eventSha256": "d76fd78aa0601c83e170da6e6d2b59dbc82c066ab27ecf6094e821ef0d99fdf0",
+      "classification": "nonblocking-observation",
+      "reason": "Predeclared readonly protection blocked default signature image creation. Required signature settings GET succeeded and the settings panel/save control loaded. Default image creation and signing writes are outside acceptance scope.",
+      "followupOwner": "Readonly verification scope"
+    },
+    {
+      "index": 8,
+      "eventSha256": "b6933c19c956abc8cc2bfdb0ba0503609c2cddd4b165a9ad7ae2608612ab01b8",
+      "classification": "nonblocking-observation",
+      "reason": "Exact request aborted by event 7; readonly signature settings validation remains supported by successful GET and rendered settings panel.",
+      "followupOwner": "Readonly verification scope"
+    },
+    {
+      "index": 9,
+      "eventSha256": "95a341b90b5e2dd18e731c98f44bd4cd2f3edae93515647642e066fb4ff6f9ee",
+      "classification": "nonblocking-observation",
+      "reason": "Console maps to events 7/8 signature initialization interception. No claim of signature image creation or signing acceptance.",
+      "followupOwner": "Readonly verification scope"
+    }
+  ]
+}

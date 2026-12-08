@@ -1,0 +1,56 @@
+[
+  {
+    "environment": "test",
+    "status": "PASS_WITH_OBSERVATIONS",
+    "checks": [
+      {
+        "name": "real-login",
+        "status": "PASS"
+      }
+    ],
+    "receiptSha256": "9de00f3d668fd96057646cc708a2be8367c017841dca2a7437ba13874c0eb9f7",
+    "observations": [
+      {
+        "index": 0,
+        "kind": "requestfailed",
+        "reason": "Current request and console identify the analytics script connection closure. Authentication succeeded and the authenticated menu shell was visible in this same observation; this script is not a required login resource. No event was filtered.",
+        "owner": "External analytics dependency",
+        "disposition": "nonblocking"
+      },
+      {
+        "index": 1,
+        "kind": "console",
+        "reason": "Current request and console identify the analytics script connection closure. Authentication succeeded and the authenticated menu shell was visible in this same observation; this script is not a required login resource. No event was filtered.",
+        "owner": "External analytics dependency",
+        "disposition": "nonblocking"
+      }
+    ]
+  },
+  {
+    "environment": "prod",
+    "status": "PASS_WITH_OBSERVATIONS",
+    "checks": [
+      {
+        "name": "real-login",
+        "status": "PASS"
+      }
+    ],
+    "receiptSha256": "5fec1c7ba38652654a3a5567dc64c5e388cfe36aa2f56458a2c9238e82f342ab",
+    "observations": [
+      {
+        "index": 0,
+        "kind": "requestfailed",
+        "reason": "Current request and console identify the analytics script connection closure. Authentication succeeded and the authenticated menu shell was visible in this same observation; this script is not a required login resource. No event was filtered.",
+        "owner": "External analytics dependency",
+        "disposition": "nonblocking"
+      },
+      {
+        "index": 1,
+        "kind": "console",
+        "reason": "Current request and console identify the analytics script connection closure. Authentication succeeded and the authenticated menu shell was visible in this same observation; this script is not a required login resource. No event was filtered.",
+        "owner": "External analytics dependency",
+        "disposition": "nonblocking"
+      }
+    ]
+  }
+]

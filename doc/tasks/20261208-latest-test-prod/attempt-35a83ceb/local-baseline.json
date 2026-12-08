@@ -1,0 +1,43 @@
+{
+  "repo": "C:\\Users\\D01021\\Documents\\ChatGPT\\IntRuoyi",
+  "branch": "int_main",
+  "head": "589e9918a405c8fbc41d1d0363a4aab3c62c6a7e",
+  "tracking": "589e9918a405c8fbc41d1d0363a4aab3c62c6a7e",
+  "dirtyCount": 35,
+  "executor": {
+    "pid": 66224,
+    "createTime": 1796635286.079358,
+    "cwd": "C:\\SpugHandoff\\release\\source\\ops\\spug\\release-center",
+    "executable": "C:\\Users\\D01021\\Documents\\spug-handoff-work-20261030\\runtime\\Python312-3.12.14\\python.exe",
+    "port": 18112
+  },
+  "stateDir": "C:/SpugHandoff/release/state",
+  "jobs": 632,
+  "active": [],
+  "installedModules": {
+    "intruoyi_build.py": "1d752700b20197c9686a2a276d0f8f8efce6d72109b676ac38a9c6aacb5034cc",
+    "parallel_test_build.py": null,
+    "build_pipelines.py": null,
+    "build_resources.py": null,
+    "build_processes.py": null
+  },
+  "configuredParallelResources": null,
+  "environments": {
+    "test": {
+      "releaseTag": "2026-12-07-22-02-52",
+      "backendHealth": {
+        "status": "UP"
+      },
+      "frontendHttpStatus": 200
+    },
+    "prod": {
+      "releaseTag": "2026-12-07-22-02-52",
+      "backendHealth": {
+        "status": "UP"
+      },
+      "frontendHttpStatus": 200
+    }
+  },
+  "availableMemoryMiB": 11083,
+  "cpuCount": 28
+}

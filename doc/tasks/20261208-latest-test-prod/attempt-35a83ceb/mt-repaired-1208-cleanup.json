@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "path": "C:\\SpugHandoff\\release\\mt-repaired-1208",
+  "commit": "f064d37bd3a7ef94ab9ccac88934b2207db15b33",
+  "verifiedTrackedFiles": 6219,
+  "gitRemovalExitCode": 0,
+  "residualRemoved": false,
+  "ownershipVerified": true,
+  "generatedLinksDetached": 0,
+  "registeredAfter": false,
+  "physicalPathExists": false,
+  "producedNewCommits": false,
+  "removalOperation": {
+    "token": "a27ee9b72e294b64bf78287c04213bc5",
+    "repo": "C:\\Users\\D01021\\Documents\\ChatGPT\\Maintance",
+    "path": "C:\\SpugHandoff\\release\\mt-repaired-1208",
+    "commit": "f064d37bd3a7ef94ab9ccac88934b2207db15b33",
+    "requestFile": "C:\\SpugHandoff\\release\\.cleanup-operations\\a27ee9b72e294b64bf78287c04213bc5.json",
+    "pid": 71464,
+    "createTime": 1796748151.153129
+  }
+}

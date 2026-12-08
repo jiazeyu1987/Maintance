@@ -1,0 +1,33 @@
+{
+  "base": "2db8d911961834daf930e15caf1178b378516d58",
+  "files": [
+    {
+      "path": "ops/spug/release-center/intruoyi_executor.py",
+      "exactMatch": true,
+      "normalizedMatch": true,
+      "actualSha256": "b5e4a9815cb911f6fbf13937a92e9aa254ed1aa4ccf7cdfcbc6789b0e9b39fe8",
+      "baseSha256": "b5e4a9815cb911f6fbf13937a92e9aa254ed1aa4ccf7cdfcbc6789b0e9b39fe8"
+    },
+    {
+      "path": "ops/spug/release-center/intruoyi_runtime.py",
+      "exactMatch": true,
+      "normalizedMatch": true,
+      "actualSha256": "849528dc73f407e1bf720fdeb1bd744f1f216d5535a9e13e496bead1e688de0b",
+      "baseSha256": "849528dc73f407e1bf720fdeb1bd744f1f216d5535a9e13e496bead1e688de0b"
+    },
+    {
+      "path": "ops/spug/release-center/intruoyi_runtime_agent.py",
+      "exactMatch": true,
+      "normalizedMatch": true,
+      "actualSha256": "de43cdce71b5d8de76ff5b0e5181320158a28811979820585d5395c36891942d",
+      "baseSha256": "de43cdce71b5d8de76ff5b0e5181320158a28811979820585d5395c36891942d"
+    },
+    {
+      "path": "ops/spug/release-center/intruoyi_remote.py",
+      "exactMatch": true,
+      "normalizedMatch": true,
+      "actualSha256": "3e324011bbe5358e298ae165d7ffbd35983085456b8ab72383822f2b48b9953d",
+      "baseSha256": "3e324011bbe5358e298ae165d7ffbd35983085456b8ab72383822f2b48b9953d"
+    }
+  ]
+}

@@ -1001,3 +1001,12 @@ Codex 只有在以下条件同时成立时，才能判定完整发布完成：
 - Evidence: doc/tasks/20261128-sync-test-prod-release/execution-log.md；源项目 docs/tasks/20261130-route-snapshot-prospective/handoff.md。
 
 阶段必查：来源推送后冻结提交；独立构建生成新包；目标 preflight 实查结构；停写后迁移与终态合同；开服前后持续合同与真实页面。推荐验证：python -X utf8 -B -m unittest test_route_prospective_handler.ProspectiveAdmissionTests test_route_snapshot_handler test_migration_successor_chain test_database_contract_gate；设置 APP_CHECKOUT 为已确认提交所在仓库后，在维护隔离工作区运行 check_route_prospective_mysql.py（只消费 git show HEAD，不读脏输入）。Fail Fast 按上述 Blocker。必须记录源/维护提交、真实测试结果、迁移计划、新包标识、原失败及历史保留证据。
+
+# 已登记运维事件与历史技术核销门禁（2026-12-09）
+- Trigger：MySQL事件造成发布schema差异；register-targets遇到已技术复核的旧失败。
+- Preflight check：按[正式合同](../ops/spug/release-center/registered-operational-events.md)核完整元数据、用户授权、目标身份、candidate、同包源schema、零APPLY、至少operationTimeout+600秒余量。历史复核必须同包同环境、后于原失败、成功且reconcilesJobIds/reconciledBy双向一致，原部署版本和升级检查通过、仅登录失败。
+- Blocker：任一合同字段、事件执行/状态、业务schema或复核绑定不符；未知活动任务或安装来源；剩余窗口不足。
+- Verification：隔离worktree运行`python -X utf8 -B -m unittest test_registered_operational_events test_operational_event_workflow test_registered_technical_resolution test_target_registration test_technical_verification test_direct_release test_database_contract_gate test_source_binding_entry`及受影响回归。实际SSH/MySQL只读核验后，按空闲/备份/原子替换/ACL安装；官方登记生成新回执，再预检、停写、部署、开放前逐次精确复核事件和全结构。
+- Forbidden action：不修改SQLite、旧失败、同包测试证明或原包；不停止全局event_scheduler、不把历史复核当当前发布通过、不用源码测试代替实装依赖核验。
+- Evidence：固定两个提交/实际文件SHA、安装前后PID和历史hash、原拒绝记录、新登记/发布编号及完整事件保全回执。
+阶段必查：登记前确认真实核销链；停写前窗口及新鲜排空；开放前原candidate事件回执；最终核时区、事件、版本与原调度。Fail Fast保留原件，不自动重派失败部署；必须记录各阶段时间、运行身份和剩余责任。

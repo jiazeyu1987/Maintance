@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "commit": "219577b0d7d4d7b7801c551ed4922612d3263461",
+  "modules": [
+    "test_registered_operational_events",
+    "test_operational_event_workflow",
+    "test_direct_release",
+    "test_intruoyi_runtime",
+    "test_technical_verification",
+    "test_release_precheck",
+    "test_registered_backend_network",
+    "test_source_runtime",
+    "test_source_binding_entry",
+    "test_database_contract_gate",
+    "test_resume_test_tail",
+    "test_three_server_schema",
+    "test_pending_opening_entry",
+    "test_runtime_metadata_entry",
+    "test_target_registration"
+  ],
+  "tests": 184,
+  "exitCode": 0,
+  "skipped": false
+}

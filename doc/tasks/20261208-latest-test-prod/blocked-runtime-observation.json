@@ -1,0 +1,33 @@
+{
+  "observedAt": "2026-12-08T07:05:28.440030+00:00",
+  "activeJobs": [],
+  "ownedJobs": [
+    {
+      "id": "JOB-da5f5a72b2",
+      "action": "check-prerequisites",
+      "status": "failed",
+      "releaseTag": null,
+      "currentStep": "\u5907\u7528\u670d\uff1a\u53d1\u5e03\u7a7a\u95f4\u4e0e\u8d44\u6e90\u524d\u7f6e\u6761\u4ef6"
+    }
+  ],
+  "targets": [
+    {
+      "environment": "test",
+      "releaseTag": "2026-12-07-22-02-52",
+      "backendHealth": "UP",
+      "frontendHttpStatus": 200,
+      "maintenance": false,
+      "runtimeOpeningPending": false,
+      "backupSourceBindingPending": false
+    },
+    {
+      "environment": "prod",
+      "releaseTag": "2026-12-07-22-02-52",
+      "backendHealth": "UP",
+      "frontendHttpStatus": 200,
+      "maintenance": false,
+      "runtimeOpeningPending": false,
+      "backupSourceBindingPending": false
+    }
+  ]
+}

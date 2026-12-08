@@ -1,0 +1,19 @@
+{
+  "commit": "589e9918a405c8fbc41d1d0363a4aab3c62c6a7e",
+  "previousCommit": "a1f3084c909b9da07714b79c53cd37b49d7b7e95",
+  "maintenanceCommit": "f064d37bd3a7ef94ab9ccac88934b2207db15b33",
+  "worktrees": [
+    {
+      "path": "C:\\SpugHandoff\\release\\app-repaired-1208",
+      "commit": "589e9918a405c8fbc41d1d0363a4aab3c62c6a7e",
+      "initialClean": true,
+      "producedNewCommits": false
+    },
+    {
+      "path": "C:\\SpugHandoff\\release\\mt-repaired-1208",
+      "commit": "f064d37bd3a7ef94ab9ccac88934b2207db15b33",
+      "initialClean": true,
+      "producedNewCommits": false
+    }
+  ]
+}

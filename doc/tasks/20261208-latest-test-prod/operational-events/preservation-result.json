@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "releaseTag": "2026-12-08-19-27-35",
+  "eventName": "intruoyi_erp_plan166_enable_20261209_0500",
+  "eventMetadataSha256": "a679e5c1e99795c928e55d1667db285f80f74732c5846886f4d22d6e21155ba0",
+  "eventUnchanged": true,
+  "timezone": "Asia/Shanghai",
+  "schemaSha256": "95794bdbddb09877229c97911b102a8dbe4e616a96c8358830bae2701439d266",
+  "contractSha256": "0b6dff095a7c55e867a170b9599b7af57c7ac0345783ccbe4f5fae908e105713"
+}

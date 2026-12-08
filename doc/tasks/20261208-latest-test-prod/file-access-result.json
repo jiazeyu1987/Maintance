@@ -1,0 +1,28 @@
+{
+  "commit": "a1f3084c909b9da07714b79c53cd37b49d7b7e95",
+  "command": [
+    "C:/Users/D01021/AppData/Local/Programs/JavaMaven/apache-maven-3.9.12/bin/mvn.cmd",
+    "-B",
+    "-ntp",
+    "-f",
+    "C:\\SpugHandoff\\release\\app-latest-1208\\IntRuoyiBackend\\pom.xml",
+    "-pl",
+    "yudao-module-dcc,yudao-module-infra",
+    "-am",
+    "-Dtest=DccOnlineFilePreviewServiceTest,DccOnlineFilePreviewReadingSessionServiceTest,DccOnlineFilePreviewControllerTest,DccControlledFilePreviewProtectionTest,DccControlledFilePreviewDownloadApiTest,DccBusinessFileAccessProviderTest,DccBusinessFileAccessProviderContextTest,BusinessFileAccessServiceTest",
+    "-Dsurefire.failIfNoSpecifiedTests=false",
+    "test"
+  ],
+  "exitCode": 1,
+  "tests": [
+    {
+      "name": "BusinessFileAccessServiceTest",
+      "tests": 10,
+      "failures": 7,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "status": "BLOCKED",
+  "logSha256": "5a152dbaf185397d7e8b61d1de2e46010fdeae200b6d324a31bf87e149d702a5"
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "path": "scheduler-control.cjs",
+    "sha256": "839577877350331023a31c327cfd3299eb854e1b9536c080a519b8de978e5afc"
+  },
+  {
+    "path": "drain-poll.py",
+    "sha256": "b2de86c9f1db55cef4249b66f12c581af43706f822255609ce87f3094d2032cc"
+  },
+  {
+    "path": "pages-test/menu-page-check.cjs",
+    "sha256": "3d0fdbdc78906a5a470381ab0ac86ed9bb98a61a5939842e83917cc8627e29d1"
+  },
+  {
+    "path": "prod/scheduler-control.cjs",
+    "sha256": "39726d616ba1cbdbc1b14b375f9af2b341c46976c382411ee713fab599b294fa"
+  },
+  {
+    "path": "prod/drain-poll.py",
+    "sha256": "3a4be4cf045c8203c5976fe50cb95a694108fad79428f9aa9138675da16ac7ce"
+  },
+  {
+    "path": "prod/pages-prod-acceptance/menu-page-check.cjs",
+    "sha256": "d88463994c9312205d4d422bf59dd460b99e805c40104d89403aa4c482a9ff6c"
+  }
+]

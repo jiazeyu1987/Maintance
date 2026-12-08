@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "releaseTag": "2026-12-08-19-27-35",
+  "mutations": false,
+  "eventNames": [
+    "intruoyi_erp_plan166_enable_20261209_0500"
+  ],
+  "fullSchemaSha256": "95794bdbddb09877229c97911b102a8dbe4e616a96c8358830bae2701439d266",
+  "applicationSchemaSha256": "7ab89a238ee0c8b4cd29303bba76f94c68c72201dc34cee6d16ce1adaa4c3da4",
+  "contractSha256": "0b6dff095a7c55e867a170b9599b7af57c7ac0345783ccbe4f5fae908e105713",
+  "applyCount": 0,
+  "releaseNotAfter": "2026-12-09T04:00:00+08:00",
+  "sourceSchemaSha256": "7ab89a238ee0c8b4cd29303bba76f94c68c72201dc34cee6d16ce1adaa4c3da4",
+  "observations": "Actual SSH/MySQL metadata and complete Runtime.observe transport verified; no deployment implied"
+}

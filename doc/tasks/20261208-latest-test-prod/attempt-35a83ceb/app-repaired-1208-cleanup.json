@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "path": "C:\\SpugHandoff\\release\\app-repaired-1208",
+  "commit": "35a83ceba64528fa967a1bad10fc396153387783",
+  "verifiedTrackedFiles": 0,
+  "gitRemovalExitCode": 0,
+  "residualRemoved": false,
+  "ownershipVerified": true,
+  "generatedLinksDetached": 0,
+  "registeredAfter": false,
+  "physicalPathExists": false,
+  "producedNewCommits": false,
+  "removalOperation": {
+    "token": "a07a6d400e134aabbd91ea564bf22958",
+    "repo": "C:\\Users\\D01021\\Documents\\ChatGPT\\IntRuoyi",
+    "path": "C:\\SpugHandoff\\release\\app-repaired-1208",
+    "commit": "35a83ceba64528fa967a1bad10fc396153387783",
+    "requestFile": "C:\\SpugHandoff\\release\\.cleanup-operations\\a07a6d400e134aabbd91ea564bf22958.json",
+    "pid": 9168,
+    "createTime": 1796749929.7918615
+  }
+}

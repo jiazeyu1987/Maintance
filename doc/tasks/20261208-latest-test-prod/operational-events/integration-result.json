@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "commit": "f72ca86468cf490053f69dfba70efad5a66f791a",
+  "preservedDirtyFiles": 10130,
+  "files": [
+    "ops/spug/release-center/intruoyi_executor.py",
+    "ops/spug/release-center/intruoyi_remote.py",
+    "ops/spug/release-center/intruoyi_runtime.py",
+    "ops/spug/release-center/intruoyi_runtime_agent.py",
+    "ops/spug/release-center/registered-operational-events.md",
+    "ops/spug/release-center/registered_operational_events.py",
+    "ops/spug/release-center/test_operational_event_workflow.py",
+    "ops/spug/release-center/test_registered_operational_events.py",
+    "ops/spug/release-center/test_source_binding_entry.py"
+  ]
+}

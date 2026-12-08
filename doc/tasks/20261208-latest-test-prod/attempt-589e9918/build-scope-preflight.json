@@ -1,0 +1,92 @@
+{
+  "status": "PASS",
+  "scope": [
+    "test",
+    "prod"
+  ],
+  "commit": "589e9918a405c8fbc41d1d0363a4aab3c62c6a7e",
+  "originalJob": "JOB-66d73c8cf1",
+  "originalStatus": "failed",
+  "passedChecks": [
+    "source",
+    "local-storage",
+    "tool-java",
+    "tool-mvn.cmd",
+    "tool-node",
+    "tool-pnpm.cmd",
+    "docker",
+    "base-images",
+    "nas",
+    "workflow",
+    "transport-tools",
+    "test-ssh",
+    "test-health",
+    "test-storage",
+    "test-writers",
+    "test-recovery",
+    "test-startup",
+    "test-acceptance",
+    "prod-ssh",
+    "prod-health",
+    "prod-storage",
+    "prod-writers",
+    "prod-recovery",
+    "prod-startup",
+    "prod-acceptance"
+  ],
+  "docker": {
+    "id": "docker",
+    "label": "\u672c\u673a Docker \u5f15\u64ce",
+    "status": "passed",
+    "startedAt": "2026-12-08-18-33-09",
+    "detail": "\u68c0\u67e5\u901a\u8fc7",
+    "evidence": {
+      "executable": "C:\\Users\\D01021\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.EXE",
+      "commandCompleted": true
+    },
+    "finishedAt": "2026-12-08-18-33-15"
+  },
+  "baseImages": {
+    "id": "base-images",
+    "label": "\u672c\u5730\u524d\u540e\u7aef\u57fa\u7840\u955c\u50cf",
+    "status": "passed",
+    "startedAt": "2026-12-08-18-33-16",
+    "detail": "\u68c0\u67e5\u901a\u8fc7",
+    "evidence": {
+      "backend": "sha256:b4f7d85f325665c3b372379e6d352c3c8be2d3a08add68ac0dc151f720160be7",
+      "frontend": "sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10"
+    },
+    "finishedAt": "2026-12-08-18-33-18"
+  },
+  "excludedChecks": [
+    {
+      "id": "backup-ssh",
+      "status": "failed"
+    },
+    {
+      "id": "backup-health",
+      "status": "blocked"
+    },
+    {
+      "id": "backup-storage",
+      "status": "failed"
+    },
+    {
+      "id": "backup-writers",
+      "status": "failed"
+    },
+    {
+      "id": "backup-recovery",
+      "status": "failed"
+    },
+    {
+      "id": "backup-startup",
+      "status": "passed"
+    },
+    {
+      "id": "backup-acceptance",
+      "status": "failed"
+    }
+  ],
+  "rationale": "User requested test and production only. Audit-server live deployment readiness remains failed and unapproved. Build uses the existing registered audit ledger for immutable history validation; no audit-server operation or baseline rewrite is permitted."
+}

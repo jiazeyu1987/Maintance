@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "authenticated": true,
+  "authenticationResponseObserved": true,
+  "authenticatedShellVisible": true,
+  "authenticatedUserId": 1,
+  "landedUrl": "http://172.30.30.57:8081/user/profile",
+  "binding": {
+    "jobId": "diagnostic-original-JOB-10fcab93ee",
+    "gitCommit": "35a83ceba64528fa967a1bad10fc396153387783"
+  },
+  "evidencePath": "C:\\SpugHandoff\\release\\private\\final-test-prod-20261208\\gxp-login-recheck\\release-login-5b07ad6da3b24a86857479b8a753301d.json",
+  "screenshotPath": "C:\\SpugHandoff\\release\\private\\final-test-prod-20261208\\gxp-login-recheck\\release-login-5b07ad6da3b24a86857479b8a753301d.png",
+  "gxpAuditMode": "DEVELOPMENT_DISABLED",
+  "runtimeGxpAuditMode": "DEVELOPMENT_DISABLED",
+  "auditEnabled": false,
+  "pendingRestart": false
+}

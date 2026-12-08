@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "executorPid": 66224,
+  "jobs": 633,
+  "targets": [
+    {
+      "environment": "test",
+      "releaseTag": "2026-12-07-22-02-52",
+      "backendHealth": "UP",
+      "frontendHttpStatus": 200,
+      "maintenance": false,
+      "schemaSha256": "7ab89a238ee0c8b4cd29303bba76f94c68c72201dc34cee6d16ce1adaa4c3da4",
+      "fingerprint": "fb14b7f4d97c5a77b9ad0eba354620ebcf77a4e5a3aa65254e42d6f82b1544f2",
+      "ledgerRecords": 898
+    },
+    {
+      "environment": "prod",
+      "releaseTag": "2026-12-07-22-02-52",
+      "backendHealth": "UP",
+      "frontendHttpStatus": 200,
+      "maintenance": false,
+      "schemaSha256": "95794bdbddb09877229c97911b102a8dbe4e616a96c8358830bae2701439d266",
+      "fingerprint": "951de1ab59936f52e3881cbcd0b3645606852121ac9def8be6b23fbdb4d09759",
+      "ledgerRecords": 893
+    }
+  ]
+}

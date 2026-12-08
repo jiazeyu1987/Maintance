@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "path": "C:\\SpugHandoff\\release\\mt-events-install-1208",
+  "commit": "af5664b9743a73efe09e0342db68b3e3ff0587ac",
+  "verifiedTrackedFiles": 6178,
+  "gitRemovalExitCode": 0,
+  "residualRemoved": false,
+  "ownershipVerified": true,
+  "generatedLinksDetached": 0,
+  "registeredAfter": false,
+  "physicalPathExists": false,
+  "removalOperation": {
+    "token": "aeececd103864fe8acdf651cc83dfc01",
+    "repo": "C:\\Users\\D01021\\Documents\\ChatGPT\\Maintance",
+    "path": "C:\\SpugHandoff\\release\\mt-events-install-1208",
+    "commit": "af5664b9743a73efe09e0342db68b3e3ff0587ac",
+    "requestFile": "C:\\SpugHandoff\\release\\.cleanup-operations\\aeececd103864fe8acdf651cc83dfc01.json",
+    "pid": 46428,
+    "createTime": 1796747476.6887426
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "status": "installed",
+  "commit": "af5664b9743a73efe09e0342db68b3e3ff0587ac",
+  "originalPid": 21028,
+  "originalCreated": 1796744901.0144734,
+  "activeJobs": 0,
+  "jobs": 641,
+  "packages": 75,
+  "historySha256": "6c25666766891517ec2d832d5ee7b470d29ffeba40c5842fb9f3d3231d0db955",
+  "targetFiles": [
+    "ops/spug/release-center/intruoyi_executor.py"
+  ],
+  "candidateSha256": {
+    "ops/spug/release-center/intruoyi_executor.py": "b4429d657d91130252086f7c8f381bb50ca04b8c280899fdbc0dc823c9e15145"
+  },
+  "contractSha256": "0b6dff095a7c55e867a170b9599b7af57c7ac0345783ccbe4f5fae908e105713",
+  "originalBundleManifestSha256": "be16c4b8367eca9799aa15496803c7465764577dc991970028cc2a661ebb066b",
+  "configurationSha256": "d795a4458ba71cb8b6f0f9888e9b20cfc44ff4aad18a2caff53db9c41199fe76",
+  "configurationChanged": false,
+  "stateMigration": false,
+  "backupFrequencyChanged": false,
+  "pinnedFiles": 553,
+  "newPid": 62800,
+  "newCreated": 1796745722.7551324,
+  "historyPreserved": true,
+  "configurationPreservedExceptApprovedContract": true,
+  "stableSource": "C:\\SpugHandoff\\release\\source",
+  "schemaVersion": 2,
+  "unrelatedSourcePinsPreserved": true,
+  "identityHttp": 200
+}

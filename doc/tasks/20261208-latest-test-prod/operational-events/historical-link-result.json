@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "mutations": false,
+  "proof": {
+    "failedJobId": "JOB-78497d264b",
+    "reconciledBy": "JOB-974b9f97d6",
+    "releaseTag": "2026-12-02-09-24-50",
+    "environment": "prod",
+    "packageSha256": "5a23f00b2db15daa399f3bf3973234af08426cecaac87c99742fddcbe107c2f7"
+  }
+}

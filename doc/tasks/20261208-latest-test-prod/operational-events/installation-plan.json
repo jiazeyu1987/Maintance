@@ -1,0 +1,31 @@
+{
+  "status": "preflight-passed",
+  "commit": "219577b0d7d4d7b7801c551ed4922612d3263461",
+  "originalPid": 66224,
+  "originalCreated": 1796635286.079358,
+  "activeJobs": 0,
+  "jobs": 641,
+  "packages": 75,
+  "historySha256": "6c25666766891517ec2d832d5ee7b470d29ffeba40c5842fb9f3d3231d0db955",
+  "targetFiles": [
+    "ops/spug/release-center/intruoyi_executor.py",
+    "ops/spug/release-center/intruoyi_runtime.py",
+    "ops/spug/release-center/intruoyi_runtime_agent.py",
+    "ops/spug/release-center/intruoyi_remote.py",
+    "ops/spug/release-center/registered_operational_events.py"
+  ],
+  "candidateSha256": {
+    "ops/spug/release-center/intruoyi_executor.py": "99cdfba390c327fe6b7beac9ad1118f58611e36a16473ff2fe76f98d905c3dae",
+    "ops/spug/release-center/intruoyi_runtime.py": "23eadd40a0a9c0c8135b267c8e3b27176d8b23d2fb40a7e68cbe08bae6823ed2",
+    "ops/spug/release-center/intruoyi_runtime_agent.py": "ebf64b5306f00f28d4e6897610bf06543570853a31dd0d0a2b9ded2a89e9ca99",
+    "ops/spug/release-center/intruoyi_remote.py": "0faa197afe77b758f0c290e3df52ed2fd29125d898b6dec82ef26d3acefe0f66",
+    "ops/spug/release-center/registered_operational_events.py": "756eadd407981edd6c011e031d0c9dfda2456664af76a4f9d1d8a00e7ad34d77"
+  },
+  "contractSha256": "0b6dff095a7c55e867a170b9599b7af57c7ac0345783ccbe4f5fae908e105713",
+  "originalBundleManifestSha256": "be16c4b8367eca9799aa15496803c7465764577dc991970028cc2a661ebb066b",
+  "configurationSha256": "d7195617976aed3c7f508964d9a33a568e30b1d5e2e72f2f74a3ae60f18295cd",
+  "configurationChanged": true,
+  "stateMigration": false,
+  "backupFrequencyChanged": false,
+  "pinnedFiles": 552
+}

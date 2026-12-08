@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "commit": "e4f5acd765b21a67d43210f747176ef4e8d9a370",
+  "preservedDirtyFiles": 10144,
+  "files": [
+    "ops/spug/release-center/intruoyi_executor.py",
+    "ops/spug/release-center/test_registered_technical_resolution.py"
+  ]
+}

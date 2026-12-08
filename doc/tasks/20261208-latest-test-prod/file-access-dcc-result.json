@@ -1,0 +1,70 @@
+{
+  "commit": "a1f3084c909b9da07714b79c53cd37b49d7b7e95",
+  "command": [
+    "C:/Users/D01021/AppData/Local/Programs/JavaMaven/apache-maven-3.9.12/bin/mvn.cmd",
+    "-B",
+    "-ntp",
+    "-f",
+    "C:\\SpugHandoff\\release\\app-latest-1208\\IntRuoyiBackend\\pom.xml",
+    "-pl",
+    "yudao-module-dcc,yudao-module-infra",
+    "-am",
+    "-Dtest=DccOnlineFilePreviewServiceTest,DccOnlineFilePreviewReadingSessionServiceTest,DccOnlineFilePreviewControllerTest,DccControlledFilePreviewProtectionTest,DccControlledFilePreviewDownloadApiTest,DccBusinessFileAccessProviderTest,DccBusinessFileAccessProviderContextTest",
+    "-Dsurefire.failIfNoSpecifiedTests=false",
+    "test"
+  ],
+  "exitCode": 1,
+  "tests": [
+    {
+      "name": "DccOnlineFilePreviewServiceTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "DccOnlineFilePreviewReadingSessionServiceTest",
+      "tests": 49,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "DccOnlineFilePreviewControllerTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "DccControlledFilePreviewProtectionTest",
+      "tests": 8,
+      "failures": 6,
+      "errors": 2,
+      "skipped": 0
+    },
+    {
+      "name": "DccControlledFilePreviewDownloadApiTest",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "DccBusinessFileAccessProviderTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "DccBusinessFileAccessProviderContextTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "status": "BLOCKED",
+  "logSha256": "08ceb6b8cc0a71fabb5911872ac1a14dd0f49287fbce072fdaeddaff5c184d6f"
+}

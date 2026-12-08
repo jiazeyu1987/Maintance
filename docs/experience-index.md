@@ -397,3 +397,12 @@
 - 后端多网络 / ERP出口 / Docker IP不唯一 / acceptanceNetwork：docs/release-agent-checklist.md 的后端附加出口网络发布门禁。只使用登记网并保留附加网络。
 
 - 路线快照前瞻 / prospective / SOP_BINDING_MISSING / Unreviewed route snapshot supersession：docs/release-agent-checklist.md#路线历史快照前瞻后继门禁。固定后继及持续合同，历史保留与实际消费校验分离，不补数据或忽略未知后继。
+
+# 已授权数据库事件与发布起点登记（2026-12-09）
+关键词：MySQL EVENT、ERP定时启用、结构指纹差异、registeredOperationalEvents、reconciledBy、旧技术登录失败阻断登记。入口：[精确运维事件发布合同](../ops/spug/release-center/registered-operational-events.md)，执行入口：[发布检查表](release-agent-checklist.md)。
+- Trigger：用户明确要求保留既有数据库事件，或登记现状被已完成技术复核的历史失败阻断。
+- Preflight check：核用户授权、全量对象和事件元数据、同包测试源、零APPLY、执行窗口；历史失败核同包同环境的双向正式复核关联。
+- Blocker：未知差异、非零迁移、窗口不足、登记缺失或漂移、复核证据缺失/跨包/跨环境/失败。
+- Verification：原失败保留；事件完整hash与完整结构保持，剥离精确登记事件后的应用结构等于同包测试结构；实际SSH观察、186项相关回归和正式发布验收分别记录。
+- Forbidden action：不删除/禁用/提前执行事件，不按名称泛忽略，不改包或SQLite伪造核销，不以单元通过代替服务器验收。
+- Evidence：doc/tasks/20261208-latest-test-prod/operational-events/，私密完整事件和安装原件只留受保护目录。

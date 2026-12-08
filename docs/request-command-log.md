@@ -6471,3 +6471,15 @@ Runtime clarification: user asked whether agent can start it directly. Checked e
 2026-12-08 parallel-build-pipelines：用户同意并行优化建议。独立worktree实现前后端编译及各自镜像流水，统一验证封包；增加显式资源预算、单镜像名额、线程/子进程合流和分支状态展示。24模块366项Python及三组UI合同PASS；下一步按既有授权合入int_main并复验清理。本轮无真实构建、安装或服务器操作；证据doc/tasks/20261208-parallel-build-pipelines/。
 
 2026-12-08 parallel-build-pipelines收口：实现028c6398已合入int_main；融合后同提交在隔离工作区137项及三组UI回归PASS。正式清理核6215个受控文件、Git登记与物理路径均删除；最终completed。原主工作区无关改动保持；未更新运行执行器、未操作服务器，真实提速尚待另行授权安装后的构建计时。
+
+2026-12-08 latest-test-prod：用户激活最新IntRuoyi测试服发布后同包晋级正式服目标。代理fetch确认a1f3084c9，当前执行器空闲且新并行模块未安装；保留现有主工作区修改，创建专属候选worktree并核两服起点。任务doc/tasks/20261208-latest-test-prod/；尚未服务器写入。
+
+2026-12-08 最新代码测试到正式发布续办：原后端会话91720失败，3类14项error；补充文件访问10项7失败，DCC96项8失败。完工审计字段写读合同及测试依赖问题已定位，详见doc/tasks/20261208-latest-test-prod/verification-blockers.md。再次代理fetch仍a1f3084c9；两服只读复核旧版本UP/200，无活动发布任务，本轮未构建或部署，工作区保留。
+
+2026-12-08 用户通知IntRuoyi修复并要求更新后发布测试及正式：代理同步589e9918；按“先提交修复”授权提交两项测试合同修复并融合35a83ceb。目标隔离验证后端59类1177项、前端218项、965迁移门禁PASS，主线快进并保留并发修改。首次构建JOB-10fcab93ee在真实登录门禁失败，无tag和远端副作用；两服真实登录及原GxP验证恢复后重试JOB-d1f61d882d，目标tag 2026-12-08-19-16-10。证据doc/tasks/20261208-latest-test-prod/attempt-35a83ceb/，部署尚待后续门禁。
+# 2026-12-08 发布接续：正式起点差异调查
+
+用户要求更新IntRuoyi并发布测试及正式。版本2026-12-08-19-27-35已完成测试发布、mark-tested与原八项调度恢复；正式预检JOB-10152f0488因schema基线不同失败，未执行正式部署。通过真实前端恢复正式原七项调度；只读比对确认唯一结构差异是次日05:00启用ERP计划的MySQL事件，另有任务前后端容器重建/运行配置指纹差异。已询问事件授权来源；保持原包、原失败、原生产运行态，未覆盖登记。详细证据见doc/tasks/20261208-latest-test-prod/attempt-35a83ceb/execution-log.md，秘密仅在受保护路径。
+
+
+2026-12-09 latest-test-prod完成：用户确认保留ERP计划后，以精确事件合同和历史正式复核关联修复继续同包发布；两树186项回归、实装原子/ACL/历史保持核验PASS。测试与正式2026-12-08-19-27-35均验收开放、原调度恢复，Asia/Shanghai和05:00 ERP事件逐字段保持；本任务工作区全部清理，槽位释放、稳定入口PASS。最终记录doc/tasks/20261208-latest-test-prod/，不含私密原件。

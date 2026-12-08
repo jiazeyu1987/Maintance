@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "exitCode": 0,
+  "elapsedSeconds": 56.23400000017136,
+  "timeoutSeconds": 120,
+  "command": [
+    "C:\\Users\\D01021\\Documents\\spug-handoff-work-20261030\\runtime\\Python312-3.12.14\\python.exe",
+    "C:\\SpugHandoff\\release\\build\\2026-12-08-19-16-10\\scripts\\preflight\\check-menu-migrations.py",
+    "--repo",
+    "C:\\SpugHandoff\\release\\build\\2026-12-08-19-16-10",
+    "--packaged-sql",
+    "C:\\SpugHandoff\\release\\state\\packages\\2026-12-08-19-16-10\\packaged-sql-inputs.json"
+  ]
+}
