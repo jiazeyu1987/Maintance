@@ -6463,3 +6463,5 @@ Runtime clarification: user asked whether agent can start it directly. Checked e
 
 2026-12-07修复候选b711b76a验证：前端482项和后端911项全部通过，无失败/错误/跳过；965项迁移登记和test/prod构建条件通过。已按持续发布授权提交唯一构建JOB-4435fff518，原失败证据保持，尚未部署。
 - evening-test-prod-completed: 提交b711b76a329bf79ea66d79e85c1ee404ad573c09封存为2026-12-07-22-02-52，测试服验证后同包晋级正式服；两服运行身份、数据库合同、真实页面和原调度恢复通过。六份验证工作区及构建工作区已核验清理，控制台保持稳定路径，原失败证据保留；任务doc/tasks/20261207-evening-test-prod/。
+
+2026-12-08 parallel-test-preparation：用户授权合并主分支并验证。实现a87cf792已合入int_main；联合301项、真实服务恢复28项、合并后104项及UI回归通过。旧测试时钟/生命周期阻塞已修复，worktree与自有Docker资源已清理；未安装或发布。证据doc/tasks/20261207-parallel-test-preparation/。

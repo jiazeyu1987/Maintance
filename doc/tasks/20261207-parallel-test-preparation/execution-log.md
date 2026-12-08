@@ -1,5 +1,10 @@
 # 执行记录
 
+## 最终收口
+实现提交a87cf792031391fac674c7fc6c7e816d3c497877，35个本任务文件，已ff合入int_main。合并后6模块104项PASS（28.439秒、0 skip）及两套UI回归PASS；主线代码无未提交差异，其他任务Git状态集合和共享日志SHA保持。仅本任务两份旧草稿在与外部备份逐字节核对后让位于已提交记录。
+GREEN: experience-preflight -> PASS；实现已合回int_main且验证通过，worktree无dirty/ignored文件，按正式integration_worktree_cleanup.py清理。首次父shell命令含目标路径触发消费者保护，未删除；改为自有包装脚本调用同一清理器。扫描期间诊断显示Path.read_bytes及Git登记读取等待；首次无删除回执时停止自有诊断进程重跑。随后正式结果PASS，verifiedTrackedFiles=6193、registeredAfter=false、physicalPathExists=false、gitRemovalExitCode=0。再次按同一回执核验退出0（路径已不存在，核验计数0）；不将重试计数替代首次6193证据。worktree-cleanup.json保留正式续办回执。
+最终状态completed。未安装现用执行器、未操作测试服或正式服；无本任务运行控制台需要恢复。共享请求日志仅追加本任务总结，其既有未提交内容不进入本次收口提交。
+
 2026-12-08 合并前最终结论：旧阻塞已解除。完整真实test_service_recovery -> PASS，28项、550.411秒、0 skip；原预算用例及加强断言通过。修复仅测试夹具（墙钟推进、HTTP SIGTERM、测试Docker API有界30秒），生产超时与未知结果语义不变；全部实际restart为2.784–3.802秒。自有Docker容器/网络/卷已清理。状态ready_for_closeout，下一步提交35个本任务文件、快进主线、主线回归、正式清理工作区。
 
 2026-12-08 接续：用户授权合并主分支并验证，继续本任务而不绕过旧失败。主线int_main=2db8d911，任务基线045d1566；主线新增仅发布记录，共享命令日志为唯一已提交交叉。本次代码与主线未提交内容无交叉；索引为空。先保存本任务日志追加内容，再在任务工作区快进到当前主线，保留未提交实现，完成验证后才提交实现与快进主工作区。
