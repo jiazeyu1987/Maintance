@@ -1,0 +1,1 @@
+2026-12-08 parallel-build-pipelines：用户同意并行优化建议。独立worktree实现前后端编译及各自镜像流水，统一验证封包；增加显式资源预算、单镜像名额、线程/子进程合流和分支状态展示。24模块366项Python及三组UI合同PASS；下一步按既有授权合入int_main并复验清理。本轮无真实构建、安装或服务器操作；证据doc/tasks/20261208-parallel-build-pipelines/。

@@ -1,5 +1,7 @@
 # IntRuoyi Release Backup Restore Rules
 
+前后端本地构建使用[双分支流水与资源门禁](parallel-build-pipelines.md)：资源检查先于测试服准备，统一验证及封包保持，失败必须合流所有已启动任务。
+
 已封存构建包的工作区收尾采用独立状态，按[封存构建包与独立清理状态](release-agent-checklist.md#封存构建包与独立清理状态)执行。只有完整来源核验后、身份已持久绑定的正常删除pending可与后续部署重叠；不改变备份频率、恢复合同或最终任务完成条件。
 
 发布性能优化不改变备份频率或恢复责任合同。状态存储升级、候选容量预算及删除超时续办按 [发布状态增量存储与容量清理门禁](release-agent-checklist.md#发布状态增量存储与容量清理门禁) 执行。checkpoint 目标的 `recoveryCheckpointBudgetBytes` 是显式保守预留，不能代替实际空间检查、恢复点身份校验或真实恢复验证。

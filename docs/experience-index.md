@@ -1,5 +1,7 @@
 # 项目经验索引
 
+- 前后端流水并行 / buildPipelines / parallelBuildResources / 镜像名额 / 构建进程树：`docs/parallel-build-pipelines.md`。停写前显式资源准入，同版本双分支、单镜像名额；失败停止新阶段并合流全部线程与所属子进程，统一校验封包，运行意图与状态保存同锁。
+
 - 构建备份并行 / prepareTest / 提前停写 / testPreparation / 持久准备预约 / preparation-cancel-required：`docs/test-build-preparation.md`。单一构建owner并行两分支，准备后持续停写；完整绑定和两边成功才升级，未知保留，取消须证明无迁移且原服务恢复，不用通用关闭任务清除责任。
 
 - Playwright浏览器revision缺失 / chromium-headless-shell / CDN代理TLS失败 / 官方重定向 / NO_PROXY：`docs/release-build-preflight-lessons.md#playwright固定浏览器安装与分域代理门禁`。先核固定版本和原进程，按实际官方重定向验证逐域路线；仅进程级调整，整体安装退出0后重跑原失败用例，不换镜像或关闭TLS验证。

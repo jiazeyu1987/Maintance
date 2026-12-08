@@ -70,9 +70,11 @@ class TestPreparation:
             if build_error:
                 raise build_error
             raise ValueError('Requested test preparation was never started')
-        self.update(buildStatus='failed' if build_error else 'succeeded',
-                    **({'buildErrorType':type(build_error).__name__} if build_error else {}))
-        self.worker.join()  # Local build ownership cannot finish with an unowned remote child.
+        try:
+            self.update(buildStatus='failed' if build_error else 'succeeded',
+                        **({'buildErrorType':type(build_error).__name__} if build_error else {}))
+        finally:
+            self.worker.join()  # Persistence failure must not abandon the remote owner.
         failure = self.error or build_error
         if failure:
             if self.job['testPreparation']['status'] == 'not-started':
@@ -109,6 +111,6 @@ def build_with_preparation(executor, job, build_callable):
     failure = None
     try:
         build_callable(executor, job, preparation=preparation)
-    except Exception as error:
+    except BaseException as error:
         failure = error
     preparation.finish(failure)

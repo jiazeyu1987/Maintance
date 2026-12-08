@@ -97,10 +97,11 @@ class Executor:
             self.save()
 
     def step(self, job, name, effects=False):
-        job['currentStep'] = name
-        if effects:
-            job['effectsStarted'] = True
-        self.log(job, 'Step: ' + name)
+        with self.lock:
+            job['currentStep'] = name
+            if effects:
+                job['effectsStarted'] = True
+            self.log(job, 'Step: ' + name)
 
     def active_rehearsal(self, p):
         rows = [r for r in p.get('rehearsals', []) if r['id'] == p.get('activeRehearsal')]

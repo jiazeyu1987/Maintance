@@ -60,6 +60,8 @@ IntRuoyi 构建和“构建前检查”都读取所选完整提交的 Git 对象
 
 ## 2026-10-24 发布前置条件及状态存储
 
+IntRuoyi 本地前后端构建改为双分支流水，并使用一个共享镜像制作名额。安装前必须配置 `parallelBuildResources` 并包含新增构建模块，详见[资源配置、失败合流及验证门禁](../../../docs/parallel-build-pipelines.md)。缺失或不足在测试服停写前拒绝，不静默退回串行；本次源码修改不会自动改变已安装执行器。
+
 执行器状态使用 `state.sqlite3` 单行 JSON + SQLite WAL 事务，写入采用 FULL 同步。页面仍通过 `/state` 读取，不直接读取数据库文件。持久化失败会阻断页面成功状态和新任务，需调查并重启；不回退旧 JSON、不自动重跑发布。
 
 旧实例必须停掉该实例执行器，运行 `python state_store.py --migrate --root <stateDir>`，再启动新代码。迁移取得同一实例进程锁，逐值核对导入，原 `state.json` 原样保留为历史材料，不再更新。数据库已存在时拒绝重复迁移；损坏时明确失败，不读旧 JSON 代替。备份状态应使用 SQLite backup 接口，不能在 WAL 写入期间只复制主数据库文件。新空实例直接初始化 SQLite。

@@ -3,11 +3,45 @@ import unittest
 from unittest.mock import Mock, patch
 import subprocess
 import sys
+import threading
 
 from intruoyi_runtime import Runtime, RuntimeBlocked, RuntimeUncertain, package_identity
 
 
 class PreparationTransportTests(unittest.TestCase):
+    def test_operation_intent_waits_for_state_snapshot_lock(self):
+        lock = threading.RLock()
+        runtime = Runtime({'targets': {}}, operation_lock=lock)
+        job = {'id': 'JOB-0123456789'}
+        entered = threading.Event()
+        saved = threading.Event()
+        failures = []
+
+        def persist():
+            self.assertTrue(lock._is_owned())
+            saved.set()
+
+        def invoke():
+            runtime.operation_context.binding = (job, persist)
+            entered.set()
+            try:
+                runtime.call('test', 'prepare-test-build')
+            except Exception as error:
+                failures.append(error)
+
+        with patch.object(runtime, 'profile', side_effect=ValueError('transport boundary')):
+            with lock:
+                worker = threading.Thread(target=invoke)
+                worker.start()
+                self.assertTrue(entered.wait(2))
+                self.assertFalse(saved.wait(0.1))
+                self.assertNotIn('remoteOperations', job)
+            worker.join(2)
+        self.assertFalse(worker.is_alive())
+        self.assertTrue(saved.is_set())
+        self.assertEqual(len(job['remoteOperations']), 1)
+        self.assertEqual(str(failures[0]), 'transport boundary')
+
     def setUp(self):
         self.runtime = Runtime({'targets': {}})
         self.binding = dict(version='TestBuildPreparation/v1', buildJobId='JOB-0123456789',

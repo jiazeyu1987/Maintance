@@ -368,7 +368,7 @@ class _IntRuoyiExecutor(Executor):
         require(config.get('mysqlImage') == 'mysql:8.0.39', 'Pinned MySQL runtime required')
         super().__init__(config)
         self.track_local_processes = True
-        self.runtime = Runtime(config)
+        self.runtime = Runtime(config, operation_lock=self.lock)
         # An interrupted diagnostic has no deployment effects to reconcile.
         # Keep its failure visible and permit a fresh diagnostic; never mark it passed.
         for job in self.state['jobs']:

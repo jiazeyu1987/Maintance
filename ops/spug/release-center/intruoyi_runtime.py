@@ -469,9 +469,10 @@ def ssh_source_bytes(source):
 
 
 class Runtime:
-    def __init__(self, config):
+    def __init__(self, config, *, operation_lock=None):
         import threading
         self.operation_context = threading.local()
+        self.operation_lock = operation_lock if operation_lock is not None else threading.RLock()
         self.config = config
         require(isinstance(config.get('targets'), dict), 'Explicit registered targets required')
         self.targets = deepcopy(config['targets'])
@@ -514,8 +515,11 @@ class Runtime:
         if context and action != 'inspect-operation':
             job, persist = context
             operation = dict(operationId='OP-' + secrets.token_hex(10), env=env, action=action)
-            job.setdefault('remoteOperations', []).append(operation)
-            persist()
+            # Share the executor's state lock with local build workers: intent
+            # mutation and its durable snapshot are one critical section.
+            with self.operation_lock:
+                job.setdefault('remoteOperations', []).append(operation)
+                persist()
             arguments.update(operationId=operation['operationId'], workflowJobId=job['id'])
             binding = job.get('testPreparationBinding') if env == 'test' else None
             if binding:

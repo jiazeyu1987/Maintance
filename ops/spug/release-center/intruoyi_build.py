@@ -20,7 +20,10 @@ from build_artifact_guard import (validate_source_contract, validate_required_gx
                                   verify_backend_jar, validate_offline_cli_report, verify_backend_image)
 from build_worktree_cleanup import cleanup_build_worktree, CleanupPending
 from candidate_history import requires_candidate_history
-from build_stages import measured_stage, prepare_role_contexts
+from build_stages import prepare_role_context
+from build_pipelines import run_build_pipelines
+from build_resources import check_parallel_resources
+from build_processes import build_python, run_build_command
 
 MAINTENANCE_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(MAINTENANCE_ROOT))
@@ -35,16 +38,6 @@ def build_release_info(executor, worktree, tag, commit):
     require(changes, 'Frozen source commit has no release change notes')
     return dict(releaseTag=tag, sourceCommit=commit, builtAt=dt.datetime.now(dt.timezone.utc).isoformat(),
                 changeSet=dict(gitChanges=changes))
-
-
-def build_python(config):
-    if config.get('executionMode') == 'windows-service':
-        executable = config.get('pythonExecutable')
-        require(isinstance(executable, str) and Path(executable).is_file()
-                and Path(executable).name.lower() == 'python.exe',
-                'Windows service requires an explicit pythonExecutable pointing to python.exe; pythonservice.exe cannot run build scripts')
-        return executable
-    return sys.executable
 
 
 def check_local_space(executor, phase='build'):
@@ -96,7 +89,7 @@ def frontend_dependency_store(executor, frontend):
     return store
 
 
-def install_frontend(executor, job, pnpm, frontend, timeout=3600):
+def install_frontend(executor, job, pnpm, frontend, timeout=3600, env=None):
     """Keep dependency progress visible; full diagnostics stay outside the package."""
     store = frontend_dependency_store(executor, frontend)
     executor.log(job, 'Frontend dependency store: '+str(store)+'; hardlink import, integrity verification enabled')
@@ -109,37 +102,32 @@ def install_frontend(executor, job, pnpm, frontend, timeout=3600):
     last_progress = None
     reported = None
     with diagnostic.open('wb') as output, diagnostic.open('rb') as reader:
-        process = subprocess.Popen([pnpm, 'install', '--frozen-lockfile', '--reporter=append-only',
+        from build_processes import managed_build_process
+        with managed_build_process([pnpm, 'install', '--frozen-lockfile', '--reporter=append-only',
                                     '--store-dir', str(store), '--package-import-method=hardlink',
                                     '--verify-store-integrity=true'],
-                                   cwd=frontend, stdout=output, stderr=subprocess.STDOUT)
-        while True:
-            try:
-                code = process.wait(timeout=2)
-            except subprocess.TimeoutExpired:
-                code = None
-            for line in reader.readlines():
-                message = line.decode('utf-8', errors='replace').strip()
-                match = progress_pattern.match(message)
-                if match:
-                    last_progress = match.group(0)
-            now = time.monotonic()
-            if last_progress != reported and (now-last_report >= 15 or code is not None):
-                executor.log(job, 'Frontend dependencies: '+last_progress)
-                reported, last_report = last_progress, now
-            if code is not None:
-                require(code == 0, 'Frontend dependency installation failed ('+str(code)+'); private diagnostic: '+str(diagnostic))
-                executor.log(job, 'Frontend dependency installation completed in '+format(now-started, '.1f')+' seconds')
-                return
-            if now-started >= timeout:
-                if os.name == 'nt':
-                    # Killing only cmd.exe leaves its node child alive on Windows.
-                    subprocess.run(['taskkill', '/PID', str(process.pid), '/T', '/F'],
-                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True)
-                else:
-                    process.kill()
-                process.wait(timeout=15)
-                raise TimeoutError('Frontend dependency installation exceeded '+str(timeout)+' seconds; private diagnostic: '+str(diagnostic))
+                                   cwd=frontend, env=env, stdout=output, stderr=subprocess.STDOUT,
+                                   python=build_python(getattr(executor, 'c', {}))) as process:
+            while True:
+                try:
+                    code = process.wait(timeout=2)
+                except subprocess.TimeoutExpired:
+                    code = None
+                for line in reader.readlines():
+                    message = line.decode('utf-8', errors='replace').strip()
+                    match = progress_pattern.match(message)
+                    if match:
+                        last_progress = match.group(0)
+                now = time.monotonic()
+                if last_progress != reported and (now-last_report >= 15 or code is not None):
+                    executor.log(job, 'Frontend dependencies: '+last_progress)
+                    reported, last_report = last_progress, now
+                if code is not None:
+                    require(code == 0, 'Frontend dependency installation failed ('+str(code)+'); private diagnostic: '+str(diagnostic))
+                    executor.log(job, 'Frontend dependency installation completed in '+format(now-started, '.1f')+' seconds')
+                    return
+                if now-started >= timeout:
+                    raise TimeoutError('Frontend dependency installation exceeded '+str(timeout)+' seconds; private diagnostic: '+str(diagnostic))
 
 
 def migration_inputs(worktree):
@@ -361,42 +349,49 @@ def build(executor, job, preparation=None):
     mvn = shutil.which('mvn.cmd' if os.name == 'nt' else 'mvn')
     pnpm = shutil.which('pnpm.cmd' if os.name == 'nt' else 'pnpm')
     require(mvn and pnpm, 'Maven and pnpm required')
-    if preparation is not None:
-        preparation.start()
-    executor.step(job, 'compile-backend')
-    with measured_stage(executor, job, 'compile-backend'):
-        executor.run([mvn, '-B', '-ntp', '-f', str(worktree/'IntRuoyiBackend/pom.xml'), '-pl', 'yudao-server', '-am',
-                      '-DskipTests', 'clean', 'package'], timeout=5400)
-    frontend = worktree/'IntRuoyiFronted'
-    executor.step(job, 'install-frontend-dependencies')
-    with measured_stage(executor, job, 'install-frontend-dependencies'):
-        install_frontend(executor, job, pnpm, frontend)
-    executor.step(job, 'compile-frontend')
-    build_env = dict(os.environ, NODE_OPTIONS='--max-old-space-size=8192', VITE_BASE_URL='', VITE_BASE_PATH='/', VITE_OUT_DIR='dist-intruoyi-test')
-    with measured_stage(executor, job, 'compile-frontend'):
-        executor.run(['node', 'node_modules/vite/bin/vite.js', 'build', '--mode', 'prod'], cwd=frontend, env=build_env, timeout=2700)
+    resources = check_parallel_resources(executor, job)
     info = build_release_info(executor, worktree, tag, commit)
-    (frontend/'dist-intruoyi-test/release-info.json').write_text(json.dumps(info, ensure_ascii=False), 'utf-8')
-    require(not executor.run(['git', '-C', str(worktree), 'status', '--porcelain']).strip(), 'Build changed frozen source')
-    executor.step(job, 'build-complete-images')
+    frontend = worktree/'IntRuoyiFronted'
+    build_env = dict(resources['frontendEnv'], VITE_BASE_URL='', VITE_BASE_PATH='/', VITE_OUT_DIR='dist-intruoyi-test')
     context = folder/'build-context'
-    with measured_stage(executor, job, 'prepare-image-contexts'):
-        contexts = prepare_role_contexts(context,
-            worktree/'IntRuoyiBackend/yudao-server/target/yudao-server-exec.jar',
-            frontend/'dist-intruoyi-test',
-            worktree/'IntRuoyiBackend/script/deploy/int-ruoyi-test/nginx.conf', info)
+    context.mkdir()
+    contexts = {role: context/role for role in ('backend', 'frontend')}
     templates = {
         'backend': 'WORKDIR /yudao-server\nCOPY app.jar app.jar\nCOPY release-info.json release-info.json\nENV TZ=Asia/Shanghai JAVA_OPTS="-Xms512m -Xmx512m" ARGS="" INTRUOYI_EXTRA_ARGS=""\nEXPOSE 48081\nCMD ["sh","-c","exec java ${JAVA_OPTS} -jar app.jar ${ARGS} ${INTRUOYI_EXTRA_ARGS}"]\n',
         'frontend': 'COPY nginx.conf /etc/nginx/conf.d/default.conf\nCOPY frontend/ /usr/share/nginx/html/\nEXPOSE 80\n'}
-    images = {}
-    for role in ('backend', 'frontend'):
+
+    def prepare_context(role):
+        return prepare_role_context(context, role,
+            worktree/'IntRuoyiBackend/yudao-server/target/yudao-server-exec.jar',
+            frontend/'dist-intruoyi-test',
+            worktree/'IntRuoyiBackend/script/deploy/int-ruoyi-test/nginx.conf', info)
+
+    def build_image(role):
         role_context = contexts[role]
         dockerfile = role_context/'Dockerfile'
         dockerfile.write_text('FROM '+bases[role]['name']+'\n'+templates[role], 'utf-8')
         name = 'intruoyi-'+role+':'+tag
-        with measured_stage(executor, job, 'build-image-'+role):
-            executor.run(['docker', 'build', '--pull=false', '-f', str(dockerfile), '-t', name, str(role_context)], timeout=1800)
-        images[role] = dict(name=name, id=executor.run(['docker', 'image', 'inspect', '--format', '{{.Id}}', name]).decode().strip())
+        run_build_command(executor, ['docker', 'build', '--pull=false', '-f', str(dockerfile), '-t', name, str(role_context)], timeout=1800)
+        return dict(name=name, id=executor.run(['docker', 'image', 'inspect', '--format', '{{.Id}}', name]).decode().strip())
+
+    if preparation is not None:
+        preparation.start()
+    executor.step(job, 'build-parallel-pipelines')
+    images = run_build_pipelines(executor, job, {
+        'backend': [
+            ('compile-backend', lambda: run_build_command(executor,
+                [mvn, '-B', '-ntp', '-f', str(worktree/'IntRuoyiBackend/pom.xml'), '-pl', 'yudao-server', '-am',
+                 '-DskipTests', 'clean', 'package'], cwd=worktree/'IntRuoyiBackend', env=resources['backendEnv'], timeout=5400)),
+            ('prepare-image-context-backend', lambda: prepare_context('backend')),
+            ('build-image-backend', lambda: build_image('backend'))],
+        'frontend': [
+            ('install-frontend-dependencies', lambda: install_frontend(executor, job, pnpm, frontend, env=resources['frontendEnv'])),
+            ('compile-frontend', lambda: run_build_command(executor,
+                ['node', 'node_modules/vite/bin/vite.js', 'build', '--mode', 'prod'], cwd=frontend, env=build_env, timeout=2700)),
+            ('prepare-image-context-frontend', lambda: prepare_context('frontend')),
+            ('build-image-frontend', lambda: build_image('frontend'))]},
+        image_stages={'build-image-backend', 'build-image-frontend'}, max_image_builds=resources['maxImageBuilds'])
+    require(not executor.run(['git', '-C', str(worktree), 'status', '--porcelain']).strip(), 'Build changed frozen source')
     executor.step(job, 'verify-image-release-identity')
     for role, image in images.items():
         container = executor.run(['docker', 'create', '--network', 'none', image['id']]).decode().strip()
@@ -411,11 +406,14 @@ def build(executor, job, preparation=None):
     artifact_proof = verify_backend_image(executor, job, images['backend'], contexts['backend']/'app.jar',
                                           executor.root/'technical-evidence'/job['id'])
     (folder/'backend-artifact-contract.json').write_text(json.dumps(artifact_proof, indent=2), encoding='utf-8')
-    job['backendArtifactContract'] = artifact_proof
-    executor.save()
+    with executor.lock:
+        job['backendArtifactContract'] = artifact_proof
+        executor.save()
     executor.step(job, 'export-original-package')
-    job['localExportStorage'] = check_local_space(executor, 'export')
-    executor.save()
+    export_storage = check_local_space(executor, 'export')
+    with executor.lock:
+        job['localExportStorage'] = export_storage
+        executor.save()
     executor.run(['docker', 'save', '-o', str(folder/'images.tar'), images['backend']['name'], images['frontend']['name']], timeout=1800)
     archive_image_identities(folder/'images.tar', images)
     files = [dict(name=path.relative_to(folder).as_posix(), sha256=digest(path))
@@ -435,14 +433,17 @@ def build(executor, job, preparation=None):
     package = dict(releaseTag=tag, gitCommit=commit, directory=str(folder), manifestSha256=digest(folder/'manifest.json'),
                    packageSha256=digest(folder/'release.tar'), stage='built', baseline=False)
     require(c.get('nasPath'), 'Explicit NAS release package destination required')
-    job['sealedPackage'] = dict(package)
+    with executor.lock:
+        job['sealedPackage'] = dict(package)
+        executor.save()
     executor.step(job, 'publish-original-package-to-nas')
     # The seal makes NAS/cleanup retries possible without another compilation.
     cleanup_sealed_build(executor, job, defer_deletion=True)
     package['nasDirectory'] = publish_nas(folder, manifest, c['nasPath'], c.get('nasCredentialsFile'))
-    executor.state['packages'].insert(0, package)
-    job['releaseTag'] = tag
-    executor.save()
+    with executor.lock:
+        executor.state['packages'].insert(0, package)
+        job['releaseTag'] = tag
+        executor.save()
     executor.log(job, 'Complete immutable images, cumulative SQL and original package sealed; no target deployed')
 
 

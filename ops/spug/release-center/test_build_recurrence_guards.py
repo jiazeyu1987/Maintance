@@ -167,6 +167,8 @@ class ArtifactGuardTest(unittest.TestCase):
             with patch.object(builder,'validate_source_contract',return_value={'commit':'a'*40}), \
                  patch.object(builder,'verify_login',return_value={'gxpAuditMode':'DEVELOPMENT_DISABLED'}), \
                  patch.object(builder,'check_local_space',return_value=[]), patch.object(builder,'connect_nas'), \
+                 patch.object(builder,'check_parallel_resources',return_value={'backendEnv':{},'frontendEnv':{},'maxImageBuilds':1}), \
+                 patch.object(builder,'run_build_command',side_effect=lambda executor,args,**kw:run(args,**kw)), \
                  patch.object(builder,'migration_inputs',return_value=([],[],{})), \
                  patch.object(builder,'target_input_plan',return_value={}), \
                  patch.object(builder,'install_frontend'), patch.object(builder.shutil,'which',return_value='unit-tool'), \
@@ -181,15 +183,19 @@ class ArtifactGuardTest(unittest.TestCase):
             self.assertNotIn('sealedPackage',job)
             image_commands=[c for c in commands if c[:2]==['docker','build']]
             self.assertEqual(len(image_commands),2)
-            self.assertEqual([Path(c[-1]).name for c in image_commands],['backend','frontend'])
+            self.assertCountEqual([Path(c[-1]).name for c in image_commands],['backend','frontend'])
             for command in image_commands:
                 context=Path(command[-1]);dockerfile=Path(command[command.index('-f')+1])
                 self.assertEqual(dockerfile.parent,context)
                 self.assertEqual((context/'app.jar').exists(),context.name=='backend')
                 self.assertEqual((context/'frontend').exists(),context.name=='frontend')
-            self.assertEqual([r['name'] for r in job['buildTimings']],
+            self.assertCountEqual([r['name'] for r in job['buildTimings']],
                 ['compile-backend','install-frontend-dependencies','compile-frontend',
-                 'prepare-image-contexts','build-image-backend','build-image-frontend'])
+                 'prepare-image-context-backend','prepare-image-context-frontend','build-image-backend','build-image-frontend'])
+            timings = [r['name'] for r in job['buildTimings']]
+            for role in ('backend', 'frontend'):
+                self.assertLess(timings.index('compile-'+role), timings.index('prepare-image-context-'+role))
+                self.assertLess(timings.index('prepare-image-context-'+role), timings.index('build-image-'+role))
             self.assertTrue(all(r['status']=='passed' for r in job['buildTimings']))
 
 

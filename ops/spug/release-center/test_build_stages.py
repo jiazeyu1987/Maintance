@@ -71,4 +71,15 @@ class BuildStageTests(unittest.TestCase):
             with measured_stage(executor,job,'build-image-backend'):pass
         self.assertEqual(json.loads(saved[0])['buildTimings'][0]['status'],'running')
 
+    def test_action_and_terminal_persistence_failure_both_survive(self):
+        job = {}
+        def save():
+            if job['buildTimings'][0]['status'] == 'failed':
+                raise OSError('state unavailable')
+        executor = SimpleNamespace(lock=threading.RLock(), save=save)
+        with self.assertRaises(ExceptionGroup) as caught:
+            with measured_stage(executor, job, 'compile-backend'):
+                raise ValueError('compiler failed')
+        self.assertEqual([str(e) for e in caught.exception.exceptions], ['compiler failed', 'state unavailable'])
+
 if __name__=='__main__':unittest.main()
