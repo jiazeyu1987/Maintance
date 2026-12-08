@@ -27,3 +27,12 @@ REGRESSION: `node --check ui/app.js`、`node test_ui_build_pipelines.cjs`、`nod
 
 子Python已补-B；后续定向process/integration/state-lock/transport 21项PASS（3.625秒）。缓存已完整证明与当前源代码编译一致并在仓库外保存原字节/SHA，仅待实现融合后删除；不构成实现测试失败或未知内容。
 GREEN: experience-preflight -> PASS；融合前检查int_main仍为0593bf99、索引为空，32个预期文件与主工作区唯一交叉为本任务旧task.md草稿；其原字节及主工作区状态/共享请求日志SHA保存于C:/SpugHandoff/release/parallel-build-closeout-1208。不会提交或覆盖其他任务修改。融合后运行定向测试，正式清理必须再核自有路径/HEAD/已融合/消费者/ignored清单。
+
+## 融合后验证与收尾
+实现提交028c63989ec343affe9bd216304e983822b0d150（32个预期文件）已快进合入int_main。融合前后无关Git状态集合与共享日志SHA保持，自己的旧task.md草稿逐字节备份后让位于正式版本。
+REGRESSION: 先核worktree HEAD=int_main=028c6398，主工作区32个相关路径无差异，再在该隔离worktree运行 `python -X utf8 -B -m unittest test_build_resources test_build_pipelines test_build_processes test_build_pipeline_integration test_build_recurrence_guards test_build_stages test_build_state_lock test_parallel_test_build test_preparation_transport test_executor_test_preparation test_build_cleanup_state test_state_store_incremental` -> PASS，137项，104.393秒，0 skip；三组UI测试再次PASS。主工作区未直接执行构建或验证。
+GREEN: experience-preflight -> PASS；自有worktree实现已合入且融合结果验证通过，测试会话74937退出0；唯一ignored缓存按已保存原字节与完整编译派生证明精确收口后，再调用integration_worktree_cleanup.py。自有路径C:/SpugHandoff/release/dev-parallel-build-1208，保护根C:/SpugHandoff/release，目标提交028c63989ec343affe9bd216304e983822b0d150，分支codex/parallel-build-pipelines；不处理其他工作区或控制台。
+
+最终缓存收口：备份、源码提交/融合、所有co_*字段与常量的完整编译比较及无消费者复核通过；只unlink一个已证实pyc，只在空目录时rmdir。marshal原始序列化因驻留/引用编码不同不逐字节等值，但完整代码属性与常量递归比较一致，该事实保留在generated-cache-proof.json。
+GREEN: integration_worktree_cleanup.py（外置cleanup_owned.py调用正式入口，避免父shell命令行自身成为消费者）-> PASS，verifiedTrackedFiles=6215、gitRemovalExitCode=0、registeredAfter=false、physicalPathExists=false。最终结果见worktree-cleanup-result.json；worktree-cleanup.json保留删除启动的持久原回执，worktree-cleanup-output.txt保留正式输出，不用重跑覆盖原扫描结果。
+最终状态completed；本任务产生新提交028c6398，已合回int_main并验证，临时worktree已删除。没有启动或改动运行控制台，无需恢复路径。未安装执行器、未真实构建或操作服务器，启用时需单独安装固定提交依赖并配置显式资源预算；NAS并行传输等其他候选优化未在本轮实现。

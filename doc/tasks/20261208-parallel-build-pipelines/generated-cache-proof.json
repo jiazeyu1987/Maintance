@@ -1,0 +1,627 @@
+{
+  "worktree": "C:\\SpugHandoff\\release\\dev-parallel-build-1208",
+  "baseline": "0593bf992aafd99aa1d3f739339bfab38b583efc",
+  "source": "C:\\SpugHandoff\\release\\dev-parallel-build-1208\\ops\\spug\\release-center\\build_processes.py",
+  "cache": "C:\\SpugHandoff\\release\\dev-parallel-build-1208\\ops\\spug\\release-center\\__pycache__\\build_processes.cpython-312.pyc",
+  "backup": "C:\\SpugHandoff\\release\\parallel-build-pipelines-1208-evidence\\build_processes.cpython-312.pyc",
+  "sourceSha256": "10860baec2542d4c4a046a66b13116322e7cece1d29449f86f02efccf2cc517d",
+  "cacheSha256": "a9327b0073727572eb41173ab8e6b136431c11683f1ab4eccd4a2d64906f8814",
+  "magic": "cb0d0d0a",
+  "flags": 0,
+  "sourceTimestamp": 1796701451,
+  "sourceSize": 7616,
+  "fullMarshalCodeAttributesMatch": true,
+  "fullCodeAttributesSha256": "e2743f46e0cced703837b56aa0d535cc8e3ec4c4309edc114227aae87ca69860",
+  "marshalByteEncodingEqual": false,
+  "noTrailingData": true,
+  "noLinks": true,
+  "deleted": true,
+  "status": "completed",
+  "targetCommit": "028c63989ec343affe9bd216304e983822b0d150",
+  "mergedInto": "int_main",
+  "sourceMatchesCommit": true,
+  "consumerScan": {
+    "matched": [],
+    "excludedOwnCommandAncestors": [
+      11132,
+      15012,
+      15220,
+      61780,
+      64744
+    ],
+    "inaccessibleProcessFields": [
+      {
+        "pid": 0,
+        "name": "System Idle Process"
+      },
+      {
+        "pid": 4,
+        "name": "System"
+      },
+      {
+        "pid": 152,
+        "name": ""
+      },
+      {
+        "pid": 252,
+        "name": "Registry"
+      },
+      {
+        "pid": 956,
+        "name": "smss.exe"
+      },
+      {
+        "pid": 988,
+        "name": "csrss.exe"
+      },
+      {
+        "pid": 1004,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 1116,
+        "name": "wininit.exe"
+      },
+      {
+        "pid": 1128,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 1136,
+        "name": "csrss.exe"
+      },
+      {
+        "pid": 1184,
+        "name": "winlogon.exe"
+      },
+      {
+        "pid": 1252,
+        "name": "services.exe"
+      },
+      {
+        "pid": 1276,
+        "name": "LsaIso.exe"
+      },
+      {
+        "pid": 1284,
+        "name": "lsass.exe"
+      },
+      {
+        "pid": 1404,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 1436,
+        "name": "WUDFHost.exe"
+      },
+      {
+        "pid": 1456,
+        "name": "fontdrvhost.exe"
+      },
+      {
+        "pid": 1464,
+        "name": "fontdrvhost.exe"
+      },
+      {
+        "pid": 1572,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 1632,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 1712,
+        "name": "IntelCpHDCPSvc.exe"
+      },
+      {
+        "pid": 1724,
+        "name": "WUDFHost.exe"
+      },
+      {
+        "pid": 1924,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 1956,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 1968,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 1976,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 2024,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 2072,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 2140,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 2184,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 2192,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 2204,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 2212,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 2304,
+        "name": "MemCompression"
+      },
+      {
+        "pid": 2360,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 2388,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 2396,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 2448,
+        "name": "ctfmon.exe"
+      },
+      {
+        "pid": 2588,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 2616,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 2648,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 2704,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 2748,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 2760,
+        "name": "conhost.exe"
+      },
+      {
+        "pid": 2780,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 2828,
+        "name": "dwm.exe"
+      },
+      {
+        "pid": 2872,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 2884,
+        "name": "PresentMonService.exe"
+      },
+      {
+        "pid": 2904,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 2968,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 3000,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 3008,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 3016,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 3060,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 3116,
+        "name": "dasHost.exe"
+      },
+      {
+        "pid": 3152,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 3216,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 3312,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 3368,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 3376,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 3484,
+        "name": "dasHost.exe"
+      },
+      {
+        "pid": 3548,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 3576,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 3600,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 3624,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 3688,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 3716,
+        "name": "spoolsv.exe"
+      },
+      {
+        "pid": 3732,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 3860,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 3916,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 4088,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 4140,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 4276,
+        "name": "wlanext.exe"
+      },
+      {
+        "pid": 4284,
+        "name": "conhost.exe"
+      },
+      {
+        "pid": 4324,
+        "name": "TabTip.exe"
+      },
+      {
+        "pid": 4364,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 4448,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 4456,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 4472,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 4512,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 4536,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 4552,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 4576,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 4584,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 4592,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 4620,
+        "name": "MsMpEng.exe"
+      },
+      {
+        "pid": 4644,
+        "name": "NisSrv.exe"
+      },
+      {
+        "pid": 4736,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 4808,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 4844,
+        "name": "WMIRegistrationService.exe"
+      },
+      {
+        "pid": 4912,
+        "name": "FlClashHelperService.exe"
+      },
+      {
+        "pid": 4924,
+        "name": "jhi_service.exe"
+      },
+      {
+        "pid": 4980,
+        "name": "wslservice.exe"
+      },
+      {
+        "pid": 5004,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 5080,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 5188,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 5320,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 5828,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 6108,
+        "name": "winrdlv3.exe"
+      },
+      {
+        "pid": 6448,
+        "name": "winrdlv3.exe"
+      },
+      {
+        "pid": 7340,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 7396,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 7404,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 7524,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 7772,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 7812,
+        "name": "audiodg.exe"
+      },
+      {
+        "pid": 8140,
+        "name": "ChsIME.exe"
+      },
+      {
+        "pid": 8408,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 8636,
+        "name": "winrdlv3.exe"
+      },
+      {
+        "pid": 8872,
+        "name": "AggregatorHost.exe"
+      },
+      {
+        "pid": 9236,
+        "name": "conhost.exe"
+      },
+      {
+        "pid": 9324,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 9360,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 9388,
+        "name": "IntelGraphicsSoftware.Service.Graphics.exe"
+      },
+      {
+        "pid": 9540,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 9724,
+        "name": "winrdlv3.exe"
+      },
+      {
+        "pid": 10008,
+        "name": "SearchIndexer.exe"
+      },
+      {
+        "pid": 10112,
+        "name": "dllhost.exe"
+      },
+      {
+        "pid": 10152,
+        "name": "IntelGraphicsSoftware.Service.exe"
+      },
+      {
+        "pid": 11656,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 12120,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 14068,
+        "name": "codex-windows-sandbox-service.exe"
+      },
+      {
+        "pid": 14328,
+        "name": "SecurityHealthService.exe"
+      },
+      {
+        "pid": 15176,
+        "name": "MoUsoCoreWorker.exe"
+      },
+      {
+        "pid": 16376,
+        "name": "crashpad_handler.exe"
+      },
+      {
+        "pid": 18268,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 18616,
+        "name": "Taskmgr.exe"
+      },
+      {
+        "pid": 21404,
+        "name": "vmmem"
+      },
+      {
+        "pid": 22032,
+        "name": "vmcompute.exe"
+      },
+      {
+        "pid": 22920,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 25076,
+        "name": "vmwp.exe"
+      },
+      {
+        "pid": 25764,
+        "name": "GameViewerHealthd.exe"
+      },
+      {
+        "pid": 26460,
+        "name": "winrdlv3.exe"
+      },
+      {
+        "pid": 27976,
+        "name": "crashpad_handler.exe"
+      },
+      {
+        "pid": 30480,
+        "name": "crashpad_handler.exe"
+      },
+      {
+        "pid": 31504,
+        "name": "GameViewerService.exe"
+      },
+      {
+        "pid": 31840,
+        "name": "taskhostw.exe"
+      },
+      {
+        "pid": 33804,
+        "name": "dllhost.exe"
+      },
+      {
+        "pid": 34564,
+        "name": "FlClashCore.exe"
+      },
+      {
+        "pid": 34888,
+        "name": "conhost.exe"
+      },
+      {
+        "pid": 40696,
+        "name": "WmiPrvSE.exe"
+      },
+      {
+        "pid": 42784,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 50304,
+        "name": "svchost.exe"
+      },
+      {
+        "pid": 52872,
+        "name": "WmiPrvSE.exe"
+      },
+      {
+        "pid": 70328,
+        "name": "GameViewerServer.exe"
+      },
+      {
+        "pid": 70636,
+        "name": "winrdlv3.exe"
+      }
+    ],
+    "separateCimCommandLineScanMatches": []
+  },
+  "preflight": "GREEN: experience-preflight -> PASS",
+  "checkedAt": "2026-12-08T03:59:31.811393+00:00",
+  "cacheDirectoryRemoved": true,
+  "exactUnlink": "C:\\SpugHandoff\\release\\dev-parallel-build-1208\\ops\\spug\\release-center\\__pycache__\\build_processes.cpython-312.pyc",
+  "ignoredAfter": [],
+  "trackedStatusAfter": [],
+  "deletedAt": "2026-12-08T03:59:31.956289+00:00"
+}
