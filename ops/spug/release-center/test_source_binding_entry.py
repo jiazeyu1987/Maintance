@@ -42,7 +42,7 @@ class EntryContract(unittest.TestCase):
                 'private_json':lambda p,v:p.write_text(json.dumps(v),encoding='utf-8'),
                 'remote':SimpleNamespace(inspect=lambda n:{'Id':'backend-new','State':{'Running':True}},run=run),
                 'docker':Mock(),'quote':lambda x:x,'health':Mock(),'gxp_release_mode':Mock(),'observe':observe,
-                'BACKUP_SOURCE_PROGRAM':'registered-stage-program'}
+                'BACKUP_SOURCE_PROGRAM':'registered-stage-program','verify_database_contract':Mock()}
             exec(compile(ast.Module(body=[node],type_ignores=[]),'<finish_reopen>','exec'),ns)
             profile={'backend':'backend','frontend':'frontend','acceptanceFrontend':'acceptance','writers':[],
                      'backupSourceBinding':{'configured':True}}
@@ -54,6 +54,7 @@ class EntryContract(unittest.TestCase):
             observe.assert_not_called()
             ns['docker'].assert_not_called()
             self.assertEqual(binding.call_args.kwargs['stage_program'], 'registered-stage-program')
+            ns['verify_database_contract'].assert_called_once_with(profile,root,'before-public-open')
             self.assertFalse(any(c.args[0][:2]==['docker','rm'] for c in run.call_args_list))
 
     def test_normal_backend_retry_requires_exact_persisted_identity(self):
@@ -68,7 +69,8 @@ class EntryContract(unittest.TestCase):
                 if not ok:raise ValueError(message)
             finish=Mock(return_value={'done':True})
             ns={'check_fence':Mock(),'remote':SimpleNamespace(inspect=lambda name:backend if name=='b' else {'Image':'f'}),
-                'Path':Path,'json':json,'require':require,'health':Mock(),'gxp_release_mode':Mock(), 'finish_reopen':finish}
+                'Path':Path,'json':json,'require':require,'health':Mock(),'gxp_release_mode':Mock(),
+                'finish_reopen':finish,'verify_database_contract':Mock()}
             exec(compile(ast.Module(body=[node],type_ignores=[]),'<reopen>','exec'),ns)
             profile={'backend':'b','frontend':'f','stagingRoot':temp,'backupSourceBinding':{'registered':True}}
             with self.assertRaisesRegex(ValueError,'not in maintenance'):ns['reopen'](profile)
@@ -78,5 +80,7 @@ class EntryContract(unittest.TestCase):
             marker.write_text(json.dumps(dict(releaseTag='release',backendId='actual',images=candidate['images'])))
             self.assertEqual(ns['reopen'](profile),{'done':True})
             finish.assert_called_once()
+            self.assertEqual(ns['verify_database_contract'].call_count,3)
+            ns['verify_database_contract'].assert_called_with(profile,root,'before-backend-open')
 
 if __name__=='__main__':unittest.main()

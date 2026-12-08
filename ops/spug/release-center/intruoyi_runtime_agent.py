@@ -178,6 +178,10 @@ def registered_backend_address(profile, backend):
 def observe(profile):
     # Inspector performs SHOW TABLES/DESCRIBE before metadata/ledger queries.
     raw = remote.observe(profile)
+    from registered_operational_events import inspect_events
+    event_proof = None
+    if profile.get('registeredOperationalEvents') is not None:
+        event_proof = inspect_events(raw, profile, remote.operational_event_metadata(profile))
     require(set(raw['migrationLedgers']) == {'infra_release_migration'}, 'Unexpected/missing IntRuoyi migration ledger')
     rows = remote.sql(profile, 'SELECT migration_id,sha256,status FROM infra_release_migration WHERE deleted=b\'0\' ORDER BY id;')
     ledger = []
@@ -246,6 +250,7 @@ def observe(profile):
                 backendPatchTag=backend_patch_tag,backendJarSha256=jar_sha,
                 images={role: raw['components'][role]['imageId'] for role in ('backend', 'frontend')},
                 schemaSha256=raw['schemaSha256'], ledger=ledger, ledgerSha256=sha(ledger),
+                **({'operationalEventProof': event_proof} if event_proof is not None else {}),
                 releaseTag=release_tag, frontendPatchTag=frontend_patch_tag, ledgerRecords=ledger, imageIds=images, fingerprint=fingerprint,
                 backendHealth=backend_health, frontendHttpStatus=status, gxpAudit=gxp,
                 metadataHTTPstatus=metadata_status, frontendObservationError=metadata_error,
@@ -1290,6 +1295,11 @@ def deploy(profile, manifest):
     validate_direct_target_origin(profile, manifest, obs, plan)
     check_fence(profile)
     staged_capacity(profile,root,manifest,staged)
+    if profile.get('registeredOperationalEvents') is not None:
+        # Persist the complete reviewed identity before stopping any writer.
+        private_json(root/'registered-events-basis.private.json',dict(
+            releaseTag=manifest['releaseTag'],packageIdentity=package_identity(manifest),
+            observation=obs['operationalEventProof']))
     before_stop={role:remote.inspect(profile[role]) for role in ('backend','frontend')}
     private_json(root/'application-before-stop.private.json',before_stop)
     stop_writers(profile)
@@ -1342,6 +1352,17 @@ def validate_direct_target_origin(profile, manifest, observation, plan, quiescen
         return
     runtime_recovery_policy(profile['environment'], manifest)
     basis = policy.get('validationBasis', {})
+    from registered_operational_events import read_contract, bind_zero_migration_basis, require_release_window
+    if read_contract(profile) is not None:
+        event_basis = bind_zero_migration_basis(observation.get('operationalEventProof'),
+            basis.get('sourceVerifiedSchemaSha256'), dict(status='passed', items=plan), profile, manifest['releaseTag'])
+        require(event_basis == basis.get('operationalEvents')
+                and event_basis['expectedFullSchemaSha256'] == manifest.get('expectedSchemaSha256')
+                and event_basis['expectedFullSchemaSha256'] == observation['schemaSha256'],
+                'Remote operational event binding differs')
+        require_release_window(event_basis['observation'], 1 if quiescent else profile['operationalEventOperationSeconds'])
+    else:
+        require('operationalEvents' not in basis, 'Remote operational event registration missing')
     require(basis.get('targetEnvironment') == profile['environment']
             and basis.get('migrationPlanSha256') == sha(plan), 'Direct upgrade target plan binding differs')
     if quiescent:
@@ -1358,7 +1379,26 @@ def validate_direct_target_origin(profile, manifest, observation, plan, quiescen
                 'Direct upgrade target origin changed: ' + key)
 
 
+def verify_registered_event_opening(profile, root):
+    from registered_operational_events import inspect_events, require_release_window
+    if profile.get('registeredOperationalEvents') is None:
+        require(not (root/'registered-events-basis.private.json').exists(),
+                'Opening operational event registration was removed')
+        return
+    stored=json.loads((root/'manifest.json').read_text('utf-8'))
+    receipt=json.loads((root/'registered-events-basis.private.json').read_text('utf-8'))
+    require(receipt.get('releaseTag') == stored['releaseTag']
+            and receipt.get('packageIdentity') == package_identity(stored),
+            'Opening operational event candidate differs')
+    raw=remote.observe(profile)
+    proof=inspect_events(raw,profile,remote.operational_event_metadata(profile))
+    require(proof == receipt.get('observation'), 'Opening operational event or full schema changed')
+    require_release_window(proof,1)
+
+
 def verify_database_contract(profile, root, phase, manifest=None):
+    if phase in ('before-backend-open','before-public-open'):
+        verify_registered_event_opening(profile,root)
     from ops.release.release_database_contract import verify
     staged = json.loads((root / 'stage-verified.json').read_text('utf-8'))
     stored = json.loads((root / 'manifest.json').read_text('utf-8'))

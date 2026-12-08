@@ -33,6 +33,22 @@ def sql(profile, query):
     return run(['docker', 'exec', '-i', database, 'sh', '-c', auth + 'exec mysql -uroot --default-character-set=utf8mb4 --batch --raw --skip-column-names "$MYSQL_DATABASE"'], query.encode('utf-8')).decode('utf-8').rstrip('\r\n')
 
 
+def operational_event_metadata(profile):
+    """Full executable metadata, encoded by MySQL so multiline bodies are exact."""
+    query = """SELECT JSON_OBJECT(
+        'name',EVENT_NAME,'status',STATUS,'definition',EVENT_DEFINITION,
+        'eventType',EVENT_TYPE,'executeAtUtc',CONCAT(DATE_FORMAT(CONVERT_TZ(EXECUTE_AT,TIME_ZONE,'+00:00'),'%Y-%m-%dT%H:%i:%s'),'+00:00'),
+        'timeZone',TIME_ZONE,'onCompletion',ON_COMPLETION,'definer',DEFINER,
+        'lastExecuted',LAST_EXECUTED,'sqlMode',SQL_MODE,'comment',EVENT_COMMENT,
+        'schema',EVENT_SCHEMA,'catalog',EVENT_CATALOG,'body',EVENT_BODY,
+        'intervalValue',INTERVAL_VALUE,'intervalField',INTERVAL_FIELD,'starts',STARTS,'ends',ENDS,
+        'created',CREATED,'lastAltered',LAST_ALTERED,'originator',ORIGINATOR,
+        'characterSetClient',CHARACTER_SET_CLIENT,'collationConnection',COLLATION_CONNECTION,
+        'databaseCollation',DATABASE_COLLATION)
+        FROM information_schema.EVENTS WHERE EVENT_SCHEMA=DATABASE() ORDER BY EVENT_NAME;"""
+    return [json.loads(row) for row in sql(profile,query).splitlines()]
+
+
 def observe(profile):
     result = {'entryUrl': profile['entryUrl'], 'host': profile['host'], 'components': {}}
     for role in ('frontend', 'backend', 'database'):

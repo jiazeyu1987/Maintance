@@ -14,6 +14,7 @@ from intruoyi_rehearsal import active_remote_progress
 from rehearsal_retention import registered_rehearsal_profile, retention_matches, retention_record
 from intruoyi_metadata import restore as restore_metadata, reference as metadata_reference, remote as metadata_remote
 from target_registration import registration_targets, validate_registered_takeover, superseding_test_deployment
+from registered_operational_events import read_contract, bind_zero_migration_basis, require_release_window
 
 
 def validate_origin(value):
@@ -125,6 +126,20 @@ class _IntRuoyiExecutor(Executor):
                       packageSha256=package['packageSha256'], sourceTechnicalJobId=proof['jobId'],
                       sourceDeploymentJobId=owner['id'], sourceVerifiedSchemaSha256=expected,
                       targetEnvironment=env)
+        profile = self.runtime.profile(env)
+        event_contract = read_contract(profile)
+        event_basis = None
+        if event_contract is not None:
+            require(observation and plan, 'Current operational event observation and plan required')
+            event_basis = bind_zero_migration_basis(observation.get('operationalEventProof'), expected,
+                                                   plan, profile, package['releaseTag'])
+            require(event_basis['expectedFullSchemaSha256'] == observation['schemaSha256'],
+                    'Operational event proof differs from complete target schema')
+            require_release_window(event_basis['observation'],
+                                   max(3600, self.c.get('operationTimeout', 3600)) + 600 if binding is None else 1)
+            result['operationalEvents'] = event_basis
+        elif binding is not None:
+            require('operationalEvents' not in binding, 'Operational event registration was removed')
         if binding is not None:
             require(all(binding.get(key) == value for key,value in result.items())
                     and binding.get('targetOrigin') and binding.get('migrationPlanSha256')
@@ -228,8 +243,11 @@ class _IntRuoyiExecutor(Executor):
             audit_ledger(current, manifest)
             if env in ('prod', 'backup') and not self.rehearsal_required():
                 deployed = package['outcomes'][env]['deployment']
-                basis = self.direct_validation_basis(package, env, binding=deployed.get('validationBasis', {}))
-                require(current['schemaSha256'] == basis['sourceVerifiedSchemaSha256'],
+                basis = self.direct_validation_basis(package, env, observation=current, plan=plan,
+                                                     binding=deployed.get('validationBasis', {}))
+                expected_schema = (basis['operationalEvents']['expectedFullSchemaSha256']
+                                   if 'operationalEvents' in basis else basis['sourceVerifiedSchemaSha256'])
+                require(current['schemaSha256'] == expected_schema,
                         'Actual upgraded schema differs from the same-package verified source schema')
                 require(current['schemaSha256'] == basis['upgradedSchemaSha256']
                         and current['ledgerSha256'] == basis['upgradedLedgerSha256'],
@@ -791,7 +809,8 @@ class _IntRuoyiExecutor(Executor):
             basis = self.direct_validation_basis(p, env, observation, plan=plan)
             job['validationBasis'] = basis
             runtime_manifest['workflowPolicy']['validationBasis'] = dict(basis)
-            runtime_manifest['expectedSchemaSha256'] = basis['sourceVerifiedSchemaSha256']
+            runtime_manifest['expectedSchemaSha256'] = (basis['operationalEvents']['expectedFullSchemaSha256']
+                                                       if 'operationalEvents' in basis else basis['sourceVerifiedSchemaSha256'])
         elif env == 'prod':
             rehearsal = passed_rehearsal(p, 'prod', observation['fingerprint'])
             job['rehearsalId'] = rehearsal['id']

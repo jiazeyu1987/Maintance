@@ -495,6 +495,8 @@ class Runtime:
         require(re.fullmatch(r'[/A-Za-z0-9_.-]+', profile['python']), 'Invalid remote Python')
         for key in ('frontend', 'backend', 'database'):
             require(re.fullmatch(r'[A-Za-z0-9_.-]+', profile[key]), 'Invalid registered container name')
+        if profile.get('registeredOperationalEvents') is not None:
+            profile['operationalEventOperationSeconds'] = max(3600, self.config.get('operationTimeout', 3600)) + 600
         return profile
 
     def ssh_options(self):
@@ -535,6 +537,7 @@ class Runtime:
         resource_cleanup = (self.sources / 'runtime_resource_cleanup.py').read_text('utf-8')
         frontend_patch = (self.sources / 'frontend_patch_agent.py').read_text('utf-8')
         database_versions = (self.sources / 'database_versions.py').read_text('utf-8')
+        operational_events = (self.sources / 'registered_operational_events.py').read_text('utf-8')
         backup_source = (self.sources / 'release_backup_source.py').read_text('utf-8')
         runtime_metadata = (self.sources / 'release_runtime_metadata.py').read_text('utf-8')
         backend_contract = (self.sources / 'backend_patch_contract.py').read_text('utf-8')
@@ -542,6 +545,9 @@ class Runtime:
         readonly_sql = (self.sources.parents[1] / 'release/release_readonly_sql.py').read_text('utf-8')
         database_contract = (self.sources.parents[1] / 'release/release_database_contract.py').read_text('utf-8')
         source = ('import types,sys\n'
+                  '_events=types.ModuleType("registered_operational_events")\n'
+                  'sys.modules[_events.__name__]=_events\n'
+                  'exec(compile(' + repr(operational_events) + ',"registered_operational_events.py","exec"),_events.__dict__)\n'
                   'sys.modules["ops"]=types.ModuleType("ops")\n'
                   'sys.modules["ops.release"]=types.ModuleType("ops.release")\n'
                   '_readonly=types.ModuleType("ops.release.release_readonly_sql")\n'
