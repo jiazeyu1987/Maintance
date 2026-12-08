@@ -9,7 +9,7 @@ from executor import require, stamp
 ACTIONS = frozenset(('inspect-interruption', 'reconcile-interruption'))
 DEPLOYMENTS = {'publish-test': 'test', 'upgrade-rehearsal': 'rehearsal',
                'promote-prod': 'prod', 'promote-backup': 'backup'}
-READ_ONLY = frozenset(('observe', 'health', 'preflight', 'dependencies', 'acceptance-check', 'prerequisite-resources',
+READ_ONLY = frozenset(('observe', 'health', 'preflight', 'dependencies', 'acceptance-check', 'prerequisite-resources', 'verify-test-preparation',
                        'recovery-inventory', 'inspect-release-recovery', 'rehearsal-status',
                        'rehearsal-verify-stopped', 'verify-deployment-stopped', 'verify-restoration',
                        'rehearsal-job-status', 'rehearsal-daemon-identity', 'rehearsal-runtime-images',
@@ -138,6 +138,19 @@ def inspect(executor, original):
         return evidence
     if action == 'build-release':
         require(original.get('localProcessTracking'), 'Historical build has no local process inventory; inspect its build process before closure')
+        preparation = original.get('testPreparation')
+        if preparation and preparation.get('status') not in ('aborted', 'deployed', 'not-started'):
+            binding = preparation.get('binding', {})
+            require(binding.get('buildJobId') == original['id'] and binding.get('releaseTag') == original.get('releaseTag'),
+                    'Original test preparation identity differs')
+            prepared = [item for item in operations if item['action'] in ('prepare-test-build', 'abort-test-preparation')]
+            require(prepared and all(item['env'] == 'test' and item['receipt'].get('action') == item['action']
+                                    and item['receipt'].get('worker') == 'stopped'
+                                    and item['receipt'].get('status') in ('succeeded', 'failed') for item in prepared),
+                    'Original test preparation terminal receipt required')
+            evidence.update(disposition='preparation-cancel-required', preparation=binding,
+                            detail='原准备进程已终止。测试服仍由原准备占用；使用取消准备核验并恢复原服务，不能仅核销构建或重新备份。')
+            return evidence
         evidence.update(disposition='close-build', detail='构建进程已停止；核对已登记原包或关闭不完整构建，后续重新构建使用新版本号。')
         return evidence
     dedicated = {
@@ -279,6 +292,16 @@ def reconcile(executor, original, evidence, job):
             deployment.update(status='succeeded', jobId=original['id'], reconciledBy=job['id'])
             if env == 'prod' and not direct:
                 deployment['rehearsalId'] = job['rehearsalId']
+            binding=original.get('testPreparationBinding')
+            if env=='test' and binding:
+                require(package.get('testPreparation')==binding,'Prepared deployment package binding differs')
+                require(observation.get('readOnly')==dict(read_only=False,super_read_only=False),
+                        'Prepared deployment write access not verified')
+                owner=executor.test_preparation_owner(binding)
+                require(owner['testPreparation']['status']=='prepared','Prepared deployment owner is not ready')
+                owner['testPreparation'].update(status='deployed',deploymentJobId=original['id'],reconciledBy=job['id'])
+                original['consumedTestPreparation']=original.pop('testPreparationBinding')
+                job.pop('testPreparationBinding',None)
             executor.save()
             executor.verify_technical(env, package, manifest, job)
         elif decision == 'verify-opening':

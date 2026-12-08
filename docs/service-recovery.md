@@ -17,7 +17,7 @@
 
 ## 配置与启用
 
-1. 将同一已提交版本的 `ops/spug/release-center/service_recovery.py`、`service_recovery_docker.py` 和 `ops/recovery/recovery_backup_epoch.py` 保持原目录关系安装到 `/opt/intruoyi-maintenance`。确认 `/usr/bin/python3 --version` 为 Python 3.12；如果正式解释器位于其他位置，在目标专属 unit 中明确修改 ExecStart。
+1. 将同一已提交版本的 `ops/spug/release-center/service_recovery.py`、`service_recovery_docker.py`、`operation_journal.py` 和 `ops/recovery/recovery_backup_epoch.py` 保持原目录关系安装到 `/opt/intruoyi-maintenance`。`operation_journal.py` 提供测试服准备持久预约检查，缺少依赖不能启用自动恢复。确认 `/usr/bin/python3 --version` 为 Python 3.12；如果正式解释器位于其他位置，在目标专属 unit 中明确修改 ExecStart。
 2. 在仓库外创建 `/etc/intruoyi-service-recovery/test.json`（0600）、`/var/lib/intruoyi-service-recovery/test`（0700）。所有父目录应由可信用户管理且不可被组/其他用户写入；锁和文件必须是原始普通文件，不能使用符号链接。守护进程与原锁使用同一属主，示例 unit 使用 root。
 3. 按 `service-recovery.example.json` 填写已核实配置。`stagingRoot` 必须是目标发布器实际使用的公共 `operationLockRoot`，没有该覆盖项时才是发布 `stagingRoot`，不能填某次 `attempts/JOB-*`。必须使用已存在的 `runtime-operation.lock` 和既有私密 `SourceBackupEpochPolicy/v1` 策略，控制器不会创建这些保护依据。
 4. `services.*.url` 的主机必须对应该容器当前 Docker 网络 IP 或真实可解析的容器名；服务器宿主机通常不能通过 Docker 内部 DNS 解析容器名，优先填写已核实内部 IP。示例 `192.0.2.*` 不可直接启用。探测不使用代理、不跟随重定向。后端维护变量须为 false 或沿用既有未设变量的非维护契约。`dependencies` 必须列出真实关键依赖，均需 Docker healthcheck 为 healthy；确实无额外依赖才配置空数组。

@@ -352,7 +352,7 @@ def runtime_config_snapshot(info):
 def package_identity(manifest):
     """Runtime evidence is job metadata, never part of the immutable release package."""
     return sha({key: value for key, value in manifest.items()
-                if key not in ("baselines", "executionPlans", "expectedSchemaSha256", "workflowPolicy")})
+                if key not in ("baselines", "executionPlans", "expectedSchemaSha256", "workflowPolicy", "testPreparation")})
 
 
 def validate_release_state(state, tag, maintenance):
@@ -517,8 +517,14 @@ class Runtime:
             job.setdefault('remoteOperations', []).append(operation)
             persist()
             arguments.update(operationId=operation['operationId'], workflowJobId=job['id'])
+            binding = job.get('testPreparationBinding') if env == 'test' else None
+            if binding:
+                require('preparation' not in arguments or arguments['preparation'] == binding,
+                        'Runtime preparation differs from the current workflow task')
+                arguments['preparation'] = binding
         uncertain_on_disconnect = action in ('correct-imported-snapshots','backend-patch-deploy','backend-patch-restore','artifact-auto-clean','frontend-patch-deploy','frontend-patch-restore','deploy', 'maintenance', 'recover-release', 'accept-recovery', 'resume-test-deployment-tail', 'rehearsal-capture', 'rehearsal-restore', 'rehearsal-resume-tail', 'rehearsal-reset')
         profile = self.profile(env)
+        uncertain_on_disconnect = uncertain_on_disconnect or action in ('prepare-test-build', 'abort-test-preparation')
         if action == 'artifact-auto-clean':
             profile['stagingRoot'] = self.targets[env]['stagingRoot']
         if context:
@@ -529,6 +535,7 @@ class Runtime:
         contract = Path(__file__).read_text('utf-8')
         rehearsal = (self.sources / 'intruoyi_rehearsal_agent.py').read_text('utf-8')
         recovery = (self.sources / 'intruoyi_recovery_agent.py').read_text('utf-8')
+        preparation_agent = (self.sources / 'test_preparation_agent.py').read_text('utf-8')
         capacity = (self.sources / 'release_capacity.py').read_text('utf-8')
         journal = (self.sources / 'operation_journal.py').read_text('utf-8')
         artifacts = (self.sources / 'artifact_files.py').read_text('utf-8')
@@ -592,6 +599,9 @@ class Runtime:
                   '_recovery=types.ModuleType("intruoyi_recovery_agent")\n'
                   'sys.modules["intruoyi_recovery_agent"]=_recovery\n'
                   'exec(compile(' + repr(recovery) + ',"intruoyi_recovery_agent.py","exec"),_recovery.__dict__)\n'
+                  '_preparation=types.ModuleType("test_preparation_agent")\n'
+                  'sys.modules["test_preparation_agent"]=_preparation\n'
+                  'exec(compile(' + repr(preparation_agent) + ',"test_preparation_agent.py","exec"),_preparation.__dict__)\n'
                   'BACKUP_SOURCE_PROGRAM=' + repr(backup_source) + '\n'
                   'PAYLOAD=' + repr(payload) + '\n' + agent)
         try:
@@ -630,11 +640,21 @@ class Runtime:
         return self.call(env, 'dependencies')
 
     def fingerprint(self, env):
-        obs = self.observe(env)
+        context = getattr(self.operation_context, 'binding', None)
+        binding = context[0].get('testPreparationBinding') if context and env == 'test' else None
+        obs = self.prepared_origin(env, binding) if binding else self.observe(env)
         return sha({key: obs[key] for key in ('images', 'schemaSha256', 'ledgerSha256', 'runtimeConfigSha256')})
 
+    def prepared_origin(self, env, binding):
+        require(env == 'test' and isinstance(binding, dict), 'Prepared origin is restricted to the test target')
+        result = self.call(env, 'verify-test-preparation', preparation=binding)
+        require(isinstance(result, dict) and result.get('status') == 'prepared' and result.get('preparation') == binding
+                and isinstance(result.get('origin'), dict), 'Verified preparation response identity differs')
+        return result['origin']
+
     def audit(self, env, manifest):
-        obs = self.observe(env)
+        binding = manifest.get('testPreparation')
+        obs = self.prepared_origin(env, binding) if binding else self.observe(env)
         result = audit_ledger(obs, manifest)
         baseline = manifest.get('baselines', {}).get(env, manifest.get('baseline', manifest.get('initialBaseline')))
         require(isinstance(baseline, dict), 'Explicit baseline identity required for ' + env)

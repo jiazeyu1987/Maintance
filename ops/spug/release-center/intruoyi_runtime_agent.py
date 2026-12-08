@@ -461,7 +461,7 @@ def migration_plan(profile, manifest, obs):
     return plan
 
 
-def acceptance_spec(profile, stopped_origin=False):
+def acceptance_spec(profile, stopped_origin=False, prepared_backend=None):
     network = profile.get('acceptanceNetwork')
     require(isinstance(network, str) and re.fullmatch('[A-Za-z0-9_.-]+', network), 'Explicit acceptanceNetwork required before any application is stopped')
     net = json.loads(remote.run(['docker', 'network', 'inspect', network]))[0]
@@ -473,10 +473,16 @@ def acceptance_spec(profile, stopped_origin=False):
         require(not backend['State']['Running'] and not frontend['State']['Running'] and not addresses,
                 'Stopped acceptance origin changed')
         endpoints = backend['NetworkSettings']['Networks']
-        require(set(endpoints) == {network}, 'Stopped backend network is ambiguous')
-        address = endpoints[network].get('IPAMConfig', {}).get('IPv4Address')
-        require(isinstance(address,str) and re.fullmatch(r'[0-9]+(?:\.[0-9]+){3}',address),
-                'Stopped backend requires an explicitly configured static address')
+        if prepared_backend is not None:
+            require(prepared_backend['Id'] == backend['Id']
+                    and runtime_config_snapshot(prepared_backend) == runtime_config_snapshot(backend),
+                    'Prepared backend network identity changed')
+            address = registered_backend_address(profile, prepared_backend)
+        else:
+            require(set(endpoints) == {network}, 'Stopped backend network is ambiguous')
+            address = endpoints[network].get('IPAMConfig', {}).get('IPv4Address')
+            require(isinstance(address,str) and re.fullmatch(r'[0-9]+(?:\.[0-9]+){3}',address),
+                    'Stopped backend requires an explicitly configured static address')
         addresses = [address]
     if not stopped_origin:
         addresses = [registered_backend_address(profile, backend)]
@@ -596,17 +602,23 @@ def staged_capacity(profile, root, manifest, receipt):
     return check_candidate_capacity(profile,dict(manifest=manifest,archive=identity,capacity=facts),'before-stop')
 
 
-def prerequisite_resources(profile, candidate=None):
+def prerequisite_resources(profile, candidate=None, preparation=None):
     """Independent diagnostics without staging, importing, SQL writes or stop/start."""
     from intruoyi_recovery_agent import inventory
+    prepared_backend = None
+    if preparation:
+        from test_preparation_agent import verify, load, read_original
+        verify(profile, preparation, globals())
+        reservation, preparation_root = load(profile, preparation)
+        prepared_backend = read_original(profile, reservation, preparation_root)[profile['backend']]
     def writers():
         names = profile.get('writers')
         require(profile.get('writerInventoryConfirmed') is True and isinstance(names, list)
                 and profile['backend'] in names, '完整写入进程清单尚未确认')
         for name in names + [profile['frontend']]:
             require(re.fullmatch('[A-Za-z0-9_.-]+', name), '写入进程名称无效')
-            require(remote.inspect(name)['State']['Running'], '登记容器未运行：'+name)
-        return {'containers': names + [profile['frontend']]}
+            require(remote.inspect(name)['State']['Running'] is (not bool(preparation)), '登记容器状态与准备凭证不符：'+name)
+        return {'containers': names + [profile['frontend']], 'state': 'prepared-stopped' if preparation else 'running'}
     checks = []
     for identity, label, callback in (
         ('storage', '发布暂存、恢复及 Docker 空间', lambda: check_candidate_capacity(profile,candidate,'before-upload')
@@ -614,7 +626,8 @@ def prerequisite_resources(profile, candidate=None):
         ('writers', '登记应用与写入进程', writers),
         ('recovery', '恢复资源配置与挂载归属', lambda: inventory(profile, globals())),
         ('startup', '启动超时配置', lambda: startup_timeout(profile)),
-        ('acceptance', '维护验收网络配置', lambda: {'configured': bool(acceptance_spec(profile))}),
+        ('acceptance', '维护验收网络配置', lambda: {'configured': bool(acceptance_spec(profile,
+            stopped_origin=bool(preparation), prepared_backend=prepared_backend))}),
     ):
         try:
             checks.append(dict(id=identity, label=label, status='passed', detail='检查通过', evidence=callback()))
@@ -768,11 +781,19 @@ def correct_imported_snapshots(profile, payload):
 
 
 def upgrade_origin(profile, manifest):
+    if manifest.get('testPreparation'):
+        from test_preparation_agent import verify
+        return verify(profile, manifest['testPreparation'], globals())['origin']
     incident = manifest.get('workflowPolicy', {}).get('stoppedOriginRecovery')
     return inspect_stopped_origin(profile, manifest, incident) if incident else observe(profile)
 
 
 def preflight(profile, manifest):
+    preparation = manifest.get('testPreparation')
+    prepared_observation = None
+    if preparation:
+        from test_preparation_agent import verify
+        prepared_observation = verify(profile, preparation, globals())['origin']
     validate_fenbeitong_profile(profile)
     validate_invoice_print_profile(profile)
     if profile.get('environment') in ('test', 'prod', 'backup'):
@@ -787,7 +808,8 @@ def preflight(profile, manifest):
         command = ' '.join((backend['Config'].get('Entrypoint') or []) + (backend['Config'].get('Cmd') or []))
         require('JAVA_OPTS' in command, 'Registered backend launch command must consume JAVA_OPTS for assistant configuration')
     startup_timeout(profile)
-    check_fence(profile)
+    if not preparation:
+        check_fence(profile)
     check_storage(profile, images_imported=True)
     require(manifest.get('maintenanceProtocol') == PROTOCOL, 'Candidate lacks verified IntRuoyi quiescent startup protocol')
     writers = profile.get('writers')
@@ -797,7 +819,7 @@ def preflight(profile, manifest):
     stopped_observation = inspect_stopped_origin(profile,manifest,stopped_recovery) if stopped_recovery else None
     for name in writers + [profile['frontend']]:
         require(re.fullmatch('[A-Za-z0-9_.-]+', name), 'Invalid registered writer')
-        require(remote.inspect(name)['State']['Running'] is (stopped_recovery is None),
+        require(remote.inspect(name)['State']['Running'] is (stopped_recovery is None and not preparation),
                 'Registered writer state differs from the verified deployment origin')
     url = urlsplit(profile.get('acceptanceUrl', ''))
     require(url.scheme == 'http' and url.hostname == profile['host'] and url.port and url.port != urlsplit(profile['entryUrl']).port,
@@ -812,11 +834,16 @@ def preflight(profile, manifest):
     else:
         check_acceptance_port(profile['acceptanceBindAddress'], url.port)
     require(profile['acceptanceFrontend'] not in remote.run(['docker', 'ps', '-a', '--format', '{{.Names}}']).decode().splitlines(), 'Acceptance container name already exists; reconcile before deployment')
-    if stopped_recovery:
+    if preparation:
+        from test_preparation_agent import load, read_original
+        reservation, preparation_root = load(profile, preparation)
+        originals = read_original(profile, reservation, preparation_root)
+        acceptance_spec(profile,stopped_origin=True,prepared_backend=originals[profile['backend']])
+    elif stopped_recovery:
         acceptance_spec(profile,stopped_origin=True)
     else:
         acceptance_spec(profile)
-    obs = stopped_observation if stopped_observation else observe(profile)
+    obs = prepared_observation or stopped_observation or observe(profile)
     plan = migration_plan(profile, manifest, obs)
     snapshot_checks = snapshot_precheck(profile, manifest, plan)
     return {'migrationAudit': audit_ledger(obs, manifest), 'plan': plan, 'acceptanceUrl': profile['acceptanceUrl'],
@@ -1269,6 +1296,7 @@ def health(profile, tag, maintenance, through_acceptance=False, expected_gxp_mod
 
 
 def deploy(profile, manifest):
+    preparation = manifest.get('testPreparation')
     require(isinstance(manifest.get('databaseContract'), dict), 'Database contract required; rebuild old package for forward deployment')
     recovery_mode = runtime_recovery_policy(profile['environment'], manifest)
     gxp_release_mode(manifest)
@@ -1288,12 +1316,27 @@ def deploy(profile, manifest):
     obs = upgrade_origin(profile, manifest)
     plan = migration_plan(profile, manifest, obs)
     validate_direct_target_origin(profile, manifest, obs, plan)
-    check_fence(profile)
+    if not preparation:
+        check_fence(profile)
     staged_capacity(profile,root,manifest,staged)
-    before_stop={role:remote.inspect(profile[role]) for role in ('backend','frontend')}
+    if preparation:
+        from test_preparation_agent import load, read_original
+        reservation, preparation_root = load(profile, preparation)
+        originals = read_original(profile, reservation, preparation_root)
+        before_stop = {role: originals[profile[role]] for role in ('backend','frontend')}
+    else:
+        before_stop={role:remote.inspect(profile[role]) for role in ('backend','frontend')}
     private_json(root/'application-before-stop.private.json',before_stop)
-    stop_writers(profile)
-    if recovery_mode == 'external':
+    if preparation:
+        from test_preparation_agent import bind
+        recovery = bind(profile, manifest, root, globals())
+    else:
+        stop_writers(profile)
+    if preparation:
+        from release_capacity import verify_checkpoint_budget
+        verify_checkpoint_budget(profile,root)
+        check_storage(profile,images_imported=True)
+    elif recovery_mode == 'external':
         recovery = dict(mode='external', policyVersion=manifest['workflowPolicy']['version'],
                         releaseTag=manifest['releaseTag'], packageIdentity=package_identity(manifest),
                         originFingerprint=obs['fingerprint'], operatorConfirmed=True,
@@ -1329,6 +1372,9 @@ def deploy(profile, manifest):
     # Test users need the normal write path before functional acceptance. Formal
     # targets and the isolated rehearsal retain their explicit acceptance gate.
     result = reopen(profile) if profile['environment'] == 'test' else observe(profile)
+    if preparation:
+        from test_preparation_agent import released
+        released(profile, preparation)
     if profile['environment'] != 'test':
         result['verifiedHealth'] = verified_health
     result['externalRecovery' if recovery_mode == 'external' else 'recoveryPoint'] = recovery
@@ -2020,6 +2066,7 @@ def deployment_progress(profile, payload, phase):
     root = directory(profile, payload['manifest']['releaseTag'])
     path = root / 'deployment-progress.private.json'
     value = dict(jobId=job_id, releaseTag=payload['manifest']['releaseTag'], phase=phase,
+                 operationId=payload.get('operationId'),
                  pid=os.getpid(), processStart=process_start_identity(os.getpid()),
                  observedAt=datetime.now(timezone.utc).isoformat())
     require(value['processStart'], 'Remote deployment process identity cannot be recorded')
@@ -2062,6 +2109,13 @@ def verify_deployment_stopped(profile, payload):
 
 def dispatch(payload):
     profile, action = payload['profile'], payload['action']
+    if action in ('prepare-test-build','verify-test-preparation','abort-test-preparation'):
+        import test_preparation_agent
+        if action == 'prepare-test-build':
+            return test_preparation_agent.prepare(profile,payload,globals())
+        if action == 'abort-test-preparation':
+            return test_preparation_agent.abort(profile,payload,globals())
+        return test_preparation_agent.verify(profile,payload['preparation'],globals())
     if action == 'read-stopped-gxp':
         origin=inspect_stopped_origin(profile,payload['manifest'],payload['incident'],require_repair=False)
         require('infra_config' in remote.sql(profile,'SHOW TABLES;').splitlines(),'Saved GxP configuration table missing')
@@ -2105,7 +2159,11 @@ def dispatch(payload):
     if action in ('inspect-release-recovery','recover-release','accept-recovery'):
         import intruoyi_recovery_agent
         function = {'inspect-release-recovery':'migration_status','recover-release':'recover','accept-recovery':'accept'}[action]
-        return getattr(intruoyi_recovery_agent, function)(profile, payload, globals())
+        result = getattr(intruoyi_recovery_agent, function)(profile, payload, globals())
+        if action == 'accept-recovery' and payload.get('preparation'):
+            from test_preparation_agent import released
+            released(profile, payload['preparation'])
+        return result
     if action.startswith('rehearsal-'):
         import intruoyi_rehearsal_agent
         try:
@@ -2117,7 +2175,11 @@ def dispatch(payload):
     if action == 'observe':
         return observe(profile)
     if action == 'resume-test-deployment-tail':
-        return resume_test_deployment_tail(profile, payload)
+        result = resume_test_deployment_tail(profile, payload)
+        if payload.get('preparation'):
+            from test_preparation_agent import released
+            released(profile, payload['preparation'])
+        return result
     if action == 'verify-deployment-stopped':
         return verify_deployment_stopped(profile, payload)
     if action == 'verify-restoration':
@@ -2189,14 +2251,25 @@ def dispatch(payload):
     if action == 'dependencies':
         return dependencies(profile)
     if action == 'prerequisite-resources':
-        return prerequisite_resources(profile, payload.get('candidate'))
+        return prerequisite_resources(profile, payload.get('candidate'), payload.get('preparation'))
     if action == 'acceptance-check':
-        value = acceptance_spec(profile)
+        if payload.get('preparation'):
+            from test_preparation_agent import verify, load, read_original
+            verify(profile, payload['preparation'], globals())
+            reservation, preparation_root = load(profile, payload['preparation'])
+            originals = read_original(profile, reservation, preparation_root)
+            value = acceptance_spec(profile,stopped_origin=True,prepared_backend=originals[profile['backend']])
+        else:
+            value = acceptance_spec(profile)
         return {'network': value['network'], 'backendIp': value['backendIp'], 'nginxSha256': hashlib.sha256(value['nginx'].encode()).hexdigest(), 'mutations': False}
     if action == 'preflight':
         return preflight(profile, payload['manifest'])
     if action == 'stage-directory':
-        check_fence(profile)
+        if payload.get('preparation'):
+            from test_preparation_agent import verify
+            verify(profile,payload['preparation'],globals())
+        else:
+            check_fence(profile)
         root = Path(payload['directory'])
         require(root.parent == Path(profile['stagingRoot']) and re.fullmatch(r'\d{4}(-\d{2}){5}', root.name), 'Unregistered staging path')
         if root.exists() or root.is_symlink():
@@ -2213,7 +2286,11 @@ def dispatch(payload):
             path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         return {'directory': str(root)}
     if action == 'verify-stage':
-        check_fence(profile)
+        if payload.get('preparation'):
+            from test_preparation_agent import verify
+            verify(profile,payload['preparation'],globals())
+        else:
+            check_fence(profile)
         storage = check_storage(profile)
         check_candidate_capacity(profile,payload,'before-expand',storage)
         root = directory(profile, payload['manifest']['releaseTag'])

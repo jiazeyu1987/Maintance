@@ -41,6 +41,30 @@ def validate_restored_origin(original, observation):
             'Restored business access/write state not confirmed')
 
 
+def validate_aborted_preparation(executor, owner, result, resolverId=None):
+    """Resolve remote preparation effects only against the verified original state."""
+    binding = owner['testPreparation']['binding']
+    require(result.get('status') == 'aborted' and result.get('preparation') == binding,
+            'Test preparation cancellation receipt differs')
+    observation = validate_origin(result['observation'])
+    require(observation.get('maintenance') is False and observation.get('readOnly') ==
+            dict(read_only=False, super_read_only=False), 'Original test write state was not restored')
+    original = owner['testPreparation'].get('result', {}).get('origin') or executor.state['environments'].get('test')
+    require(isinstance(original, dict), 'Original test preparation baseline required')
+    for key in ('releaseTag', 'fingerprint', 'schemaSha256', 'ledgerSha256', 'images'):
+        require(original.get(key) is not None and observation.get(key) == original[key],
+                'Restored preparation origin differs: '+key)
+    owner['testPreparation'].update(status='aborted', abortResult=deepcopy(result))
+    owner['resolution'] = dict(decision='preparation-aborted', jobId=resolverId or owner['id'], time=stamp(),
+                              note='Original test service state verified after preparation cancellation; build failure retained')
+    for attempt in executor.state['jobs']:
+        if attempt.get('action')=='abort-test-preparation' and attempt.get('testPreparationBinding')==binding \
+                and attempt['status'] in ('failed','interrupted'):
+            attempt['resolution']=dict(owner['resolution'])
+    executor.state['environments']['test'] = dict(observation, baselineStatus='registered', maintenanceUnknown=False)
+    return observation
+
+
 def passed_rehearsal(package, target, fingerprint):
     """A different source or a passed check for another package cannot authorize deployment."""
     passed = [r for r in package.get('rehearsals', [])
@@ -429,7 +453,7 @@ class _IntRuoyiExecutor(Executor):
                                                  buildRelease=True, prepareRehearsal=configured, independentRestoreDrill=configured, releaseRecovery=True,
                                                  businessAcceptance=True, interruptionReconciliation=True,
                                                  independentBackupRetry=True, releasePrecheck=True, artifactRetention=True, nasPackageRetry=True,
-                                                 currentVersions=True, databaseVersions=True))
+                                                 currentVersions=True, databaseVersions=True, parallelTestPreparation=True))
             if not configured:
                 application['capabilityReasons'] = dict(prepareRehearsal='尚未配置独立数据副本、运行资源与外部接口隔离，不能准备演练。')
             policy = release_workflow(self.c)
@@ -463,6 +487,10 @@ class _IntRuoyiExecutor(Executor):
             if existing:
                 require(existing['action'] == action and existing['payload'] == payload, 'Request ID binding mismatch')
                 return existing
+        with self.lock:
+            self.check_test_preparation_admission(action, payload)
+        if action == 'abort-test-preparation':
+            return self.submit_test_preparation_abort(payload, actor)
         from intruoyi_recovery import RECOVERY_ACTIONS, submit_recovery
         requested_tag = payload.get('releaseTag')
         with self.lock:
@@ -584,6 +612,7 @@ class _IntRuoyiExecutor(Executor):
         self.cleanup_active = job['action'] in ('accept-backup','retry-release-cleanup')
         context = getattr(self.runtime, 'operation_context', None)
         try:
+            self.bind_test_preparation_job(job)
             if getattr(self, 'track_local_processes', False):
                 from backup_retry import bind_attempt_roots
                 from local_processes import Tracker
@@ -592,6 +621,10 @@ class _IntRuoyiExecutor(Executor):
             if context is not None:
                 context.binding = (job, self.save)
             result = self.execute_bound(job)
+            if job['action'] == 'accept-recovery' and job.get('status') == 'succeeded' and job.get('testPreparationBinding'):
+                self.test_preparation_owner(job['testPreparationBinding'])['testPreparation'].update(
+                    status='aborted', recoveryAcceptedBy=job['id'])
+                self.save()
             if job.get('status') == 'succeeded' and job.get('stoppedOriginRecovery'):
                 original = next(item for item in self.state['jobs']
                     if item['id'] == job['stoppedOriginRecovery']['originalJobId'])
@@ -623,6 +656,8 @@ class _IntRuoyiExecutor(Executor):
                     start_observer(self)
 
     def execute_bound(self, job):
+        if job['action'] == 'abort-test-preparation':
+            return self.abort_test_preparation(job)
         if job['action']=='retry-release-cleanup':
             job.update(status='succeeded',finishedAt=stamp())
             self.save()
@@ -693,13 +728,129 @@ class _IntRuoyiExecutor(Executor):
             self.save()
 
     def build(self, job):
-        return build(self, job)
+        from parallel_test_build import build_with_preparation
+        return build_with_preparation(self, job, build)
+
+    def test_preparation_owner(self, binding):
+        require(isinstance(binding, dict) and binding.get('version') == 'TestBuildPreparation/v1',
+                'Invalid test preparation binding')
+        owners = [j for j in self.state['jobs'] if j['id'] == binding.get('buildJobId')
+                  and j.get('action') == 'build-release'
+                  and j.get('testPreparation', {}).get('binding') == binding]
+        require(len(owners) == 1, 'Test preparation owner or source identity differs')
+        return owners[0]
+
+    def check_test_preparation_admission(self, action, payload):
+        if 'prepareTest' in payload:
+            require(action == 'build-release' and type(payload['prepareTest']) is bool,
+                    'prepareTest must be an explicit build-release boolean')
+        active = [j for j in self.state['jobs'] if j.get('testPreparation')
+                  and j['testPreparation'].get('status') not in ('aborted', 'deployed', 'not-started')]
+        require(len(active) <= 1, 'Multiple test preparation owners require investigation')
+        if not active:
+            return
+        owner = active[0]
+        binding = owner['testPreparation']['binding']
+        selected = next((j for j in self.state['jobs'] if j['id'] == payload.get('jobId')), None)
+        if action == 'inspect-interruption' and selected and (selected['id'] == owner['id'] or
+                                                     selected.get('testPreparationBinding') == binding):
+            return
+        if action == 'reconcile-interruption' and selected and selected.get('action')=='publish-test' \
+                and selected.get('testPreparationBinding')==binding:
+            return
+        if action == 'abort-test-preparation' and payload.get('jobId') == owner['id']:
+            return
+        if action in ('inspect-release-recovery', 'recover-release', 'accept-recovery') and selected \
+                and selected.get('action') == 'publish-test' and selected.get('testPreparationBinding') == binding:
+            return
+        same_package = payload.get('releaseTag') == binding['releaseTag']
+        ready = owner['testPreparation']['status'] == 'prepared' and owner['status'] == 'succeeded'
+        if same_package and ready and (action == 'publish-test' or
+                action == 'check-prerequisites' and payload.get('operation') == 'publish-test'):
+            return
+        raise ValueError('Active test preparation must be published or explicitly recovered/cancelled before another operation')
+
+    def submit_test_preparation_abort(self, payload, actor):
+        with self.lock:
+            require(not any(j['status'] == 'running' for j in self.state['jobs'])
+                    and not (self.worker and self.worker.is_alive()), 'Another task is still executing')
+            owner = next((j for j in self.state['jobs'] if j['id'] == payload.get('jobId')), None)
+            require(owner and owner.get('testPreparation') and owner['testPreparation']['status']
+                    not in ('aborted', 'deployed', 'not-started'), 'Select an active test preparation build')
+            binding = owner['testPreparation']['binding']
+            deployments=[j for j in self.state['jobs'] if j.get('action')=='publish-test'
+                         and j.get('testPreparationBinding')==binding and not j.get('resolution')]
+            require(len(deployments)<=1 and all(j['status'] in ('failed','interrupted') for j in deployments),
+                    'A unique stopped deployment owner is required before preparation cancellation')
+            require(not any(j['status'] == 'interrupted' and not j.get('resolution')
+                            and j['id'] != owner['id'] and j.get('testPreparationBinding') != binding
+                            for j in self.state['jobs']), 'Another interrupted operation requires reconciliation')
+            require(isinstance(payload.get('note'), str) and len(payload['note'].strip()) >= 5,
+                    'Explicit preparation cancellation reason required')
+            original_id=deployments[0]['id'] if deployments else owner['id']
+            require('originalJobId' not in payload or payload['originalJobId']==original_id,
+                    'Requested cancellation deployment owner differs')
+            job = dict(id='JOB-'+secrets.token_hex(5), requestId=payload['requestId'], action='abort-test-preparation',
+                       payload=payload, actor=actor, status='running', target='test', releaseTag=binding['releaseTag'],
+                       createdAt=stamp(), logs=[], testPreparationBinding=dict(binding),preparationOriginalJobId=original_id)
+            self.state['jobs'].insert(0, job)
+            self.save()
+            self.worker = threading.Thread(target=self.execute, args=(job,), daemon=True)
+            self.worker.start()
+            return job
+
+    def abort_test_preparation(self, job):
+        binding = job['testPreparationBinding']
+        owner = self.test_preparation_owner(binding)
+        original_id=job.get('preparationOriginalJobId',owner['id'])
+        deployment=next((j for j in self.state['jobs'] if j['id']==original_id),None) if original_id!=owner['id'] else None
+        require(original_id==owner['id'] or deployment and deployment.get('action')=='publish-test'
+                and deployment.get('testPreparationBinding')==binding and deployment['status'] in ('failed','interrupted'),
+                'Preparation cancellation deployment owner differs')
+        result = self.runtime.call('test', 'abort-test-preparation', preparation=binding,
+                                   originalJobId=original_id,originalBuildJobId=owner['id'])
+        with self.lock:
+            validate_aborted_preparation(self, owner, result, job['id'])
+            owner['testPreparation']['abortJobId'] = job['id']
+            if deployment:
+                deployment['resolution']=dict(owner['resolution'])
+                deployment['preparationAbortResult']=deepcopy(result)
+            job.update(result=result, status='succeeded', finishedAt=stamp())
+            self.save()
+
+    def bind_test_preparation_job(self, job):
+        if job['action'] not in ('publish-test', 'check-prerequisites', 'inspect-release-recovery',
+                                 'recover-release', 'accept-recovery'):
+            return
+        if job['action'] == 'check-prerequisites' and job['payload'].get('operation') != 'publish-test':
+            return
+        package = next((p for p in self.state['packages'] if p['releaseTag'] == job.get('releaseTag')), None)
+        binding = package.get('testPreparation') if package else None
+        if binding:
+            owner = self.test_preparation_owner(binding)
+            if owner['testPreparation']['status'] not in ('aborted', 'deployed', 'not-started'):
+                job['testPreparationBinding'] = dict(binding)
+                self.save()
+
+    def prepared_test_origin(self, manifest):
+        binding = manifest.get('testPreparation')
+        require(binding, 'Verified test preparation binding required')
+        return self.runtime.prepared_origin('test',binding)
 
     def audit_target(self, env, p, manifest):
         require(env in self.state['environments'], 'Target origin has not been registered')
         return self.runtime.audit(env, self.runtime_manifest(env, manifest))
 
     def audit_deployment_origin(self, env, p, manifest, job):
+        if env == 'test' and self.runtime_manifest(env, manifest).get('testPreparation'):
+            runtime_manifest = self.runtime_manifest(env, manifest)
+            observation = self.prepared_test_origin(runtime_manifest)
+            for key in ('fingerprint', 'schemaSha256', 'ledgerSha256', 'images'):
+                require(observation.get(key) == self.state['environments'][env].get(key),
+                        'Prepared test origin differs from registered baseline: '+key)
+            job.update(originState=observation, originFingerprint=observation['fingerprint'])
+            self.save()
+            return audit_ledger(observation, manifest)
         observation = self.runtime.observe(env)
         if env == 'prod' and not observation.get('releaseTag'):
             # The original failed upgrade has already changed schema/ledger.
@@ -717,9 +868,21 @@ class _IntRuoyiExecutor(Executor):
         if policy:
             result['workflowPolicy'] = dict(policy, targetEnvironment=env,
                 recoveryMode=policy['productionRecovery'] if env == 'prod' else 'checkpoint')
+        if env == 'test':
+            package = next((p for p in self.state.get('packages', []) if p['releaseTag'] == manifest.get('releaseTag')), None)
+            binding = package.get('testPreparation') if package else None
+            if binding:
+                owner = self.test_preparation_owner(binding)
+                if owner['testPreparation']['status'] not in ('aborted','deployed','not-started'):
+                    require(owner['testPreparation']['status'] == 'prepared' and owner['status'] == 'succeeded',
+                            'Test preparation is not ready for deployment')
+                    result['testPreparation'] = dict(binding)
         return result
 
     def fingerprint(self, env, registered=None):
+        context = getattr(getattr(self.runtime, 'operation_context', None), 'binding', None)
+        if env == 'test' and context and context[0].get('testPreparationBinding'):
+            return self.runtime.prepared_origin(env, context[0]['testPreparationBinding'])['fingerprint']
         return self.runtime.observe(env)['fingerprint']
 
     def health(self, env, tag):
@@ -761,7 +924,9 @@ class _IntRuoyiExecutor(Executor):
 
     def deploy(self, env, p, manifest, job):
         self.step(job, 'check-migration-plan')
-        observation = self.runtime.observe(env)
+        prepared_manifest = self.runtime_manifest(env, manifest)
+        preparation = prepared_manifest.get('testPreparation')
+        observation = self.prepared_test_origin(prepared_manifest) if preparation else self.runtime.observe(env)
         stopped_incident = None
         if job.get('stoppedOriginRecovery'):
             require(env == 'prod' and not observation.get('releaseTag'),
@@ -816,6 +981,9 @@ class _IntRuoyiExecutor(Executor):
             result['sourceEnvironment'] = self.active_rehearsal(p)['source']
             result['resourceProfile'] = dict(self.runtime.targets['rehearsal'])
         self.state['environments'][env] = dict(result, observedAt=stamp(), baselineStatus='registered', maintenanceUnknown=False)
+        if preparation:
+            self.test_preparation_owner(preparation)['testPreparation'].update(status='deployed', deploymentJobId=job['id'])
+            job['consumedTestPreparation'] = job.pop('testPreparationBinding')
         if env == 'rehearsal':
             self.active_rehearsal(p)['upgradedSchemaSha256'] = result['schemaSha256']
         self.save()

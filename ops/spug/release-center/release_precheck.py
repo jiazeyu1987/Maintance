@@ -144,6 +144,11 @@ def workflow(executor, job, package):
     return {'stage': package['stage']}
 
 
+def preparation_observation(runtime, binding):
+    """Return only the origin whose stopped state was freshly verified remotely."""
+    return runtime.prepared_origin('test', binding)
+
+
 def execute(executor, job):
     from intruoyi_executor import validate_origin, passed_rehearsal, backup_rehearsal_schema
     operation = job['payload']['operation']
@@ -201,6 +206,14 @@ def execute(executor, job):
     # A separate transport has no operation binding: these inspections never create
     # remote deployment journals, staging folders, or baseline registrations.
     runtime = Runtime(dict(executor.c, operationTimeout=60))
+    preparation = job.get('testPreparationBinding') if operation == 'publish-test' else None
+    if preparation:
+        require(package is not None and package.get('testPreparation') == preparation,
+                'Prepared precheck must bind the verified package')
+        owner = executor.test_preparation_owner(preparation)
+        require(owner['testPreparation']['status'] == 'prepared' and owner['status'] == 'succeeded',
+                'Prepared precheck requires both completed build and preparation')
+        runtime = executor.runtime
     def transport_tools():
         paths = {name:shutil.which(name) for name in ('ssh','scp')}
         require(all(paths.values()), 'SSH 或 SCP 工具缺失')
@@ -212,7 +225,7 @@ def execute(executor, job):
     for env in targets:
         latest = []
         def observe_target(e=env):
-            value = runtime.observe(e)
+            value = preparation_observation(runtime, preparation) if preparation and e == 'test' else runtime.observe(e)
             latest.append(value)
             return {k:value.get(k) for k in ('releaseTag', 'fingerprint', 'observedAt')}
         _, observed = check(env+'-ssh', TARGET_NAMES[env]+'：SSH、程序版本与数据库状态读取', observe_target)
@@ -220,16 +233,21 @@ def execute(executor, job):
         if observed:
             observations[env] = observation
         def healthy(value=observation):
+            if preparation and env == 'test':
+                return dict(status='prepared-stopped', currentHealth='not-claimed',
+                            preparation=preparation, originFingerprint=value['fingerprint'])
             validate_origin(value)
             require(value.get('maintenance') is False and value.get('readOnly') == {'read_only':False,'super_read_only':False},
                     '目标处于维护或数据库写保护状态，请先核对原任务')
             return {k:value[k] for k in ('releaseTag','backendHealth','frontendHttpStatus','readOnly')}
-        check(env+'-health', TARGET_NAMES[env]+'：前后端健康与维护状态', healthy, observed)
+        check(env+'-health', TARGET_NAMES[env]+('：停写准备及恢复点身份' if preparation and env == 'test'
+              else '：前后端健康与维护状态'), healthy, observed)
         # Production is only observed when preparing a backup-only deployment.
         if operation == 'promote-backup' and env == 'prod':
             continue
         remote_rows, remote_ok = check(env+'-resources', TARGET_NAMES[env]+'：发布空间与资源前置条件',
                                       lambda e=env: runtime.call(e, 'prerequisite-resources',
+                                          **({'preparation':preparation} if preparation and e == 'test' else {}),
                                           **({'candidate':dict(candidate,capacityPolicy=runtime.capacity_policy(e))}
                                              if candidate is not None else {})))
         if remote_ok:

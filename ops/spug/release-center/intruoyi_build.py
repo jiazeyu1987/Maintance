@@ -287,7 +287,7 @@ def publish_nas(folder, manifest, nas_path, credentials_file):
     return copy_original_package(folder, manifest, nas_path)
 
 
-def build(executor, job):
+def build(executor, job, preparation=None):
     c = executor.c
     commit = job['payload'].get('commit', '')
     require(re.fullmatch('[0-9a-f]{40}', commit), 'Exact full Git commit required')
@@ -361,6 +361,8 @@ def build(executor, job):
     mvn = shutil.which('mvn.cmd' if os.name == 'nt' else 'mvn')
     pnpm = shutil.which('pnpm.cmd' if os.name == 'nt' else 'pnpm')
     require(mvn and pnpm, 'Maven and pnpm required')
+    if preparation is not None:
+        preparation.start()
     executor.step(job, 'compile-backend')
     with measured_stage(executor, job, 'compile-backend'):
         executor.run([mvn, '-B', '-ntp', '-f', str(worktree/'IntRuoyiBackend/pom.xml'), '-pl', 'yudao-server', '-am',

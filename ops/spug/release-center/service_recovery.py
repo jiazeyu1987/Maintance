@@ -265,6 +265,8 @@ class Recovery:
         with ExitStack() as stack:
             for path in sorted((release_lock, Path(epoch['sourceLockPath']))):
                 stack.enter_context(exclusive(path, private=path != release_lock))
+            from operation_journal import require_no_test_preparation
+            require_no_test_preparation(self.c['stagingRoot'])
             current = self.epoch_module.read_current(epoch)
             require(current['state'] == 'READY', 'BACKUP_RESTORE_NOT_READY')
             database = self.docker.inspect(self.c['database'])
@@ -294,6 +296,8 @@ class Recovery:
 
     def verify_before_restart(self, state):
         """Read live fences again while the original two lock descriptors stay held."""
+        from operation_journal import require_no_test_preparation
+        require_no_test_preparation(self.c['stagingRoot'])
         pinned = state['protection']
         policy = self.epoch_module.validate_policy(read_json(self.c['backupEpochPolicyFile']))
         require(digest(policy) == pinned['policySha256']

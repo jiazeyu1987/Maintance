@@ -19,8 +19,9 @@ from service_recovery_docker import Docker
 
 
 SERVICE = r'''
-import http.server,json,os,time
+import http.server,json,os,signal,sys,time
 from pathlib import Path
+signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
 root=Path(os.environ['CASE_ROOT']); role=os.environ['ROLE']; control=root/(role+'.json')
 mode=json.loads(control.read_text())['mode']
 if mode=='recover': control.write_text(json.dumps({'mode':'healthy'}))
@@ -44,10 +45,29 @@ class Receiver(http.server.BaseHTTPRequestHandler):
         pass
 
 
+class ObservedDocker(Docker):
+    """Keep real Docker calls and expose bounded, credential-free timeout evidence."""
+    def request(self, method, path, value=None, *, raw=False):
+        started = time.monotonic()
+        try:
+            result = super().request(method, path, value, raw=raw)
+        except RecoveryBlocked:
+            print('Docker request failed: method=' + method + ' path=' + path
+                  + ' elapsed=' + str(round(time.monotonic() - started, 3)),
+                  file=sys.stderr, flush=True)
+            raise
+        if '/restart?' in path:
+            print('Docker restart confirmed: elapsed=' + str(round(time.monotonic() - started, 3)),
+                  file=sys.stderr, flush=True)
+        return result
+
+
 class RecoveryIntegration(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.docker = Docker(timeout=10)
+        # Docker Desktop lifecycle overhead is separate from production service timeouts.
+        # Keep it bounded and visible; failed requests still raise and remain unknown.
+        cls.docker = ObservedDocker(timeout=30)
         cls.prefix = 'maint-recovery-' + secrets.token_hex(5)
         cls.network = os.environ['RECOVERY_TEST_NETWORK']
         cls.volume = os.environ['RECOVERY_TEST_VOLUME']
@@ -156,7 +176,8 @@ class RecoveryIntegration(unittest.TestCase):
         atomic_json(self.case / (role + '.json'), {'mode': mode})
 
     def tick(self, advance=1):
-        self.now += advance
+        # Docker StartedAt uses wall time, including time spent in real API calls.
+        self.now = max(self.now, time.time()) + advance
         return self.recovery.cycle(now=self.now)
 
     def state(self):
@@ -282,6 +303,29 @@ class RecoveryIntegration(unittest.TestCase):
         self.assertEqual(self.state()['status'], 'PROTECTED')
         self.assertEqual(self.state()['services']['backend']['attempts'], [])
 
+    def test_test_build_preparation_blocks_arm_and_cycles_without_restart(self):
+        before = {role:self.started(role) for role in ('backend','frontend')}
+        atomic_json(self.release / '.test-build-preparation.json', {
+            'schemaVersion':'TestBuildPreparationReservation/v1', 'status':'prepared',
+            'preparation':{'version':'TestBuildPreparation/v1','buildJobId':'JOB-aaaaaaaaaa',
+                           'releaseTag':'2026-12-07-22-00-00','gitCommit':'a'*40}})
+        with self.assertRaisesRegex(ValueError, 'preparation'):
+            self.recovery.arm('must not reopen a prepared target')
+        self.fail_twice()
+        self.assertEqual(self.state()['status'], 'PROTECTED')
+        self.assertEqual(self.state()['services']['backend']['attempts'], [])
+        self.assertEqual({role:self.started(role) for role in before}, before)
+
+    def test_preparation_appearing_after_probe_blocks_restart_recheck(self):
+        state=self.state()
+        with self.recovery.protected():
+            atomic_json(self.release / '.test-build-preparation.json', {
+                'schemaVersion':'TestBuildPreparationReservation/v1','status':'preparing',
+                'preparation':{'version':'TestBuildPreparation/v1','buildJobId':'JOB-aaaaaaaaaa',
+                               'releaseTag':'2026-12-07-22-00-00','gitCommit':'a'*40}})
+            with self.assertRaisesRegex(ValueError, 'preparation'):
+                self.recovery.verify_before_restart(state)
+
     def test_startup_grace_suppresses_failure_count(self):
         self.config['startupGraceSeconds'] = 100
         atomic_json(self.config_file, self.config)
@@ -301,15 +345,25 @@ class RecoveryIntegration(unittest.TestCase):
 
     def test_restart_budget_survives_daemon_restart_and_a_healthy_sample(self):
         self.fail_twice()
+        self.assertEqual(len(self.state()['services']['backend']['attempts']), 1)
+        self.assertFalse(self.state()['services']['backend']['pendingRestart'])
         self.recovery = Recovery(load_config(self.config_file), docker=self.docker)
         self.mode('backend', 'healthy')
         self.tick(3)
+        self.assertEqual(self.state()['services']['backend']['status'], 'HEALTHY')
+        self.assertEqual(len(self.state()['services']['backend']['attempts']), 1)
         self.fail_twice()
+        self.assertEqual(len(self.state()['services']['backend']['attempts']), 2)
+        self.assertFalse(self.state()['services']['backend']['pendingRestart'])
         old = self.started('backend')
         self.tick(3)
         self.tick()
         self.assertEqual(self.started('backend'), old)
-        self.assertEqual(self.state()['services']['backend']['status'], 'LIMIT_REACHED')
+        backend = self.state()['services']['backend']
+        self.assertEqual(backend['status'], 'LIMIT_REACHED', {
+            'observedAt': self.now, 'wallTime': time.time(), 'startedAt': old,
+            'attempts': backend['attempts'], 'lastRestart': backend['lastRestart'],
+            'pendingRestart': backend['pendingRestart'], 'failures': backend['failures']})
         self.assertEqual(len(self.state()['services']['backend']['attempts']), 2)
         self.assertEqual(sum(e['kind'] == 'LIMIT_REACHED' for e in self.state()['events']), 1)
 

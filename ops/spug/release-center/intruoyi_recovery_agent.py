@@ -218,10 +218,10 @@ def validate_database_identity(database):
     return database
 
 
-def capture(profile, root, manifest, origin, api):
+def capture_materials(profile, root, api, *, restart_services=True):
+    """Capture real data independently of a candidate package identity."""
     resources = inventory(profile, api)
     remote = api['remote']
-    progress = json.loads((root/'deployment-progress.private.json').read_text())
     containers = {name:remote.inspect(name) for name in dict.fromkeys(
         [profile['frontend'],profile['backend'],profile['database'],profile['redis'],profile['minio']] + profile['writers'])}
     # Captured after writer drain; configured networking remains available even
@@ -243,15 +243,26 @@ def capture(profile, root, manifest, origin, api):
         resource['artifact'] = archive_data(Path(resource['mount']['Source']), root/('recovery-volume-'+str(index)+'.tar'))
     db = remote.sql(profile, 'SELECT DATABASE(),DEFAULT_CHARACTER_SET_NAME,DEFAULT_COLLATION_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME=DATABASE();').split('\t')
     validate_database_identity(db)
-    staged = json.loads((root/'stage-verified.json').read_text())
-    recovery.update(version=1, jobId=progress['jobId'], releaseTag=manifest['releaseTag'],
-                    packageIdentity=package_identity(manifest), packageSha256=staged['archive']['archiveSha256'],
-                    manifestSha256=staged['archive']['manifestSha256'], origin=origin, database=db,
+    recovery.update(database=db,
                     databaseContainerId=containers[profile['database']]['Id'], resources=resources,
                     tableChecksums=table_checksums,
                     recoveryRuntimeConfigSha256=recovery_runtime_config_sha(profile,containers,True),
                     openRuntimeConfigSha256=recovery_runtime_config_sha(profile,containers,False),
                     containersSha256=file_sha(root/'recovery-containers.private.json'), capturedAt=now())
+    if restart_services:
+        for role in ('redis','minio'):
+            api['docker']('POST','/containers/'+quote(profile[role])+'/start')
+    return recovery
+
+
+def capture(profile, root, manifest, origin, api):
+    # Preserve the existing v1 record and its sealing-before-service-start order.
+    progress = json.loads((root/'deployment-progress.private.json').read_text())
+    recovery = capture_materials(profile, root, api, restart_services=False)
+    staged = json.loads((root/'stage-verified.json').read_text())
+    recovery.update(version=1, jobId=progress['jobId'], releaseTag=manifest['releaseTag'],
+                    packageIdentity=package_identity(manifest), packageSha256=staged['archive']['archiveSha256'],
+                    manifestSha256=staged['archive']['manifestSha256'], origin=origin)
     api['private_json'](root/'recovery-record.private.json', recovery)
     for role in ('redis','minio'):
         api['docker']('POST','/containers/'+quote(profile[role])+'/start')
@@ -387,6 +398,9 @@ def recover(profile, payload, api):
             api['resume_receipt'](folder/'receipt.private.json',receipt)
         save()
         try:
+            if record.get('preparation'):
+                from test_preparation_agent import release_bound_fence_for_recovery
+                release_bound_fence_for_recovery(profile,payload,record,api)
             require(administrative_sql(profile,'SELECT @@global.read_only,@@global.super_read_only;',api)=='0\t0',
                     'External database write fence active; recovery refused without changing protection')
             # A normal candidate backend means reopening started; do not erase

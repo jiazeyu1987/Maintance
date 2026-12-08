@@ -1,5 +1,7 @@
 # 项目经验索引
 
+- 构建备份并行 / prepareTest / 提前停写 / testPreparation / 持久准备预约 / preparation-cancel-required：`docs/test-build-preparation.md`。单一构建owner并行两分支，准备后持续停写；完整绑定和两边成功才升级，未知保留，取消须证明无迁移且原服务恢复，不用通用关闭任务清除责任。
+
 - Playwright浏览器revision缺失 / chromium-headless-shell / CDN代理TLS失败 / 官方重定向 / NO_PROXY：`docs/release-build-preflight-lessons.md#playwright固定浏览器安装与分域代理门禁`。先核固定版本和原进程，按实际官方重定向验证逐域路线；仅进程级调整，整体安装退出0后重跑原失败用例，不换镜像或关闭TLS验证。
 
 - 发布页面源码与实际入口不同 / nginx include alias / reload退出0但旧UI / 工作进程代际：`docs/release-agent-checklist.md#发布页面安装的实际入口门禁`。以nginx实际include、容器内外HTTP和原件摘要定位入口；独立候选保留旧文件，配置检查、进程身份和实际响应共同确认生效，不凭bind挂载或signal成功断言完成。

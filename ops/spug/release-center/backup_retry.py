@@ -71,6 +71,21 @@ def validate_test_retry(executor, package, original_id):
     require(test_retry_available(executor.state, package) == original_id, 'Select the latest reconciled test deployment for this original package')
     original = next(j for j in executor.state['jobs'] if j['id'] == original_id)
     if original.get('effectsStarted'):
+        if original['resolution'].get('decision')=='preparation-aborted':
+            from intruoyi_executor import validate_origin
+            binding=original.get('testPreparationBinding')
+            result=original.get('preparationAbortResult',{})
+            require(binding and binding==package.get('testPreparation') and result.get('preparation')==binding
+                    and result.get('status')=='aborted','Test retry preparation cancellation binding differs')
+            owner=executor.test_preparation_owner(binding)
+            require(owner['testPreparation'].get('status')=='aborted'
+                    and owner['testPreparation'].get('abortResult')==result
+                    and owner.get('resolution',{}).get('jobId')==original['resolution'].get('jobId'),
+                    'Test retry requires the verified original preparation cancellation')
+            observation=validate_origin(result['observation'])
+            require(observation.get('maintenance') is False and observation.get('readOnly')==
+                    dict(read_only=False,super_read_only=False),'Test retry preparation origin was not reopened')
+            return
         evidence = original['resolution'].get('recoveryEvidence', {})
         require(evidence.get('recoveryKind') == 'capture-not-sealed' and evidence.get('restored') is True
                 and evidence.get('databaseRestored') is False, 'Test retry requires verified capture-only restoration')
