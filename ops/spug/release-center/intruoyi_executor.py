@@ -204,6 +204,35 @@ class _IntRuoyiExecutor(Executor):
                 and proof.get('status') == 'failed'
                 and package.get('outcomes', {}).get(env, {}).get('deployment', {}).get('status') == 'succeeded')
 
+    def registered_technical_resolution(self, failed):
+        env = failed.get('target')
+        if (env not in ('test', 'prod', 'backup') or failed.get('action') != {
+                'test':'publish-test', 'prod':'promote-prod', 'backup':'promote-backup'}[env]
+                or failed.get('currentStep') != 'technical-login' or failed.get('superseded') is not True
+                or not failed.get('finishedAt')
+                or any(call.get('env') != env and call.get('action') != 'observe'
+                       for call in failed.get('remoteOperations', []))):
+            return None
+        packages = [p for p in self.state['packages'] if p['releaseTag'] == failed.get('releaseTag')]
+        if len(packages) != 1:
+            return None
+        package = packages[0]
+        owner = next((j for j in self.state['jobs'] if j['id'] == failed.get('reconciledBy')), None)
+        original = failed.get('technicalVerification', {})
+        if (not owner or owner.get('action') not in ('verify-'+env, 'accept-'+env)
+                or owner.get('createdAt', '') <= failed['finishedAt']
+                or failed['id'] not in owner.get('technicalVerification', {}).get('reconcilesJobIds', [])
+                or not self.technical_retryable(failed, package, env)
+                or not self.technical_passed(package, env, owner['id'])
+                or owner.get('technicalVerification') not in
+                    package.get('technicalHistory', []) + [package.get('outcomes', {}).get(env, {}).get('technical', {})]
+                or package.get('outcomes', {}).get(env, {}).get('deployment', {}).get('jobId') != failed['id']
+                or any(original.get('checks', {}).get(k, {}).get('status') != v for k,v in
+                       (('version','passed'), ('upgrade','passed'), ('login','failed')))):
+            return None
+        return dict(failedJobId=failed['id'], reconciledBy=owner['id'], releaseTag=package['releaseTag'],
+                    environment=env, packageSha256=package['packageSha256'])
+
     def failed_task_blocks(self, failed, action, payload, package):
         if action == 'verify-restore-drill' and failed.get('restoreVerification', {}).get('rehearsalId') == package.get('activeRehearsal'):
             return False
@@ -608,8 +637,11 @@ class _IntRuoyiExecutor(Executor):
             targets = registration_targets(payload)
             history = {j['id']: superseding_test_deployment(self.state, j) for j in self.state['jobs']
                        if j.get('target') == 'test' and 'test' in targets and j.get('status') == 'failed'}
+            reconciled = {j['id']: self.registered_technical_resolution(j) for j in self.state['jobs']
+                          if j.get('target') in targets and j.get('status') == 'failed'}
             require(not any(j.get('effectsStarted') and j['status'] == 'failed' and not j.get('resolution')
                             and not history.get(j['id'])
+                            and not reconciled.get(j['id'])
                             and (j.get('target') not in ('test', 'prod', 'backup') or j['target'] in targets
                                  or any(call.get('env') in targets for call in j.get('remoteOperations', [])))
                             for j in self.state['jobs']), 'Failed remote effects require reconciliation before registration')
@@ -619,6 +651,7 @@ class _IntRuoyiExecutor(Executor):
             job = dict(id='JOB-'+secrets.token_hex(5), requestId=request_id, action=action, payload=payload,
                        releaseTag=None, actor=actor, status='running', createdAt=stamp(), logs=[])
             job['supersededLoginIncidents'] = [proof for proof in history.values() if proof]
+            job['reconciledTechnicalIncidents'] = [proof for proof in reconciled.values() if proof]
             self.state['jobs'].insert(0, job)
             self.save()
             self.worker = threading.Thread(target=self.execute, args=(job,), daemon=True)
