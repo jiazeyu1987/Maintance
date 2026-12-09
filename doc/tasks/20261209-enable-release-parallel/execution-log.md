@@ -1,8 +1,28 @@
 # 执行记录
 
+BDD: 正式服早期预检绑定构建版本 -> Given 新建任务尚无 releaseTag，When 构建冻结版本并在编译前启动只读预检，Then 预检记录绑定该任务真实 releaseTag，在构建分支期间运行，且构建在冻结前失败时不会触发正式服查询。
+RED: 固定 Python 3.12.14 `-X utf8 -B -m unittest test_early_prod_preflight` -> 4 项中 1 项失败。新任务在构建入口分配版本前已发出只读查询，持久记录 `releaseTag=None`。
+GREEN / REGRESSION: 预检在源码、版本和本地资源准入后启动。真实线程定向回归含构建流水、测试准备、运行时、准备传输、资源和正式预检，共 164 项 PASS（8.038 s），覆盖新任务实际版本及前置失败不触发读取。
+
+MERGE: `int_main` 快进至 `766ae3ec5a9177de67a9406e4e45b7307df21587`，集成 worktree 同提交，定向 164 项再次 PASS（8.263 s）。Docker Desktop Linux 引擎实际 28 CPU、总内存 15.46 GiB，两份构建基础镜像均在。保留后端 4 GiB 和前端 8 GiB 堆预算，以及分支、镜像和主机余量共 6 GiB。最近一次静态安装预检宿主可用 16.55 GiB，低于实际开工门槛 18 GiB。安装服务与运行构建独立，容量不足时拒绝构建并在测试服停写前退出。
+
+GREEN: experience-preflight -> PASS，安装计划从已融合提交提取文件，原配置和运行身份已固定，历史 645 任务 75 包无活动、待收尾或待准备的占用。唯一已知测试服自动恢复 unit 只读查询为 not-found/inactive。正式执行安装器在状态锁下保全原配置、SQLite 全量语义和源码摘要，同卷替换探针和 ACL 通过后替换，沿原 argv/路径启动，复核真实 HTTP 和完整历史。
+
+GREEN: 本机执行器原稳定路径启动，PID 23960 实际拥有 18112 监听；认证 GET identity、state 均为 200。提交源码安装读回、原无关文件、完整 SQLite 历史和原私密配置字段保持。备份、被替换原件和摘要都在 `C:/SpugHandoff/release/private/parallel-activation-20261209`。
+
+GREEN: experience-preflight -> PASS，页面采用上一发布优化已经验证的 18081 稳定入口。容器内外实际页面文件与原 alias 的 SHA 一致。已提交变更三方应用到稳定页面，唯一冲突中保留安装版的显示行并且只增加提交里的构建选项，反向恢复原字节通过。原稳定页面回归、候选稳定回归、两套并行功能页面回归及 Node 语法检查均通过。应用阶段固定原入口、备份原件、独立版本、配置检查、原 master 与新 worker 代际及内外 HTTP 双验证。
+
+GREEN: 18081 页面切换至独立候选，Nginx 配置检查、同一 master、新 worker 代际、内外 HTTP 及原文件指纹保持通过。实际 JS 摘要 `ff8ff96f6f204e75fb5a0b5f02b14fc0dea3ba89fc15201ef939c14ec6746358`，首页 HTTP 200。应用所有步骤只针对上一优化任务的 18081 稳定入口。
+
+GREEN: 安装态生产 `check_parallel_resources` 读取实际宿主和正式配置，使用从应用提交 `35a83ceba64528fa967a1bad10fc396153387783` 提取的 Maven 配置，在实测 15895 MiB 时命中 18432 MiB 资源门禁。测试服无操作，执行器历史指纹保持，未启动业务发布。页面检查包括实际 HTTP 与已提交 UI 合同，浏览器登录测试未运行（指定 D 盘 Playwright 规范路径不可用）。
+
+Worktree: `C:/Users/D01021/.codex/worktrees/release-parallel-integration/Maintance`，安装输入 `766ae3ec5a9177de67a9406e4e45b7307df21587`，已融合。构建命令未执行。验证命令为本页 164 项组合、两个 UI 真实文件回归、资源函数实测和实际 HTTP 两端。三子工作区已经归档。本聊天集成 worktree 待通过 Codex 归档门禁。
+
 2026-12-09：用户授权三子 agent 分别执行三项优化，主 agent 复核集成。已核前序发布和并行构建任务 completed。bootstrap 按 UTF-8 读取规则和经验入口；继续逐项读取命中文档后才执行高风险动作。
 
 BDD: 并行发布编排 -> Given 已固定源码、明确资源预算和目标环境，When 开始构建，Then 独立编译流水与已授权环境准备并行、正式只读差异检查提前产生证据，部署仍须满足包成功、备份成功、目标身份一致及即时准入；任一失败必须显式终止或收束并保留恢复责任。
+
+2026-12-09续办：用户明确“我不懂代码，你来执行”，授权继续本机Docker准入和执行器安装启用。`GREEN: experience-preflight -> PASS`：重新检查parallel-build-pipelines/test-build-preparation/release-backup-restore/release-agent-checklist、Windows原子替换/ACL门禁、worktree门禁与任务证据；修复/启用范围仍仅本机执行器，不含发布或服务器写入。先只读检查Docker Desktop安装路径、执行器身份、活动任务、配置原件和替换探针，结果通过后再启动本机Docker Desktop。
 
 REGRESSION: 原稳定基础套件合并新检查和UI后，`python -X utf8 -B -m unittest test_early_prod_preflight test_build_resources test_build_pipelines test_build_processes test_build_pipeline_integration test_build_recurrence_guards test_build_stages test_build_state_lock test_parallel_test_build test_preparation_transport test_executor_test_preparation test_preparation_abort_resume test_test_preparation_agent test_preparation_guard test_interruption test_release_precheck test_intruoyi_build test_technical_verification test_release_recovery test_intruoyi_runtime test_release_prerequisites test_build_cleanup_state test_state_store_incremental` -> PASS，350 tests，71.549 sec（在7590b424合并结果对应worktree执行）。随后early-preflight锁内原子保存修正提交3cd3bccf被集成；扩展定向回归 `test_early_prod_preflight test_build_state_lock test_parallel_test_build test_build_pipeline_integration` -> PASS，17 tests。UI `node --check ui/app.js`、`node test_ui_build_pipelines.cjs`、`node test_ui_test_preparation.cjs`、`node test_ui_remote.cjs`、`git diff --check` 均PASS。
 
