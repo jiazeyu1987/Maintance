@@ -14,7 +14,7 @@ from intruoyi_rehearsal import active_remote_progress
 from rehearsal_retention import registered_rehearsal_profile, retention_matches, retention_record
 from intruoyi_metadata import restore as restore_metadata, reference as metadata_reference, remote as metadata_remote
 from target_registration import registration_targets, validate_registered_takeover, superseding_test_deployment
-from registered_operational_events import read_contract, bind_zero_migration_basis, require_release_window
+from registered_operational_events import read_contract, bind_event_basis, require_release_window
 
 
 def validate_origin(value):
@@ -155,10 +155,11 @@ class _IntRuoyiExecutor(Executor):
         event_basis = None
         if event_contract is not None:
             require(observation and plan, 'Current operational event observation and plan required')
-            event_basis = bind_zero_migration_basis(observation.get('operationalEventProof'), expected,
+            event_basis = bind_event_basis(observation.get('operationalEventProof'), expected,
                                                    plan, profile, package['releaseTag'])
-            require(event_basis['expectedFullSchemaSha256'] == observation['schemaSha256'],
-                    'Operational event proof differs from complete target schema')
+            if event_contract['version']=='registered-operational-events-v1':
+                require(event_basis['expectedFullSchemaSha256'] == observation['schemaSha256'],
+                        'Operational event proof differs from complete target schema')
             require_release_window(event_basis['observation'],
                                    max(3600, self.c.get('operationTimeout', 3600)) + 600 if binding is None else 1)
             result['operationalEvents'] = event_basis

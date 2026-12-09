@@ -1398,14 +1398,16 @@ def validate_direct_target_origin(profile, manifest, observation, plan, quiescen
         return
     runtime_recovery_policy(profile['environment'], manifest)
     basis = policy.get('validationBasis', {})
-    from registered_operational_events import read_contract, bind_zero_migration_basis, require_release_window
+    from registered_operational_events import read_contract, bind_event_basis, require_release_window
     if read_contract(profile) is not None:
-        event_basis = bind_zero_migration_basis(observation.get('operationalEventProof'),
+        event_basis = bind_event_basis(observation.get('operationalEventProof'),
             basis.get('sourceVerifiedSchemaSha256'), dict(status='passed', items=plan), profile, manifest['releaseTag'])
         require(event_basis == basis.get('operationalEvents')
-                and event_basis['expectedFullSchemaSha256'] == manifest.get('expectedSchemaSha256')
-                and event_basis['expectedFullSchemaSha256'] == observation['schemaSha256'],
+                and event_basis['expectedFullSchemaSha256'] == manifest.get('expectedSchemaSha256'),
                 'Remote operational event binding differs')
+        if event_basis['version']=='registered-operational-events-v1':
+            require(event_basis['expectedFullSchemaSha256'] == observation['schemaSha256'],
+                    'Remote pending event full schema differs')
         require_release_window(event_basis['observation'], 1 if quiescent else profile['operationalEventOperationSeconds'])
     else:
         require('operationalEvents' not in basis, 'Remote operational event registration missing')
@@ -1439,6 +1441,9 @@ def verify_registered_event_opening(profile, root):
     raw=remote.observe(profile)
     proof=inspect_events(raw,profile,remote.operational_event_metadata(profile))
     require(proof == receipt.get('observation'), 'Opening operational event or full schema changed')
+    if proof.get('version')=='completed-operational-events-v2':
+        require(raw['schemaSha256']==proof['expectedFullSchemaSha256'],
+                'Opening schema differs from tested upgrade plus retained completed events')
     require_release_window(proof,1)
 
 

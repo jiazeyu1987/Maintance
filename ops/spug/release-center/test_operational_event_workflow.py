@@ -106,4 +106,68 @@ class OperationalEventWorkflowTest(unittest.TestCase):
         self.executor.maintenance.assert_not_called()
 
 
+class CompletedEventWorkflowTest(unittest.TestCase):
+    run_action=fixtures.TechnicalVerificationTest.run_action
+    configure=direct.DirectReleaseTest.configure
+
+    def setUp(self):
+        self.case=event_cases.CompletedOperationalEventsTest();self.case.setUp()
+        self.application_sha=digest(self.case.source)
+        fixtures.TechnicalVerificationTest.setUp(self)
+        self.case.contract['releaseTag']=self.tag
+        self.configure()
+        self.assertEqual(self.run_action('publish-test')['status'],'succeeded')
+        self.assertEqual(self.run_action('mark-tested')['status'],'succeeded')
+        self.executor.runtime.profile.side_effect=lambda env:dict(entryUrl='http://target',acceptanceUrl='http://acceptance',
+            **(self.case.profile if env=='prod' else {'environment':env}))
+        self.executor.state['environments']['prod'].update(schemaSha256=self.case.before['schemaSha256'],
+            operationalEventProof=self.case.proof())
+        self.plan.return_value=copy.deepcopy(self.case.plan)
+        def deployed(env,manifest,callback,job_id):
+            before=self.executor.runtime.observe(env)
+            profile=dict(self.case.profile,operationalEventOperationSeconds=3600)
+            agent.validate_direct_target_origin(profile,manifest,before,self.case.plan['items'])
+            callback('runtime-deployment-effects',effects=True)
+            self.plan.return_value=dict(status='passed',items=[])
+            return dict(self.observation(True),schemaSha256=self.case.after['schemaSha256'],
+                        operationalEventProof=self.case.proof(self.case.after))
+        self.executor.runtime.deploy.side_effect=deployed
+
+    def observation(self,maintenance=False):
+        value=fixtures.TechnicalVerificationTest.observation(self,maintenance)
+        value['schemaSha256']=self.application_sha
+        return value
+
+    def test_migrating_production_reaches_technical_acceptance_without_losing_events(self):
+        original=copy.deepcopy(self.package['outcomes']['test']['technical'])
+        job=self.run_action('promote-prod')
+        self.assertEqual(job['status'],'succeeded',job.get('error'))
+        self.assertEqual(self.executor.runtime.deploy.call_args.args[1]['expectedSchemaSha256'],self.case.after['schemaSha256'])
+        accepted=self.run_action('accept-prod',note='Completed retained event and upgrade reviewed')
+        self.assertEqual(accepted['status'],'succeeded',accepted.get('error'))
+        self.assertEqual(self.package['outcomes']['test']['technical'],original)
+
+    def test_unexpected_upgraded_schema_keeps_production_closed(self):
+        deployed=self.executor.runtime.deploy.side_effect
+        self.executor.runtime.deploy.side_effect=lambda *args:dict(deployed(*args),schemaSha256='unrelated-schema')
+        job=self.run_action('promote-prod')
+        self.assertEqual(job['status'],'failed')
+        self.executor.maintenance.assert_not_called()
+
+    def test_changed_origin_still_blocked_before_remote_effects(self):
+        from intruoyi_runtime import sha
+        from registered_operational_events import bind_event_basis
+        observation=self.executor.runtime.observe('prod')
+        plan=self.case.plan['items']
+        basis=dict(targetEnvironment='prod',sourceVerifiedSchemaSha256=self.application_sha,
+            migrationPlanSha256=sha(plan),targetOrigin={k:observation[k] for k in ('releaseTag','images','fingerprint','schemaSha256','ledgerSha256')},
+            operationalEvents=bind_event_basis(self.case.proof(),self.application_sha,self.case.plan,self.case.profile,self.tag))
+        manifest=dict(releaseTag=self.tag,expectedSchemaSha256=self.case.after['schemaSha256'],
+            workflowPolicy=dict(version='direct-three-server-v1',targetEnvironment='prod',recoveryMode='external',
+                externalRecoveryConfirmed=True,note='Reviewed recovery responsibility',validationBasis=basis))
+        observation['schemaSha256']='unknown-change'
+        with self.assertRaisesRegex(agent.RuntimeBlocked,'origin changed'):
+            agent.validate_direct_target_origin(dict(self.case.profile,operationalEventOperationSeconds=3600),manifest,observation,plan)
+
+
 if __name__=='__main__':unittest.main()

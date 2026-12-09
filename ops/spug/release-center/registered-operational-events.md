@@ -1,9 +1,10 @@
 # Registered operational events
 
-This contract retains explicitly approved, existing environment events while
-upgrading application images with **no APPLY migrations**. It does not modify,
-pause, execute, or copy events. Ordinary releases retain the full-schema
-equality requirement.
+This contract retains explicitly approved, existing environment events.
+Version 1 supports pending events with **no APPLY migrations**; version 2
+supports completed inactive events alongside same-package verified migrations.
+Neither version modifies, pauses, executes, or copies events. Ordinary releases
+retain the full-schema equality requirement.
 
 ## Admission
 
@@ -33,6 +34,27 @@ workflow metadata and a private target receipt, never inserted into an old
 package or old test result.
 
 ## Execution gates
+
+### Completed events and migrations
+
+`completed-operational-events-v2` is a separate reviewed registration for
+DISABLED, ONE TIME, PRESERVE events with a recorded execution timestamp. It
+requires every event's complete `metadata` and matching SHA256, plus
+`verifiedSourceSchema`: the complete event-free schema observed on the tested
+source environment after this same package's migrations. Its digest must match
+the source technical acceptance proof. Do not reuse the previous release's
+snapshot or silently convert an active registration.
+
+The expected production schema is calculated by combining that exact tested
+schema with the exact retained inactive event inventory. The production origin
+and migration plan remain independently bound and rechecked before SQL. After
+migrations and before either backend or public opening, the entire production
+schema must equal this calculated result. Unknown, removed, edited or reenabled
+events fail validation. Neither events nor test schemas are changed by this
+contract. Its inactive events require no future execution window; version 1
+retains all original pending-event and zero-migration restrictions.
+
+The following window requirements apply to version 1:
 
 - Before staging/deployment and again on the target before stopping writers,
   require the operation timeout (at least one hour) plus ten minutes to fit
