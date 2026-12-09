@@ -47,7 +47,7 @@ class EarlyProdOriginCheck:
             # The opt-in probe is diagnostic. Preserve failure visibly without turning an
             # unavailable remote read into a false green or aborting unrelated build work.
             self.job['earlyProdOriginCheck'].update(status='warning', errorType=type(error).__name__,
-                detail=str(error)[-1000:], finishedAt=stamp())
+                finishedAt=stamp())
         finally:
             with self.executor.lock:
                 self.executor.save()

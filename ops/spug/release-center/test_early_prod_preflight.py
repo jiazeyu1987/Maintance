@@ -21,9 +21,13 @@ class EarlyProductionOriginCheckTests(unittest.TestCase):
 
     def test_opt_in_probe_overlaps_build_and_warns_on_origin_drift(self):
         ex,job = self.fixture(True)
-        ex.runtime.observe = lambda env: dict(self.origin, schemaSha256='drift')
+        observing = threading.Event()
+        ex.runtime.observe = lambda env: (observing.set(), dict(self.origin, schemaSha256='drift'))[1]
         built=[]
-        build_with_early_prod_preflight(ex,job,lambda *_:built.append(True))
+        def build(*_):
+            self.assertTrue(observing.wait(2), 'origin worker did not enter while build was active')
+            built.append(True)
+        build_with_early_prod_preflight(ex,job,build)
         self.assertEqual(built,[True])
         self.assertEqual(job['earlyProdOriginCheck']['status'],'warning')
         self.assertEqual(job['earlyProdOriginCheck']['result']['drift'],['schemaSha256'])
