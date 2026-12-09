@@ -18,6 +18,8 @@ GREEN: 安装态生产 `check_parallel_resources` 读取实际宿主和正式配
 
 Worktree: `C:/Users/D01021/.codex/worktrees/release-parallel-integration/Maintance`，安装输入 `766ae3ec5a9177de67a9406e4e45b7307df21587`，已融合。构建命令未执行。验证命令为本页 164 项组合、两个 UI 真实文件回归、资源函数实测和实际 HTTP 两端。三子工作区已经归档。本聊天集成 worktree 待通过 Codex 归档门禁。
 
+BLOCKER: worktree closeout -> 归档工具返回 `The task's primary checkout cannot be removed.`，本聊天主工作区仍登记，保留工作区。实现与启用记录均已融合，已安装功能通过实际入口验证，收尾未标为 completed。
+
 2026-12-09：用户授权三子 agent 分别执行三项优化，主 agent 复核集成。已核前序发布和并行构建任务 completed。bootstrap 按 UTF-8 读取规则和经验入口；继续逐项读取命中文档后才执行高风险动作。
 
 BDD: 并行发布编排 -> Given 已固定源码、明确资源预算和目标环境，When 开始构建，Then 独立编译流水与已授权环境准备并行、正式只读差异检查提前产生证据，部署仍须满足包成功、备份成功、目标身份一致及即时准入；任一失败必须显式终止或收束并保留恢复责任。
