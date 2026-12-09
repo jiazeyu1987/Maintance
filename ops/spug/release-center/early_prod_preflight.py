@@ -29,6 +29,7 @@ class EarlyProdOriginCheck:
         self.thread.start()
 
     def run(self):
+        fields = {}
         try:
             origin = validate_origin(self.executor.runtime.observe('prod'))
             registered = self.executor.state['environments']['prod']
@@ -40,16 +41,15 @@ class EarlyProdOriginCheck:
             result = dict(originFingerprint=origin['fingerprint'], observedAt=origin.get('observedAt'),
                           comparisons=comparisons, drift=sorted(k for k, same in comparisons.items() if not same),
                           limitation='No sealed candidate is available; migration and release-event compatibility are not checked.')
-            status = 'warning' if result['drift'] else 'passed'
-            self.job['earlyProdOriginCheck'].update(status=status, result=result, finishedAt=stamp())
+            fields = dict(status='warning' if result['drift'] else 'passed', result=result, finishedAt=stamp())
         except Exception as error:
             self.error = error
             # The opt-in probe is diagnostic. Preserve failure visibly without turning an
             # unavailable remote read into a false green or aborting unrelated build work.
-            self.job['earlyProdOriginCheck'].update(status='warning', errorType=type(error).__name__,
-                finishedAt=stamp())
+            fields = dict(status='warning', errorType=type(error).__name__, finishedAt=stamp())
         finally:
             with self.executor.lock:
+                self.job['earlyProdOriginCheck'].update(fields)
                 self.executor.save()
 
     def finish(self):
