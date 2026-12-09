@@ -9,9 +9,9 @@ blocked — 源码三项已集成并通过本机回归；实际安装启用受�
 ## 里程碑与预期验证
 1. 三个独立工作区、现有实现与稳定安装差异核验：完成。测试服 prepareTest 及资源预算先行本已实现；前后端双流水已在先前提交进入源码主线但未装入稳定执行器。
 2. 三个子任务 BDD / RED -> GREEN -> REGRESSION：完成。正式服起点预警为 opt-in 的只读诊断，所有已启动线程合流；晋级时仍完整实时预检。
-3. 主 agent 集成候选及回归：集成工作树通过 350 项 Python 联合测试与 UI 合同；主分支融合留待本机处理区已有未提交文件冲突评估。
+3. 主 agent 集成候选及回归：已快进融合 `int_main` 于 7590b4241213bcf472e111663b1e3bdf301ba9fa；融合结果 Python 联合回归350项PASS，4组UI/JS合同PASS；相关源码路径无未提交变更。
 4. 空闲安装、私密配置保全、稳定入口和实际功能启用：阻塞。宿主 28 CPU / 22.64 GiB；Docker CLI无法连接本机Linux daemon named pipe，Docker 容量未知；现行私密配置缺 `parallelBuildResources`。不启动 daemon、不修改私密配置、不安装或重启。
-5. ready_for_closeout 与最终记录：待融合及启用条件解除；当前仍为阻塞状态。
+5. 开发worktree归档与阶段记录：代码融合验证后将清理/归档自有开发worktree；整体任务仍blocked，直到Docker真实资源和完整稳定安装准入可验证后续行实际启用。
 
 ## 设计约束检查
 - 是否引入 fallback/降级/吞异常：否。
