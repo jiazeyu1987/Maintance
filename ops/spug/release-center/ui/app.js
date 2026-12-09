@@ -197,9 +197,18 @@ function buildPipelineResult(j){
  return `<section class="reviewbox"><h3>前后端构建进度</h3>${['backend','frontend'].map(role=>{const r=branches[role]||{};return `<div>${kv(role==='backend'?'后端构建':'前端构建',esc(labels[r.status]||'状态未知，请核对'))}${r.stage?kv('阶段',esc(r.stage)):''}${r.waitingFor==='image-slot'?`<p class="sub">等待镜像构建名额</p>`:''}${r.startedAt?kv('开始时间',esc(r.startedAt)):''}${r.finishedAt?kv('结束时间',esc(r.finishedAt)):''}${r.error?`<div class="errorbox">${esc(r.error)}</div>`:''}</div>`;}).join('')}<p class="sub">两分支完成后还需统一校验和封包，任务结果见完整执行记录。</p></section>`;
 }
 let prepareTestSelected=false;
+let earlyProdOriginCheckSelected=false;
 function testPreparationOption(){
- if(!remoteApplication()||!capability('parallelTestPreparation'))return '';
- return `<div class="field"><label><input type="checkbox" id="prepare-test" ${prepareTestSelected?'checked':''}> 构建时提前停写并备份测试服</label><small>仅在本次主动勾选时启用。备份后测试服保持停写，直到发布或核对后取消准备；普通构建不停止测试服。</small></div>`;
+ if(!remoteApplication())return '';
+ let html='';
+ if(capability('parallelTestPreparation'))html+=`<div class="field"><label><input type="checkbox" id="prepare-test" ${prepareTestSelected?'checked':''}> 构建时提前停写并备份测试服</label><small>仅在本次主动勾选时启用。备份后测试服保持停写，直到发布或核对后取消准备；普通构建不停止测试服。</small></div>`;
+ if(capability('earlyProdOriginCheck'))html+=`<div class="field"><label><input type="checkbox" id="early-prod-origin-check" ${earlyProdOriginCheckSelected?'checked':''}> 构建时提前检查正式服起点</label><small>仅执行只读差异预警；不能代替正式发布阶段的实时检查，默认关闭。</small></div>`;
+ return html;
+}
+function earlyProdOriginCheckResult(j){
+ const r=j.earlyProdOriginCheck;if(!r)return '';
+ const labels={running:'构建期间只读检查中',passed:'检查完成，未发现起点差异',warning:'发现差异或检查未完成，请查看证据'};
+ return `<section class="reviewbox"><h3>正式服起点提前检查</h3>${kv('检查结果',esc(labels[r.status]||'状态未知，请核对原任务'))}${r.error?`<div class="errorbox">${esc(r.error)}</div>`:''}<p class="sub">只读检查结果仅作提前预警，正式发布仍会重新核对实时起点和准入条件。</p></section>`;
 }
 function testPreparationResult(j){
  const r=j.testPreparation;if(!r)return '';
@@ -210,7 +219,7 @@ function testPreparationResult(j){
 }
 function logs(all=false){
  const jobs=state.jobs.filter(j=>all||!selected||j.releaseTag===selected||(j.action==='build-release'&&j.status==='running'));
- return card('实际执行记录',jobs.length?`<div class="pad">${jobs.map(j=>`<article class="task-record"><h3>${esc(j.action)} ${buildJobBadge(j)}</h3><div class="sub">任务 ${esc(j.id)} · 操作人 ${esc(j.actor)} · ${esc(j.createdAt)}</div>${kv('阶段 / 目标',esc(j.target||j.env||j.payload?.target||targetForAction(j.action)||'构建/登记'))}${j.currentStep?kv('当前或失败步骤',esc(pretty(j.currentStep))):''}${historicalBusinessFailure(j)?notice('历史业务问题：保留原失败记录，不属于当前三项发布成功判据。'):''}${j.error?`<div class="errorbox">${esc(j.error)}</div>`:''}${remoteExecution(j)}${migrationPlan(j)}${cleanupResult(j)}${buildCloseout(j)}${buildPipelineResult(j)}${testPreparationResult(j)}${jobResult(j)}${j.outcomes?`<pre class="code">${esc(pretty(j.outcomes))}</pre>`:''}${j.payload?.note?kv(remoteApplication()?'任务备注':'本次人工备注',esc(j.payload.note)):''}${technicallyReconciled(j)?notice('后续真实技术检查已通过：'+esc(j.reconciledBy)+'；本条原失败记录保留。'):''}${j.resolution?`<div class="reviewbox"><h3>原任务技术处理（保留原执行状态）</h3>${kv('决定',j.resolution.decision==='preparation-not-started'?'只读预检未通过，准备未开始；未停止测试服，无需恢复':j.resolution.decision==='reconciled'?'中断已核对，具体结果见关联核对任务':j.resolution.decision==='restored'?'已恢复升级前版本并开放业务':j.resolution.decision==='retry'?(j.resolution.originalBuildJobId?'原包已校验并重新上传 NAS，尚未部署':j.resolution.resumeReceipt?(j.resolution.originalPreparationJobId?(j.resolution.resumeReceipt.kind==='captured-transfer'?'原快照传输与恢复完成，候选升级仍需单独执行':'保留隔离副本启动尾段恢复完成，候选升级仍需单独执行'):remoteApplication()?'同包测试部署收尾完成，技术结果见三项检查':'同包测试部署收尾完成，仍需功能验收'):'核对通过，允许返回原阶段操作'):'核对通过，放弃本任务')}${kv('核对任务',esc(j.resolution.jobId))}${j.resolution.supersededBy?kv('已验收替代版本',esc(j.resolution.supersededBy)):''}${kv('处理人 / 时间',esc(j.resolution.actor)+' / '+esc(j.resolution.time))}<p>${esc(j.resolution.note)}</p></div>`:''}<pre class="code">${esc((j.logs||[]).map(l=>l.time+'  '+l.message).join('\n'))}</pre></article>`).join('')}</div>`:'<div class="pad sub">尚未执行此包任务。</div>');
+ return card('实际执行记录',jobs.length?`<div class="pad">${jobs.map(j=>`<article class="task-record"><h3>${esc(j.action)} ${buildJobBadge(j)}</h3><div class="sub">任务 ${esc(j.id)} · 操作人 ${esc(j.actor)} · ${esc(j.createdAt)}</div>${kv('阶段 / 目标',esc(j.target||j.env||j.payload?.target||targetForAction(j.action)||'构建/登记'))}${j.currentStep?kv('当前或失败步骤',esc(pretty(j.currentStep))):''}${historicalBusinessFailure(j)?notice('历史业务问题：保留原失败记录，不属于当前三项发布成功判据。'):''}${j.error?`<div class="errorbox">${esc(j.error)}</div>`:''}${remoteExecution(j)}${migrationPlan(j)}${cleanupResult(j)}${buildCloseout(j)}${buildPipelineResult(j)}${testPreparationResult(j)}${earlyProdOriginCheckResult(j)}${jobResult(j)}${j.outcomes?`<pre class="code">${esc(pretty(j.outcomes))}</pre>`:''}${j.payload?.note?kv(remoteApplication()?'任务备注':'本次人工备注',esc(j.payload.note)):''}${technicallyReconciled(j)?notice('后续真实技术检查已通过：'+esc(j.reconciledBy)+'；本条原失败记录保留。'):''}${j.resolution?`<div class="reviewbox"><h3>原任务技术处理（保留原执行状态）</h3>${kv('决定',j.resolution.decision==='preparation-not-started'?'只读预检未通过，准备未开始；未停止测试服，无需恢复':j.resolution.decision==='reconciled'?'中断已核对，具体结果见关联核对任务':j.resolution.decision==='restored'?'已恢复升级前版本并开放业务':j.resolution.decision==='retry'?(j.resolution.originalBuildJobId?'原包已校验并重新上传 NAS，尚未部署':j.resolution.resumeReceipt?(j.resolution.originalPreparationJobId?(j.resolution.resumeReceipt.kind==='captured-transfer'?'原快照传输与恢复完成，候选升级仍需单独执行':'保留隔离副本启动尾段恢复完成，候选升级仍需单独执行'):remoteApplication()?'同包测试部署收尾完成，技术结果见三项检查':'同包测试部署收尾完成，仍需功能验收'):'核对通过，允许返回原阶段操作'):'核对通过，放弃本任务')}${kv('核对任务',esc(j.resolution.jobId))}${j.resolution.supersededBy?kv('已验收替代版本',esc(j.resolution.supersededBy)):''}${kv('处理人 / 时间',esc(j.resolution.actor)+' / '+esc(j.resolution.time))}<p>${esc(j.resolution.note)}</p></div>`:''}<pre class="code">${esc((j.logs||[]).map(l=>l.time+'  '+l.message).join('\n'))}</pre></article>`).join('')}</div>`:'<div class="pad sub">尚未执行此包任务。</div>');
 }
 function technicalEvidence(p,env,evidence=p.outcomes?.[env]?.technical){
  const owner=state.jobs.find(job=>job.id===evidence?.jobId);
@@ -407,8 +416,9 @@ document.addEventListener('change',event=>{
  if(control.dataset.artifactGroup){const job=artifactScan(),group=artifactGroups(job?.result).find(g=>g.key===control.dataset.artifactGroup);if(!job||!group)return;const ids=group.items.filter(r=>!r.reasons.length).map(r=>r.id),selectedIds=new Set(artifactSelection(job));for(const id of ids){if(control.checked)selectedIds.add(id);else selectedIds.delete(id);}appSession.setItem('artifact-selection:'+job.id,JSON.stringify([...selectedIds]));render();return;}
  if(control.id==='application'){selectApplication(control.value);return;}
  if(control.id==='package'){selected=control.value;packageChoiceMade=true;appLocal.setItem('releaseCenterPackage',selected);render();}
- else if(control.id==='commit'){chosenCommit=control.value;prepareTestSelected=false;const option=document.getElementById('prepare-test');if(option)option.checked=false;appLocal.setItem('releaseCenterCommit',chosenCommit);}
+ else if(control.id==='commit'){chosenCommit=control.value;prepareTestSelected=false;earlyProdOriginCheckSelected=false;const option=document.getElementById('prepare-test');if(option)option.checked=false;const originOption=document.getElementById('early-prod-origin-check');if(originOption)originOption.checked=false;appLocal.setItem('releaseCenterCommit',chosenCommit);}
  else if(control.id==='prepare-test'){prepareTestSelected=control.checked===true;}
+ else if(control.id==='early-prod-origin-check'){earlyProdOriginCheckSelected=control.checked===true;}
  else if(control.id==='rehearsal-source'){appSession.setItem(sourceKey(),control.value);render();}
  else if(control.dataset.storageKey){appSession.setItem(control.dataset.storageKey,control.value);render();}
  else if(control.dataset.resolutionDecision){appSession.setItem('releaseCenterDecision:'+control.dataset.resolutionDecision,control.value);}
@@ -436,7 +446,7 @@ document.addEventListener('change',event=>{
    payload.operation=precheckOperation();
    if(payload.operation==='build-release')payload.commit=document.getElementById('commit').value;
    else{payload.releaseTag=selected;if(payload.operation==='promote-backup'&&state.backupRetries?.[selected])payload.retryOf=state.backupRetries[selected];}
-  }else if(id==='build-release'){payload.commit=document.getElementById('commit').value;if(remoteApplication()&&capability('parallelTestPreparation')&&document.getElementById('prepare-test')?.checked)payload.prepareTest=true;}else if(!['register-targets','restore-metadata'].includes(id))payload.releaseTag=selected;
+  }else if(id==='build-release'){payload.commit=document.getElementById('commit').value;if(remoteApplication()&&capability('parallelTestPreparation')&&document.getElementById('prepare-test')?.checked)payload.prepareTest=true;if(remoteApplication()&&capability('earlyProdOriginCheck')&&document.getElementById('early-prod-origin-check')?.checked)payload.earlyProdOriginCheck=true;}else if(!['register-targets','restore-metadata'].includes(id))payload.releaseTag=selected;
   if(id==='prepare-rehearsal'){payload.source=rehearsalSource();if(!payload.source)throw Error('请明确选择演练起点');if(button.dataset.purpose==='restore-drill')payload.purpose='restore-drill';}
   if(['promote-backup','publish-test'].includes(id)&&button.dataset.retryOf)payload.retryOf=button.dataset.retryOf;
   if(['inspect-interruption','reconcile-interruption'].includes(id)){
@@ -458,11 +468,11 @@ document.addEventListener('change',event=>{
    payload.note=remoteApplication()&&!['accept-prod','accept-backup','reject-acceptance'].includes(id)?'执行三项技术检查：版本镜像、迁移启动、真实登录进入页面':document.getElementById('accept-note').value;
   }
   if('note' in payload&&payload.note.trim().length<5)throw Error('请填写至少5字的真实核对或验收依据');
-  await api('actions/'+id,payload,originApplication);if(originEpoch!==selectionEpoch)return;if(id==='build-release')prepareTestSelected=false;error='';await refresh();
+  await api('actions/'+id,payload,originApplication);if(originEpoch!==selectionEpoch)return;if(id==='build-release'){prepareTestSelected=false;earlyProdOriginCheckSelected=false;}error='';await refresh();
  }catch(exc){if(originEpoch===selectionEpoch){error=exc.message;render();}}
 });
 function selectApplication(identity){
- prepareTestSelected=false;
+ prepareTestSelected=false;earlyProdOriginCheckSelected=false;
  if(identity==='fenbeitong'&&applications.some(x=>x.id===identity&&x.status==='ready')){location.href='fenbeitong.html?app=fenbeitong&page=0';return;}
  applicationId=identity;selectionEpoch++;state=null;commits=[];busy=false;error='';connectionError='';liveVersions=null;versionsLoading=false;versionsError='';versionsAttempted=false;databaseVersions=null;databaseLoading=false;databaseError='';
  selected=appLocal.getItem('releaseCenterPackage')||'';chosenCommit=appLocal.getItem('releaseCenterCommit')||'';packageChoiceMade=appLocal.getItem('releaseCenterPackage')!==null;
