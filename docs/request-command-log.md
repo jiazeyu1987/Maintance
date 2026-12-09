@@ -6483,3 +6483,4 @@ Runtime clarification: user asked whether agent can start it directly. Checked e
 
 
 2026-12-09 latest-test-prod完成：用户确认保留ERP计划后，以精确事件合同和历史正式复核关联修复继续同包发布；两树186项回归、实装原子/ACL/历史保持核验PASS。测试与正式2026-12-08-19-27-35均验收开放、原调度恢复，Asia/Shanghai和05:00 ERP事件逐字段保持；本任务工作区全部清理，槽位释放、稳定入口PASS。最终记录doc/tasks/20261208-latest-test-prod/，不含私密原件。
+2026-12-09 用户要求启用发布并行，并指定三子agent分别实现前后端并行构建启用、构建期正式服起点预警、测试服停写备份与构建并行。核前序提交028c6398中的构建并行及现有prepareTest代码已在主线；新增正式起点预警、UI开关在独立集成worktree实现。测试：Python 350项PASS、后续锁/并行定向17项PASS；4个UI/JS合同PASS。实际稳定执行器未装入并行闭包，当前未能确认空闲身份；本机Docker Linux engine pipe不可用，资源budget私密配置缺失。未启动Docker、未改私密配置、未停服/备份/发布/安装/重启。任务阻塞于真实Docker容量及稳定执行器身份准入，证据doc/tasks/20261209-enable-release-parallel/。
