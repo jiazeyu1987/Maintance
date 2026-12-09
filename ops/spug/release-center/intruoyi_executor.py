@@ -497,7 +497,7 @@ class _IntRuoyiExecutor(Executor):
                                packageStoragePath=str(self.root/'packages'),
                                capabilities=dict(initializeBaseline=False, auditBaseline=False, registerTargets=True,
                                                  restoreMetadata=bool(self.c.get('metadataRepair')),
-                                                 buildRelease=True, prepareRehearsal=configured, independentRestoreDrill=configured, releaseRecovery=True,
+                                                 buildRelease=True, earlyProdOriginCheck=True, prepareRehearsal=configured, independentRestoreDrill=configured, releaseRecovery=True,
                                                  businessAcceptance=True, interruptionReconciliation=True,
                                                  independentBackupRetry=True, releasePrecheck=True, artifactRetention=True, nasPackageRetry=True,
                                                  currentVersions=True, databaseVersions=True, parallelTestPreparation=True))
@@ -780,7 +780,9 @@ class _IntRuoyiExecutor(Executor):
 
     def build(self, job):
         from parallel_test_build import build_with_preparation
-        return build_with_preparation(self, job, build)
+        from early_prod_preflight import build_with_early_prod_preflight
+        return build_with_early_prod_preflight(self, job,
+            lambda executor, current: build_with_preparation(executor, current, build))
 
     def test_preparation_owner(self, binding):
         require(isinstance(binding, dict) and binding.get('version') == 'TestBuildPreparation/v1',
@@ -795,6 +797,9 @@ class _IntRuoyiExecutor(Executor):
         if 'prepareTest' in payload:
             require(action == 'build-release' and type(payload['prepareTest']) is bool,
                     'prepareTest must be an explicit build-release boolean')
+        if 'earlyProdOriginCheck' in payload:
+            require(action == 'build-release' and type(payload['earlyProdOriginCheck']) is bool,
+                    'earlyProdOriginCheck must be an explicit build-release boolean')
         active = [j for j in self.state['jobs'] if j.get('testPreparation')
                   and j['testPreparation'].get('status') not in ('aborted', 'deployed', 'not-started')]
         require(len(active) <= 1, 'Multiple test preparation owners require investigation')
