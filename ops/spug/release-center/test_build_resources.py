@@ -44,7 +44,7 @@ class ParallelResourceTests(unittest.TestCase):
         self.assertEqual(result['frontendEnv']['NODE_OPTIONS'], '--max-old-space-size=2048')
         self.assertEqual(result['backendEnv']['PATH'], 'preserved')
         self.assertEqual(result['maxImageBuilds'], 1)
-        self.assertEqual(result['evidence']['hostRequiredBytes'], 4608*1024**2)
+        self.assertEqual(result['evidence']['hostBudgetBytes'], 4608*1024**2)
         self.assertNotIn('backendEnv', self.job['parallelBuildResources'])
         self.assertEqual(self.job['parallelBuildResources']['status'], 'passed')
         self.assertEqual(self.calls, [['docker','info','--format','{{json .}}']])
@@ -55,9 +55,24 @@ class ParallelResourceTests(unittest.TestCase):
             with self.assertRaises(ValueError): check_parallel_resources(self.executor,self.job)
         self.assertEqual(self.calls, [])
 
-    def test_host_memory_shortage_fails_before_docker(self):
-        with patch('build_resources.psutil.virtual_memory', return_value=SimpleNamespace(available=4608*1024**2-1)):
-            with self.assertRaisesRegex(ValueError,'Host memory'): check_parallel_resources(self.executor,self.job)
+    def test_host_memory_below_budget_does_not_block_or_change_heap_limits(self):
+        for available in (4608*1024**2-1, 1024**3, 0):
+            with self.subTest(available=available), patch('build_resources.psutil.virtual_memory',
+                    return_value=SimpleNamespace(available=available)):
+                result = check_parallel_resources(self.executor, self.job)
+                self.assertEqual(result['evidence']['hostAvailableBytes'], available)
+                self.assertEqual(result['evidence']['hostMemoryAdmission'], 'observe-only')
+                self.assertNotIn('hostRequiredBytes', result['evidence'])
+                self.assertEqual(result['backendEnv']['MAVEN_OPTS'], '-Xmx1024m')
+                self.assertEqual(result['frontendEnv']['NODE_OPTIONS'], '--max-old-space-size=2048')
+                self.assertEqual(result['maxImageBuilds'], 1)
+        self.assertEqual(len(self.saved), 3)
+
+    def test_invalid_memory_measurement_is_not_reported_as_valid(self):
+        for available in (None, -1, True):
+            with patch('build_resources.psutil.virtual_memory', return_value=SimpleNamespace(available=available)):
+                with self.assertRaisesRegex(ValueError, 'measurement is invalid'):
+                    check_parallel_resources(self.executor, self.job)
         self.assertEqual(self.calls, [])
 
     def test_cpu_unknown_or_insufficient_blocks(self):

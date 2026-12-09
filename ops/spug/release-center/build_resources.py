@@ -45,7 +45,7 @@ def _maven_base(job, inherited):
 
 
 def check_parallel_resources(executor, job):
-    """Fail before server preparation if explicit budgets cannot be admitted."""
+    """Validate runtime limits and record host memory without a capacity threshold."""
     budgets = executor.c.get('parallelBuildResources')
     require(isinstance(budgets, dict) and set(budgets) == _FIELDS
             and all(type(value) is int and value > 0 for value in budgets.values()),
@@ -59,13 +59,13 @@ def check_parallel_resources(executor, job):
     require(not _NODE_HEAP.search(inherited.get('NODE_OPTIONS', '')),
             'Conflicting inherited Node heap option in NODE_OPTIONS')
     maven_base = _maven_base(job, inherited)
-    host_required = (budgets['backendMaxHeapMiB'] + budgets['frontendMaxHeapMiB']
+    host_budget = (budgets['backendMaxHeapMiB'] + budgets['frontendMaxHeapMiB']
                      + 2*budgets['branchOverheadMiB'] + budgets['imageBuildMiB']
                      + budgets['hostReserveMiB']) * 1024**2
     host_available = psutil.virtual_memory().available
     host_cpus = psutil.cpu_count()
-    require(type(host_available) is int and host_available >= host_required,
-            'Host memory insufficient or unknown for parallel build: required='+str(host_required)+', available='+str(host_available))
+    require(type(host_available) is int and host_available >= 0,
+            'Host available memory measurement is invalid')
     require(type(host_cpus) is int and host_cpus >= budgets['minimumHostCpus'],
             'Host CPU capacity insufficient or unknown for parallel build')
     engine = json.loads(executor.run(['docker', 'info', '--format', '{{json .}}'], timeout=30))
@@ -76,7 +76,8 @@ def check_parallel_resources(executor, job):
             'Docker engine total memory capacity insufficient or unknown for single image build')
     require(type(engine_cpus) is int and engine_cpus >= 2,
             'Docker engine CPU capacity insufficient or unknown for single image build')
-    evidence = dict(hostRequiredBytes=host_required, hostAvailableBytes=host_available,
+    evidence = dict(hostBudgetBytes=host_budget, hostAvailableBytes=host_available,
+                    hostMemoryAdmission='observe-only',
                     hostCpus=host_cpus, dockerRequiredBytes=engine_required,
                     dockerTotalBytes=engine_total, dockerCpus=engine_cpus,
                     dockerMemoryMeaning='total-capacity-not-free-memory', checkedAt=stamp())

@@ -22,7 +22,7 @@ IntRuoyi 执行器私密配置新增 `parallelBuildResources`，以下七项均�
 }
 ```
 
-宿主机可用内存必须至少为两个堆上限、两份分支额外预算、一个镜像预算和宿主机余量之和。示例要求 18432 MiB。宿主机 CPU 数须达到 `minimumHostCpus`，且配置不能少于 2。Docker 引擎通过 `docker info --format '{{json .}}'` 核对总内存至少覆盖镜像预算及 Docker 余量，同时确认 CPU 容量有效。Docker 总容量不是当前空闲容量，检查不承诺其他应用不会竞争资源。
+按用户 2026-12-09 的明确要求，取消宿主机可用内存最低门槛。两个堆上限、两份分支额外预算、一个镜像预算和宿主机余量之和仅作为观测预算记录（上述示例为 18432 MiB），不再因当前可用内存低于该值阻止构建。证据记录 `hostBudgetBytes`、实际 `hostAvailableBytes` 及 `hostMemoryAdmission=observe-only`；测量失败仍准确报错。宿主机 CPU 数须达到 `minimumHostCpus`，且配置不能少于 2。Docker 引擎通过 `docker info --format '{{json .}}'` 核对总内存至少覆盖镜像预算及 Docker 余量，同时确认 CPU 容量有效。Docker 总容量不是当前空闲容量，检查不承诺其他应用不会竞争资源。
 
 后端通过 `MAVEN_OPTS` 设置 JVM 堆上限，前端安装和编译通过 `NODE_OPTIONS` 设置 Node 堆上限；继承环境中的冲突堆选项拒绝运行，不静默覆盖。这是堆限制与保守准入，不是整个进程 RSS 或 Docker daemon 的硬限制。不向 Docker build 传入不受支持的内存/CPU 参数。`localBuildSpaceBytes` 磁盘预算及导出前复查仍单独执行。
 
@@ -40,7 +40,7 @@ Maven 工作目录及配置根固定在冻结源码内，根目录/后端目录�
 
 - Trigger：安装或使用前后端流水并行，调整并发资源预算或构建进程管理。
 - Preflight check：安装固定提交的完整依赖闭包，包括 `build_pipelines.py`、`build_resources.py`、`build_processes.py`、`build_stages.py`、构建入口、运行时/执行器、准备控制器及 UI；核实际运行 Python、psutil、Docker 引擎和七项预算，固定本次已提交源码与唯一任务身份。
-- Blocker：预算缺失/非法、容量不足/未知、继承堆限制冲突、进程所有权无法建立、任一分支失败、状态无法持久化、未结束子任务或包身份不同。停止后续封包，不自动重试或降级。
+- Blocker：预算缺失/非法、CPU 或 Docker 容量不足/未知、宿主内存测量无效、继承堆限制冲突、进程所有权无法建立、任一分支失败、状态无法持久化、未结束子任务或包身份不同。宿主可用内存低于观测预算不阻塞。真实构建失败仍停止后续封包，不自动重试或降级。
 - Verification：从隔离 worktree 运行 `python -X utf8 -B -m unittest test_build_resources test_build_pipelines test_build_processes test_build_recurrence_guards test_build_stages test_parallel_test_build test_preparation_transport`；运行 `node test_ui_build_pipelines.cjs`。真实线程证明阶段重叠和失败合流，真实子进程证明超时/异常后代清理。安装后另行授权执行真实构建，比较同输入各阶段及总耗时；单元测试不代表真实提速数值或服务器验收。
 - Forbidden action：不跳过统一校验/封包、不复用脏源码、不使两个镜像并行争用同一名额、不自动覆盖私密配置、不以修改超时掩盖失败、不停止无关进程。
 - Evidence：记录提交、worktree、测试命令与结果、RED/GREEN、实际预算/测量值、各角色阶段与总时长、失败及清理结果；不记录密码或完整环境。开发证据见 `doc/tasks/20261208-parallel-build-pipelines/`。
