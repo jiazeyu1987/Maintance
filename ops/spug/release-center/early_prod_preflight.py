@@ -17,6 +17,7 @@ class EarlyProdOriginCheck:
 
     def start(self):
         require(self.thread is None, 'Early production origin check cannot be replayed')
+        require(bool(self.job.get('releaseTag')), 'Early production origin check requires a reserved release tag')
         require(self.executor.state['environments'].get('prod', {}).get('baselineStatus') == 'registered',
                 'A registered production baseline is required for early origin check')
         record = dict(status='running', scope='registered-origin-drift-only', target='prod',
@@ -64,8 +65,7 @@ def build_with_early_prod_preflight(executor, job, build_callable):
     if not enabled:
         return build_callable(executor, job)
     probe = EarlyProdOriginCheck(executor, job)
-    probe.start()
     try:
-        return build_callable(executor, job)
+        return build_callable(executor, job, early_prod_check=probe)
     finally:
         probe.finish()

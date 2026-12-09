@@ -275,7 +275,7 @@ def publish_nas(folder, manifest, nas_path, credentials_file):
     return copy_original_package(folder, manifest, nas_path)
 
 
-def build(executor, job, preparation=None):
+def build(executor, job, preparation=None, early_prod_check=None):
     c = executor.c
     commit = job['payload'].get('commit', '')
     require(re.fullmatch('[0-9a-f]{40}', commit), 'Exact full Git commit required')
@@ -374,6 +374,8 @@ def build(executor, job, preparation=None):
         run_build_command(executor, ['docker', 'build', '--pull=false', '-f', str(dockerfile), '-t', name, str(role_context)], timeout=1800)
         return dict(name=name, id=executor.run(['docker', 'image', 'inspect', '--format', '{{.Id}}', name]).decode().strip())
 
+    if early_prod_check is not None:
+        early_prod_check.start()
     if preparation is not None:
         preparation.start()
     executor.step(job, 'build-parallel-pipelines')

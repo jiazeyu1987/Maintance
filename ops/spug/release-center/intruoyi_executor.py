@@ -779,10 +779,14 @@ class _IntRuoyiExecutor(Executor):
             self.save()
 
     def build(self, job):
+        from functools import partial
         from parallel_test_build import build_with_preparation
         from early_prod_preflight import build_with_early_prod_preflight
-        return build_with_early_prod_preflight(self, job,
-            lambda executor, current: build_with_preparation(executor, current, build))
+
+        def build_with_optional_preparation(executor, current, **options):
+            return build_with_preparation(executor, current, partial(build, **options))
+
+        return build_with_early_prod_preflight(self, job, build_with_optional_preparation)
 
     def test_preparation_owner(self, binding):
         require(isinstance(binding, dict) and binding.get('version') == 'TestBuildPreparation/v1',
