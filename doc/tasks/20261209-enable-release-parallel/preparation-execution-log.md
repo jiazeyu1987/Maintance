@@ -10,4 +10,6 @@ agent2 提供能力键 `earlyProdOriginCheck` 与请求字段 `earlyProdOriginCh
 
 REGRESSION: 清除仅本子进程的 GIT_CONFIG_* 注入后，`python -X utf8 -B -m unittest test_parallel_test_build test_build_pipeline_integration test_build_resources test_executor_test_preparation test_test_preparation_agent test_preparation_guard test_preparation_transport` -> 93 tests PASS；`node test_ui_test_preparation.cjs` PASS；`node --check ui/app.js` PASS；`git diff --check` PASS。首次错误运行因 Python 命令 cwd 为仓库根（模块路径不对），随后在 release-center cwd 重跑通过；首次 UI RED 是测试固定值 capability 在 negative step 后未恢复，修正测试夹具后通过，不涉及产品缺陷。
 
+严格TDD追溯：RED 使用提交 `1b6609eb00547a59033e296e1f75b5af681586c5` 的旧 `ui/app.js`，与本任务新增断言的 `test_ui_test_preparation.cjs` 在独立系统临时目录组合执行；退出码1，预期断言失败：旧页面的 `testPreparationOption()` 未包含“构建时提前检查正式服起点”。临时目录由 Python `TemporaryDirectory` 自动清理，未写入repo。GREEN 使用本worktree UI，`node ops/spug/release-center/test_ui_test_preparation.cjs` 通过；`node --check ops/spug/release-center/ui/app.js` 通过。
+
 限制：当前机 Docker `docker info` 已经报告退出1，且稳定执行器私密配置没有 `parallelBuildResources`，不能实际安装/构建或开始测试服准备。本子任务未访问或修改服务器，不声明实际停机备份并行效果。
