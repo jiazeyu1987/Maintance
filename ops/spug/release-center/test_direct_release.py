@@ -286,7 +286,10 @@ class ExternalRecoveryAgentTest(unittest.TestCase):
             policy['validationBasis']=dict(targetEnvironment='prod',targetOrigin=observation,migrationPlanSha256=sha([]))
             names = ('preflight','verify_files','check_fence','staged_capacity','stop_writers','apply_migration_plan',
                      'persist_gxp_release_mode','terminal_snapshot_readiness','verify_database_contract','replace','docker','acceptance_frontend')
-            with patch.multiple(agent, **{name:Mock() for name in names}), \
+            events=[]
+            mocks={name:Mock() for name in names}
+            mocks['stop_writers'].side_effect=lambda *args:events.append('stop-writers')
+            with patch.multiple(agent, **mocks), \
                     patch('ops.release.release_database_contract.validate_package'), \
                     patch.object(agent,'directory',return_value=root), \
                     patch.object(agent,'observe',return_value=observation), \
@@ -294,13 +297,17 @@ class ExternalRecoveryAgentTest(unittest.TestCase):
                     patch.object(agent,'health',return_value={'writerControls':{'gxpAuditMode':'DEVELOPMENT_DISABLED','configuredGxpAuditMode':'DEVELOPMENT_DISABLED'}}), \
                     patch.object(agent.remote,'run',return_value=('sha256:'+'a'*64).encode()), \
                     patch.object(agent.remote,'inspect',return_value={'State':{'Running':False}}), \
+                    patch('release_backup_source.preflight',side_effect=lambda *args,**kwargs:events.append('backup-source-preflight')) as source_preflight, \
                     patch('intruoyi_recovery_agent.capture',return_value={'snapshotComplete':True}) as capture:
                 result = agent.deploy(profile, manifest)
-            self.assertEqual(capture.call_count, 0, 'Production must not capture a duplicate full recovery point')
-            self.assertNotIn('recoveryPoint', result)
-            self.assertEqual(result['externalRecovery']['mode'], 'external')
+            source_preflight.assert_called_once()
+            self.assertLess(events.index('backup-source-preflight'),events.index('stop-writers'))
+            self.assertEqual(result.get('externalRecovery',{}).get('mode'),'external')
+            self.assertEqual(capture.call_count,0)
+            self.assertNotIn('recoveryPoint',result)
             self.assertTrue((root/'external-recovery.private.json').is_file())
             self.assertFalse((root/'recovery-record.private.json').exists())
+
 
 
 if __name__ == '__main__':

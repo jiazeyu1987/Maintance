@@ -1,6 +1,6 @@
 """Explicit post-release backup source generation. No host-specific defaults."""
 import pathlib, json, subprocess, sys, hashlib, copy, os, zipfile, tempfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 
 def require(condition, code):
@@ -184,6 +184,58 @@ def controller(binding, run):
         raise ValueError('SOURCE_CONTROLLER_IDENTITY_CHANGED')
     pin=json.loads(args[args.index(b'--config-pin')+1])
     return pid,pin
+
+
+def preflight(profile, *, run, inspect):
+    """Read-only proof that the registered recovery source can be refreshed.
+
+    Run before maintenance, while all application and data containers retain
+    their registered identities.  This intentionally does not synchronize or
+    re-register a changed source.
+    """
+    binding=profile.get('backupSourceBinding')
+    if binding is None:return {'status':'NOT_CONFIGURED'}
+    import re
+    if any(binding['containers'].get(role)!=profile[role] for role in ('backend','frontend')):
+        raise ValueError('SOURCE_BINDING_APPLICATION_MISMATCH')
+    service=binding['serviceName']
+    if not re.fullmatch(r'[A-Za-z0-9_.@-]+\.service',service):raise ValueError('INVALID_SOURCE_SERVICE')
+    for key in ('engineRoot','generationRoot','environmentFile','composeFile','pythonPath','controlEntryPath','dropInDirectory'):
+        value=PurePosixPath(binding[key])
+        if not value.is_absolute() or '..' in value.parts:raise ValueError('SOURCE_BINDING_PATH_NOT_ABSOLUTE')
+    if Path(binding['controlEntryPath'])!=Path(binding['engineRoot'])/'control_entry.py':
+        raise ValueError('SOURCE_ENGINE_ENTRY_MISMATCH')
+    pid,current_pin=controller(binding,run)
+    control=checked_pin(current_pin)
+    ref=binding['sourceRef']
+    owner=checked_pin(control['sourceConfigurations'][ref])
+    policy=control['sourceProgramPolicies'][ref]
+    capture=checked_pin(policy['captureConfigurationPins'][ref])
+    epoch=control['sourceEpochPolicies'][ref]
+    target=checked_pin(policy['baselineTargetPin'])
+    if owner['sources'][ref]['configurationPath']!=policy['captureConfigurationPins'][ref]['path']:
+        raise ValueError('SOURCE_OWNER_CAPTURE_MISMATCH')
+    if capture['sourceLockPath']!=epoch['sourceLockPath']:
+        raise ValueError('SOURCE_LOCK_MISMATCH')
+    names=binding['containers']
+    roles=[item.get('role') for item in target['services']]
+    if len(roles)!=5 or set(roles)!={'mysql','minio','redis','backend','frontend'}:
+        raise ValueError('SOURCE_SERVICE_INVENTORY_INCOMPLETE')
+    result={}
+    for service_row in target['services']:
+        role=service_row['role'];name=names[role];observed=inspect(name)
+        expected=target['replacement']['services'][role]
+        mounts=sorted(observed['Mounts'],key=lambda item:item['Destination'])
+        if not observed['State']['Running'] or observed['State'].get('Paused'):
+            raise ValueError('SOURCE_CONTAINER_NOT_RUNNING:'+role)
+        if service_row['id']!=observed['Id'] or service_row['imageId']!=observed['Image']:
+            raise ValueError('SOURCE_CONTAINER_IDENTITY_CHANGED:'+role)
+        if expected['mounts']!=mounts:
+            raise ValueError('SOURCE_DATA_MOUNTS_CHANGED:'+role)
+        result[role]=dict(containerId=observed['Id'],imageId=observed['Image'],running=True)
+    env=Path(binding['environmentFile'])
+    if not env.is_file() or env.is_symlink():raise ValueError('SOURCE_ENVIRONMENT_FILE_INVALID')
+    return dict(status='READY',controllerPid=pid,services=result)
 
 
 def stage_in_runtime(binding, candidate, current_pin, program):

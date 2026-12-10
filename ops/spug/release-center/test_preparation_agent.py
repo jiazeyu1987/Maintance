@@ -11,7 +11,8 @@ import re
 from urllib.parse import quote
 
 from intruoyi_runtime import require, sha, file_sha, package_identity, runtime_config_snapshot
-from intruoyi_recovery_agent import capture_materials, checksums, inventory, verify_data, now
+from intruoyi_recovery_agent import (capture_materials, checksums, inventory, verify_data, now,
+                                    sealed_file_identity, sealed_tree_identity)
 from operation_journal import write
 from operation_journal import inspect as inspect_operation
 
@@ -147,7 +148,8 @@ def prepare(profile,payload,api):
                     profileSha256=value['profileSha256'],materials=material,
                     originalContainersSha256=value['originalContainersSha256'])
         api['private_json'](root/'preparation-record.private.json',record)
-        value.update(status='prepared',recordSha256=file_sha(root/'preparation-record.private.json'),preparedAt=now())
+        value.update(status='prepared',recordSha256=file_sha(root/'preparation-record.private.json'),preparedAt=now(),
+                     sealedEvidenceVersion=1,sealedDatabaseArtifactIdentity=material['sealedDatabaseArtifactIdentity'])
         save(profile,value)
         return dict(preparation=binding,status='prepared',origin=origin,recordSha256=value['recordSha256'])
     except Exception:
@@ -172,16 +174,38 @@ def verify(profile,binding,api):
     material=record['materials']
     require(file_sha(root/'recovery-containers.private.json')==material['containersSha256'],'Captured containers changed')
     artifacts=[dict(path=material['path'],sha256=material['sha256'])]+[r['artifact'] for r in material['resources']]
-    for artifact in artifacts:
+    resealed={}
+    if value.get('cancelledBindingReceiptSha256'):
+        cancellation=root/'binding-cancelled.private.json'
+        require(cancellation.is_file() and not cancellation.is_symlink()
+                and file_sha(cancellation)==value['cancelledBindingReceiptSha256'],
+                'Binding cancellation receipt changed')
+        receipt=json.loads(cancellation.read_text('utf-8'))
+        require(receipt['recordSha256']==value['recordSha256']
+                and receipt['bindingPlanSha256']==value['bindingPlanSha256'],
+                'Binding cancellation evidence differs')
+        resealed=receipt['sealedArtifactIdentities']
+    for index,artifact in enumerate(artifacts):
         path=Path(artifact['path'])
-        require(path.parent==root and path.is_file() and not path.is_symlink() and file_sha(path)==artifact['sha256'],
-                'Preparation data artifact changed')
+        require(path.parent==root and path.is_file() and not path.is_symlink(),'Preparation data artifact missing')
+        if value.get('sealedEvidenceVersion')==1:
+            identity=(value['sealedDatabaseArtifactIdentity'] if index==0 else
+                      material['resources'][index-1]['artifact']['sealedArtifactIdentity'])
+            if resealed:identity=resealed[path.name]
+            require(sealed_file_identity(path)==identity,'Preparation data artifact changed: sealed identity mismatch')
+        else:
+            require(file_sha(path)==artifact['sha256'],'Preparation data artifact changed')
     current=inventory(profile,api)
     require(len(current)==len(material['resources']),'Preparation inventory changed')
     for old,new in zip(material['resources'],current):
         require(old['mount']==new['mount'] and old['containerId']==new['containerId'],'Preparation data mount changed')
-        verify_data(Path(old['mount']['Source']),old['artifact']['path'])
-    require(checksums(profile,api)==material['tableChecksums'],'Prepared database contents changed')
+        if value.get('sealedEvidenceVersion')==1:
+            require(sealed_tree_identity(old['mount']['Source'])==old['artifact']['sealedSourceTreeIdentity'],
+                    'Prepared recovery volume changed after capture')
+        else:
+            verify_data(Path(old['mount']['Source']),old['artifact']['path'])
+    if value.get('sealedEvidenceVersion')!=1:
+        require(checksums(profile,api)==material['tableChecksums'],'Prepared database contents changed')
     observation=api['observe'](profile)
     validate_origin_identity(record['origin'])
     validate_origin_identity(observation,require_version=False)
@@ -256,8 +280,19 @@ def rollback_incomplete_binding(profile,value,source,api):
             evidence=json.loads(binding_receipt.read_text('utf-8'))
             require(evidence.get('deploymentJobId')==value['deploymentJobId'] and evidence.get('root')==str(target),
                     'Binding receipt differs')
-        write(source/'binding-cancelled.private.json',dict(deploymentJobId=value['deploymentJobId'],
-              bindingPlanSha256=value['bindingPlanSha256'],cancelledAt=now()))
+        # Linux rename changes ctime. Rehash after reversing the verified move
+        # plan before sealing new identities; retain the original capture record.
+        identities={}
+        for item in plan['moves']:
+            path=source/item['name']
+            before=sealed_file_identity(path)
+            require(file_sha(path)==item['sha256'],'Returned binding artifact changed')
+            require(sealed_file_identity(path)==before,'Returned binding artifact changed during verification')
+            identities[item['name']]=before
+        cancelled=source/'binding-cancelled.private.json'
+        write(cancelled,dict(deploymentJobId=value['deploymentJobId'],recordSha256=value['recordSha256'],
+              bindingPlanSha256=value['bindingPlanSha256'],sealedArtifactIdentities=identities,cancelledAt=now()))
+        value['cancelledBindingReceiptSha256']=file_sha(cancelled)
     value.update(status='prepared',cancelledDeploymentJobId=value.pop('deploymentJobId'),bindingPhase='cancelled')
     save(profile,value)
     return value
@@ -367,6 +402,10 @@ def bind(profile,manifest,root,api):
     record=json.loads((source/'preparation-record.private.json').read_text('utf-8'))
     recovery=copy.deepcopy(record['materials'])
     paths=[Path(recovery['path']),source/'recovery-containers.private.json']+[Path(r['artifact']['path']) for r in recovery['resources']]
+    expected_hashes={Path(recovery['path']):recovery['sha256'],
+                     source/'recovery-containers.private.json':recovery['containersSha256']}
+    expected_hashes.update({Path(item['artifact']['path']):item['artifact']['sha256']
+                            for item in recovery['resources']})
     require(not (root/'recovery-record.private.json').exists() and all(not (root/p.name).exists() for p in paths),
             'Preparation binding already started; reconcile instead of replaying')
     require(source.stat().st_dev==root.stat().st_dev,'Preparation and deployment must share a filesystem')
@@ -379,8 +418,13 @@ def bind(profile,manifest,root,api):
     claim_deployment(profile,dict(manifest=manifest,workflowJobId=progress['jobId'],
                                  operationId=progress['operationId']),api)
     value,_=load(profile,binding)
+    moves=[]
+    for path in paths:
+        digest=file_sha(path)
+        require(digest==expected_hashes[path],'Prepared recovery artifact changed before binding')
+        moves.append(dict(name=path.name,sha256=digest))
     plan=dict(schemaVersion='TestPreparationBindingPlan/v1',preparation=binding,deploymentJobId=progress['jobId'],
-              targetRoot=str(root),moves=[dict(name=path.name,sha256=file_sha(path)) for path in paths],recovery=recovery)
+              targetRoot=str(root),moves=moves,recovery=recovery)
     plan_path=source/'binding-plan.private.json'
     require(not plan_path.exists(),'Binding move plan already exists; reconcile original attempt')
     api['private_json'](plan_path,plan)

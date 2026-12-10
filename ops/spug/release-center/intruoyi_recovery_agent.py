@@ -104,6 +104,33 @@ def archive_data(source, destination):
     return dict(path=str(destination), sha256=file_sha(destination), bytes=destination.stat().st_size)
 
 
+def sealed_file_identity(path):
+    """Cheap post-capture identity check; ctime/inode detects edits and replacement."""
+    path=Path(path)
+    info=path.lstat()
+    require(path.is_file() and not path.is_symlink() and info.st_nlink==1,
+            'Captured artifact must remain a single-link regular file')
+    return dict(device=info.st_dev,inode=info.st_ino,bytes=info.st_size,
+                mtimeNs=info.st_mtime_ns,ctimeNs=info.st_ctime_ns,mode=info.st_mode,links=info.st_nlink)
+
+
+def sealed_tree_identity(root):
+    """Bind a stopped recovery volume without rereading its large file contents."""
+    root=Path(root)
+    digest=hashlib.sha256()
+    paths=[root]+sorted(root.rglob('*'))
+    for path in paths:
+        info=path.lstat()
+        require(not path.is_symlink() and (path.is_file() or path.is_dir()),
+                'Captured recovery tree contains an unsupported member')
+        row=dict(name='.' if path==root else path.relative_to(root).as_posix(),
+                 kind='directory' if path.is_dir() else 'file',device=info.st_dev,inode=info.st_ino,
+                 bytes=info.st_size,mtimeNs=info.st_mtime_ns,ctimeNs=info.st_ctime_ns,
+                 mode=info.st_mode,links=info.st_nlink)
+        digest.update(json.dumps(row,sort_keys=True,separators=(',',':')).encode('utf-8')+b'\n')
+    return digest.hexdigest()
+
+
 def archive_member_name(member):
     name = PurePosixPath(member.name)
     normalized = str(name)
@@ -240,7 +267,11 @@ def capture_materials(profile, root, api, *, restart_services=True):
     table_checksums = checksums(profile, api)
     require(shutil.disk_usage(root).free > total + profile['minimumDockerRuntimeFreeBytes'], 'Insufficient checkpoint storage after database backup')
     for index, resource in enumerate(resources):
-        resource['artifact'] = archive_data(Path(resource['mount']['Source']), root/('recovery-volume-'+str(index)+'.tar'))
+        source=Path(resource['mount']['Source'])
+        resource['artifact'] = archive_data(source, root/('recovery-volume-'+str(index)+'.tar'))
+        verify_data(source,resource['artifact']['path'])
+        resource['artifact']['sealedArtifactIdentity']=sealed_file_identity(resource['artifact']['path'])
+        resource['artifact']['sealedSourceTreeIdentity']=sealed_tree_identity(source)
     db = remote.sql(profile, 'SELECT DATABASE(),DEFAULT_CHARACTER_SET_NAME,DEFAULT_COLLATION_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME=DATABASE();').split('\t')
     validate_database_identity(db)
     recovery.update(database=db,
@@ -249,6 +280,7 @@ def capture_materials(profile, root, api, *, restart_services=True):
                     recoveryRuntimeConfigSha256=recovery_runtime_config_sha(profile,containers,True),
                     openRuntimeConfigSha256=recovery_runtime_config_sha(profile,containers,False),
                     containersSha256=file_sha(root/'recovery-containers.private.json'), capturedAt=now())
+    recovery['sealedDatabaseArtifactIdentity']=sealed_file_identity(recovery['path'])
     if restart_services:
         for role in ('redis','minio'):
             api['docker']('POST','/containers/'+quote(profile[role])+'/start')

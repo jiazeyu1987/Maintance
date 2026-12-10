@@ -8,6 +8,8 @@
 
 正式入口为 reopen/finish_reopen。发布先退出维护模式，正常 backend 和公共 frontend 健康后，再生成新来源配置：同步 IMAGE_TAG、实际镜像和容器 ID、配置材料、writer 证据及 baselineTarget，执行 capture preflight，随后持来源锁切换控制器。成功回执必须证明运行控制器使用新 config pin。不能在维护态 deploy 时绑定即将被替换的 backend。
 
+每次正式部署开始时、进入维护前都会只读预检已登记来源：核对控制器实际进程及配置 pin、来源/捕获/目标配置链、五个服务容器的运行状态和已登记容器 ID、镜像 ID、数据挂载，以及环境文件。身份漂移会阻断部署，不自动重登记、不重启来源服务；只有按单独授权完成重新登记后，才可继续原正式验收流程。
+
 无 backupSourceBinding 的普通发布返回 NOT_CONFIGURED，不推断来源；需要备份来源同步的服务器必须显式填写完整配置，缺项或同步失败会使发布失败，不报告来源同步完成。失败时业务可能已开放，入口保留绑定重试标记；同一 releaseTag、镜像和实际 backend ID 不变时可重试 reopen，发生漂移必须先调查。阶段失败保留 attempt 证据，已完成阶段按回执复用，不重复重启已激活的新控制器。
 
 systemd drop-in 使用模块管理的固定文件，原子替换并保留前代证据，避免不同 releaseTag 排序改变生效配置。应使用专属且没有更晚排序 ExecStart 覆盖项的目录；运行 PID 的实际 config pin 不符会失败，不以 systemctl 返回成功替代实际激活验证。原 pin 与代次证据保留，不清理备份数据、不修改共享盘。

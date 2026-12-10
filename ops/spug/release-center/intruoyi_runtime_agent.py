@@ -1336,6 +1336,9 @@ def deploy(profile, manifest):
         before_stop = {role: originals[profile[role]] for role in ('backend','frontend')}
     else:
         before_stop={role:remote.inspect(profile[role]) for role in ('backend','frontend')}
+    if profile['environment']=='prod':
+        from release_backup_source import preflight as source_preflight
+        source_preflight(profile,run=remote.run,inspect=remote.inspect)
     private_json(root/'application-before-stop.private.json',before_stop)
     if preparation:
         from test_preparation_agent import bind
@@ -2309,6 +2312,10 @@ def dispatch(payload):
         return {'network': value['network'], 'backendIp': value['backendIp'], 'nginxSha256': hashlib.sha256(value['nginx'].encode()).hexdigest(), 'mutations': False}
     if action == 'preflight':
         return preflight(profile, payload['manifest'])
+    if action == 'preflight-backup-source':
+        from release_backup_source import preflight as source_preflight
+        require(profile.get('environment') == 'prod', 'Registered backup source preflight is restricted to production')
+        return source_preflight(profile, run=remote.run, inspect=remote.inspect)
     if action == 'stage-directory':
         if payload.get('preparation'):
             from test_preparation_agent import verify

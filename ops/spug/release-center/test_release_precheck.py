@@ -165,5 +165,19 @@ class PrecheckTest(unittest.TestCase):
         self.assertEqual(result['checks'][0]['status'],'failed')
         self.assertEqual([r['status'] for r in result['checks'][1:]],['passed']*4)
 
+    def test_production_build_prerequisites_defer_source_check_to_deploy_gate(self):
+        profile=dict(environment='prod',backend='app',frontend='web',writers=['app'],
+                     writerInventoryConfirmed=True,backupSourceBinding={'registered':'source'})
+        with patch.object(agent,'check_storage',return_value={'capacity':'ready'}), \
+             patch.object(agent.remote,'inspect',return_value={'State':{'Running':True}}), \
+             patch('intruoyi_recovery_agent.inventory',return_value=[]), \
+             patch.object(agent,'startup_timeout',return_value=120), \
+             patch.object(agent,'acceptance_spec',return_value={'network':'host'}), \
+             patch('release_backup_source.preflight') as source_preflight:
+            result=agent.prerequisite_resources(profile)
+        self.assertEqual([row['id'] for row in result['checks']],
+                         ['storage','writers','recovery','startup','acceptance'])
+        source_preflight.assert_not_called()
+
 
 if __name__=='__main__':unittest.main()

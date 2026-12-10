@@ -100,6 +100,7 @@ class PreparationLifecycle(PreparationContracts):
             write(root/'recovery-containers.private.json',self.containers)
             path=root/'recovery.sql.gz';path.write_bytes(b'actual fixture bytes')
             return dict(path=str(path),sha256=file_sha(path),resources=[],tableChecksums={'t':'42'},
+                        sealedDatabaseArtifactIdentity=subject.sealed_file_identity(path),
                         containersSha256=file_sha(root/'recovery-containers.private.json'))
         self.api=dict(remote=SimpleNamespace(inspect=lambda n:copy.deepcopy(self.containers[n]),sql=sql),
             check_fence=lambda p:self.assertEqual(self.flags,'0\t0'),check_storage=lambda *a,**k:None,
