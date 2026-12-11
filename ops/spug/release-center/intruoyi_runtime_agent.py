@@ -836,6 +836,7 @@ def preflight(profile, manifest):
         prepared_observation = verify(profile, preparation, globals())['origin']
     validate_fenbeitong_profile(profile)
     validate_invoice_print_profile(profile)
+    validate_onlyoffice_file_url(remote.inspect(profile['backend'])['Config'])
     if profile.get('environment') in ('test', 'prod', 'backup'):
         from release_runtime_metadata import read_environment
         read_environment(profile)
@@ -1220,6 +1221,35 @@ def configure_invoice_print(config, profile):
     config['Env'] = [key + '=' + value for key, value in env.items()]
 
 
+def validate_onlyoffice_file_url(config):
+    """Reject development-only file origins before inheriting server settings."""
+    property_name = 'yudao.dcc.preview.onlyoffice.public-file-base-url'
+    env = dict(item.split('=', 1) for item in config.get('Env', []))
+    values = []
+    if 'DCC_ONLYOFFICE_PUBLIC_FILE_BASE_URL' in env:
+        values.append(env['DCC_ONLYOFFICE_PUBLIC_FILE_BASE_URL'])
+    for value in [*(env.get(key, '') for key in ('ARGS', 'INTRUOYI_EXTRA_ARGS', 'JAVA_OPTS',
+                                                'JAVA_TOOL_OPTIONS', 'JDK_JAVA_OPTIONS')),
+                  *(config.get('Entrypoint') or []), *(config.get('Cmd') or [])]:
+        values.extend(re.findall(r'(?:--|-D)' + re.escape(property_name) + r'=([^\s]+)', value))
+    for value in values:
+        url = urlsplit(value)
+        require(url.scheme in ('http', 'https') and url.hostname and not url.username and not url.password
+                and url.path in ('', '/') and not url.query and not url.fragment,
+                'OnlyOffice file origin must be an explicit HTTP(S) origin')
+        host = url.hostname.lower().rstrip('.')
+        require(host not in ('host.docker.internal', 'localhost', '0.0.0.0', '::'),
+                'OnlyOffice server file origin points to a development or loopback host')
+        try:
+            address = ipaddress.ip_address(host)
+        except ValueError:
+            address = None
+        require(address is None or not address.is_loopback,
+                'OnlyOffice server file origin points to a loopback address')
+    require(len(set(value.rstrip('/') for value in values)) <= 1,
+            'OnlyOffice file origins conflict across backend launch configuration')
+
+
 def preserve_stopped_networks(stopped, before):
     require(not stopped['State']['Running'] and stopped['Id']==before['Id']
             and stopped['Image']==before['Image'], 'Pre-stop container identity changed')
@@ -1254,6 +1284,7 @@ def replace(profile, root, role, image, tag, maintenance=None, snapshot_suffix='
                 config[field]=image_config.get(field)
         configure_fenbeitong(config, profile)
         configure_invoice_print(config, profile)
+        validate_onlyoffice_file_url(config)
     # An unmounted default.conf would otherwise be replaced by the generic image config.
     if role == 'frontend' and not any(m['Destination'] == '/etc/nginx/conf.d/default.conf' for m in original['Mounts']):
         nginx = root / 'nginx.conf'
