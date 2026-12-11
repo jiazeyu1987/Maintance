@@ -1,6 +1,44 @@
 """Explicit target adoption without rewriting failed deployment evidence."""
 
 
+def stopped_test_incident(job):
+    """Only the observed pre-migration stop failure, never arbitrary remote errors."""
+    return (job.get('action') == 'publish-test' and job.get('target') == 'test'
+            and job.get('status') == 'failed' and job.get('effectsStarted') is True
+            and job.get('currentStep') == 'remote-deploy-starting-side-effects'
+            and str(job.get('error', '')).startswith('Writer did not stop gracefully: ')
+            and job.get('finishedAt') and not job.get('resolution')
+            and not job.get('technicalVerification') and not job.get('testPreparationBinding')
+            and not job.get('migrationExecution', {}).get('migrations'))
+
+
+def verified_current_test_success(state, failed, observed):
+    """Require the currently installed release, not merely any later success."""
+    matches = []
+    for job in state.get('jobs', []):
+        if not (job.get('action') == 'publish-test' and job.get('target') == 'test'
+                and job.get('status') == 'succeeded' and job.get('finishedAt')
+                and job.get('createdAt', '') > failed['finishedAt']
+                and job.get('releaseTag') == observed.get('releaseTag')):
+            continue
+        packages = [p for p in state.get('packages', []) if p.get('releaseTag') == job['releaseTag']]
+        if len(packages) != 1:
+            continue
+        package, proof = packages[0], job.get('technicalVerification', {})
+        deployment = package.get('outcomes', {}).get('test', {}).get('deployment', {})
+        if (proof.get('status') == 'passed' and proof.get('jobId') == job['id']
+                and proof.get('env') == 'test' and proof.get('releaseTag') == job['releaseTag']
+                and proof.get('packageSha256') == package.get('packageSha256')
+                and bool(package.get('packageSha256'))
+                and deployment.get('status') == 'succeeded' and deployment.get('jobId') == job['id']
+                and all(proof.get('checks', {}).get(k, {}).get('status') == 'passed'
+                        for k in ('version', 'upgrade', 'login'))):
+            matches.append(dict(jobId=job['id'], releaseTag=job['releaseTag'], packageSha256=package['packageSha256']))
+    if len(matches) != 1:
+        raise ValueError('Exactly one verified later test deployment must match the current release')
+    return matches[0]
+
+
 def superseding_test_deployment(state, failed):
     """Prove a login-only historical incident was followed by verified deployment.
 

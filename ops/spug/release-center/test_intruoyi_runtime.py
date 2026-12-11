@@ -140,9 +140,10 @@ class ReleaseStateTest(unittest.TestCase):
             validate_release_state({'status': 'unavailable', 'releaseTag': 'tag', 'maintenance': False}, 'tag', False)
 
     def test_maintenance_requires_both_actual_writer_controls(self):
-        for field in ('schedulingDisabled', 'consumersDisabled'):
+        for field in ('schedulingDisabled', 'consumersDisabled', 'flowableDisabled'):
             state = {'status': 'available', 'releaseTag': 'tag', 'maintenance': True,
-                     'schedulingDisabled': True, 'consumersDisabled': True}
+                     'protocol':'intruoyi-quiescent-start-v2', 'startupReady':True, 'activationState':'closed',
+                     'schedulingDisabled': True, 'consumersDisabled': True, 'flowableDisabled':True}
             state[field] = False
             with self.assertRaisesRegex(RuntimeBlocked, 'not disabled'):
                 validate_release_state(state, 'tag', True)

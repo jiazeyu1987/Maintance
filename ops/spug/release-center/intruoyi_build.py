@@ -426,7 +426,7 @@ def build(executor, job, preparation=None, early_prod_check=None):
                     databaseContract=database_contract,
                     releaseSettings=release_settings,
                     images=images, migrations=migrations, sourceReferences=references,
-                    maintenanceProtocol='intruoyi-quiescent-start-v1', files=files,
+                    maintenanceProtocol='intruoyi-quiescent-start-v2', files=files,
                     build=dict(runtimeImages=bases, executorSha256=digest(Path(__file__))))
     (folder/'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2), 'utf-8')
     with tarfile.open(folder/'release.tar', 'w') as archive:

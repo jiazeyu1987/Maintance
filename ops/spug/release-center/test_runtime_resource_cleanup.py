@@ -52,6 +52,20 @@ class ResourceTests(unittest.TestCase):
         self.assertEqual(self.plan([changed])['containers'],[])
         self.assertTrue(self.plan([changed])['retained'])
 
+    def test_single_start_snapshot_is_never_a_retired_maintenance_container(self):
+        entry=self.entries[0];entry['acceptedDeployment']=True
+        root=self.base/OLD
+        (root/'backend-before-initial.private.json').unlink()
+        container=copy.deepcopy(self.old);container['Name']='/app-before-'+OLD+'-maintenance'
+        snapshot=copy.deepcopy(container);snapshot['Name']='/app'
+        (root/'backend-before-reopen.private.json').write_text(json.dumps(snapshot),'utf-8')
+        for protocol,expected in (('intruoyi-quiescent-start-v1',1),('intruoyi-quiescent-start-v2',0)):
+            with self.subTest(protocol=protocol):
+                entry['manifest']['maintenanceProtocol']=protocol
+                (root/'manifest.json').write_text(json.dumps(entry['manifest']),'utf-8')
+                entry['manifestSha256']=files.sha(root/'manifest.json')
+                self.assertEqual(len(self.plan([container])['containers']),expected)
+
     def test_running_or_reconfigured_or_unknown_container_is_retained(self):
         for key,value in [('Name','/unrelated'),('Image','sha256:'+'e'*64)]:
             changed=copy.deepcopy(self.old);changed[key]=value

@@ -30,7 +30,8 @@ from intruoyi_runtime import (ROUTE_PROSPECTIVE_MIGRATION, ROUTE_PROSPECTIVE_IDE
     ROUTE_PROSPECTIVE_IDENTITY_SHA256, ROUTE_PROSPECTIVE_PREFLIGHT, ROUTE_PROSPECTIVE_CONTRACT)
 from intruoyi_runtime import audit_ledger, require, RuntimeBlocked, sha, migration_id, file_sha, package_identity, validate_release_state, validate_expected_schema, runtime_config_snapshot, validate_migration_handler, migration_execution_sql, validate_quiescence_recovery, validate_storage_budget, ROUTE_SNAPSHOT_MIGRATION, ROUTE_SNAPSHOT_HOOK, ROUTE_LEGACY_MIGRATION, ROUTE_SNAPSHOT_HOOKS, validate_snapshot_cli_report, LEGACY_FORM_SWITCH_MIGRATION, LEGACY_FORM_SWITCH_SHA256
 
-PROTOCOL = 'intruoyi-quiescent-start-v1'
+PROTOCOL = 'intruoyi-quiescent-start-v2'
+CONTROL_DIRECTORY = '/yudao-server/.release'
 
 
 def private_json(path, value):
@@ -57,7 +58,7 @@ def read_versions(profile):
                                     running=info['State']['Running'], startedAt=info['State']['StartedAt'])
             if role == 'backend':
                 env = dict(v.split('=', 1) for v in info['Config'].get('Env', []))
-                maintenance = env.get('INTRUOYI_RELEASE_MAINTENANCE') == 'true'
+                maintenance = effective_maintenance(info)
         except Exception as error:
             errors.append(role + ': container inspection failed (' + type(error).__name__ + ')')
     if components.get('frontend', {}).get('running'):
@@ -196,7 +197,7 @@ def observe(profile):
         info = remote.inspect(profile[role])
         configs[role] = runtime_config_snapshot(info)
     backend_env = dict(v.split('=', 1) for v in remote.inspect(profile['backend'])['Config']['Env'])
-    maintenance = backend_env.get('INTRUOYI_RELEASE_MAINTENANCE') == 'true'
+    maintenance = effective_maintenance(remote.inspect(profile['backend']))
     entry = verification_entry(profile, maintenance)
     require(isinstance(entry, str) and entry, 'Maintenance observation requires registered acceptanceUrl')
     status, metadata_status, release_tag, backend_health = None, None, None, None
@@ -299,6 +300,40 @@ def docker(method, path, value=None):
         return json.loads(raw) if raw else None
     finally:
         connection.close()
+
+
+def container_json(container_id, path):
+    """Read a bounded regular JSON file from a running or stopped container."""
+    connection = DockerConnection()
+    try:
+        connection.request('GET', '/containers/' + quote(container_id) + '/archive?path=' + quote(path, safe=''))
+        response = connection.getresponse()
+        raw = response.read(32769)
+        if response.status == 404:
+            return None
+        require(response.status == 200 and len(raw) <= 32768, 'Cannot read bounded container release control file')
+        with tarfile.open(fileobj=io.BytesIO(raw), mode='r:*') as archive:
+            entries = archive.getmembers()
+            require(len(entries) == 1 and entries[0].isfile() and entries[0].size <= 4096,
+                    'Container release control file is not a bounded regular file')
+            return json.loads(archive.extractfile(entries[0]).read().decode('utf-8'))
+    finally:
+        connection.close()
+
+
+def effective_maintenance(backend):
+    environment = dict(v.split('=', 1) for v in backend['Config']['Env'])
+    if environment.get('INTRUOYI_RELEASE_MAINTENANCE') != 'true':
+        return False
+    marker = container_json(backend['Id'], CONTROL_DIRECTORY + '/business-enabled.json')
+    if marker is None:
+        return True
+    metadata = container_json(backend['Id'], '/yudao-server/release-info.json')
+    require(isinstance(marker, dict) and marker.get('protocol') == PROTOCOL and marker.get('state') == 'enabled'
+            and isinstance(metadata, dict) and marker.get('releaseTag') == metadata.get('releaseTag')
+            and re.fullmatch(r'\d{4}(-\d{2}){5}', marker.get('releaseTag', '')),
+            'Durable backend activation identity differs from packaged release')
+    return False
 
 
 def directory(profile, tag):
@@ -1012,6 +1047,55 @@ def require_migration_maintenance(profile, root, recovery):
             'Writer restarted before reviewed migration')
 
 
+def verify_superseded_test_stop(profile, payload):
+    """Read-only proof for the specific stop-before-checkpoint incident class."""
+    from operation_journal import inspect as inspect_operation
+    require(profile['environment'] == 'test', 'Historical stop reconciliation is test-only')
+    root = directory(profile, payload['releaseTag'])
+    receipt = inspect_operation(profile, payload['originalOperationId'], payload['originalJobId'])
+    require(receipt.get('status') == 'failed' and receipt.get('worker') == 'stopped'
+            and receipt.get('action') == 'deploy', 'Original failed deployment worker must be stopped')
+    progress = json.loads((root/'deployment-progress.private.json').read_text())
+    require(progress.get('jobId') == payload['originalJobId'] and progress.get('releaseTag') == payload['releaseTag']
+            and progress.get('phase') == 'failed', 'Original deployment progress differs')
+    require((root/'stage-verified.json').is_file() and (root/'application-before-stop.private.json').is_file(),
+            'Original staged candidate and pre-stop capture required')
+    forbidden = ('recovery-record.private.json', 'external-recovery.private.json', 'recovery-containers.private.json',
+                 'deployment-pending.json', 'business-opened.private.json', 'runtime-opening-pending.private.json')
+    require(not any((root/name).exists() for name in forbidden)
+            and not any(p.name != 'application-before-stop.private.json' for p in root.glob('*-before-*.private.json'))
+            and not any(root.glob('recovery-*')),
+            'Checkpoint, migration or candidate replacement evidence prevents stop-only reconciliation')
+    require(remote.sql(profile, "SELECT COUNT(*) FROM infra_release_migration WHERE release_tag='" + payload['releaseTag'] + "';") == '0',
+            'Original candidate has migration ledger effects')
+    originals = json.loads((root/'application-before-stop.private.json').read_text())
+    resumed = {}
+    def utc_time(value):
+        require(value.endswith('Z') or value.endswith('+00:00'), 'Original incident timestamp must be UTC')
+        value = value[:-1] if value.endswith('Z') else value[:-6]
+        value = re.sub(r'(\.\d{6})\d*$', r'\1', value)
+        return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S.%f').replace(tzinfo=timezone.utc)
+    failed_at = utc_time(progress['observedAt'])
+    for role in ('backend', 'frontend'):
+        old = originals[role]
+        current = remote.inspect(old['Id'])
+        require(current['Id'] == old['Id'] and current['Image'] == old['Image'], 'Original container identity differs')
+        started = utc_time(current['State']['StartedAt'])
+        require(started > failed_at, 'Original container has no post-failure resumption evidence')
+        resumed[role] = dict(id=current['Id'], image=current['Image'], resumedAt=current['State']['StartedAt'])
+    observation = observe(profile)
+    require(observation.get('fingerprint') == payload['expectedFingerprint']
+            and observation.get('releaseTag') == payload['successor']['releaseTag']
+            and observation.get('images') == payload['expectedImages']
+            and observation.get('backendHealth', {}).get('status') == 'UP'
+            and observation.get('frontendHttpStatus') == 200 and observation.get('maintenance') is False
+            and observation.get('readOnly') == dict(read_only=False, super_read_only=False),
+            'Verified current successor changed or is not healthy/open')
+    return dict(verified=True, originalJobId=payload['originalJobId'], operationId=payload['originalOperationId'],
+                successor=payload['successor'], fingerprint=observation['fingerprint'], originalContainers=resumed,
+                preStopCaptureSha256=file_sha(root/'application-before-stop.private.json'), mutations=False)
+
+
 def stop_writers(profile):
     names = list(dict.fromkeys([profile['frontend']] + profile['writers']))
     for name in names:
@@ -1276,7 +1360,11 @@ def startup_timeout(profile):
     return value
 
 
-def health(profile, tag, maintenance, through_acceptance=False, expected_gxp_mode=None):
+class ActivationFailed(RuntimeBlocked):
+    pass
+
+
+def health(profile, tag, maintenance, through_acceptance=False, expected_gxp_mode=None, expected_protocol=None):
     entry = verification_entry(profile, maintenance, through_acceptance)
     deadline = time.monotonic() + startup_timeout(profile)
     last_error = 'No observation attempted'
@@ -1288,12 +1376,16 @@ def health(profile, tag, maintenance, through_acceptance=False, expected_gxp_mod
             backend_url = 'http://' + registered_backend_address(profile, remote.inspect(profile['backend'])) + ':48081'
             with urlopen(backend_url + '/actuator/release', timeout=5) as response:
                 state = json.load(response)
-            validate_release_state(state, tag, maintenance)
+            if state.get('activationState') == 'failed':
+                raise ActivationFailed('Backend activation failed; public entry remains closed; operational reconciliation required')
+            validate_release_state(state, tag, maintenance, expected_protocol)
             if expected_gxp_mode is not None:
                 validate_gxp_runtime(state, expected_gxp_mode)
             with urlopen(backend_url + '/actuator/health', timeout=5) as response:
                 require(json.load(response).get('status') == 'UP', 'Backend database health not UP')
             return {'releaseTag': tag, 'maintenance': maintenance, 'entryUrl': entry, 'writerControls': state}
+        except ActivationFailed:
+            raise
         except Exception as error:
             last_error = str(error) if isinstance(error, RuntimeBlocked) else type(error).__name__ + (':' + str(error.code) if hasattr(error, 'code') else '')
             time.sleep(2)
@@ -1379,7 +1471,7 @@ def deploy(profile, manifest):
     replace(profile, root, 'frontend', manifest['images']['frontend']['id'], manifest['releaseTag'], before_stop=before_stop['frontend'])
     docker('POST', '/containers/' + quote(profile['backend']) + '/start')
     acceptance_frontend(profile, root)
-    verified_health = health(profile, manifest['releaseTag'], True)
+    verified_health = health(profile, manifest['releaseTag'], True, expected_protocol=PROTOCOL)
     validate_gxp_runtime(verified_health['writerControls'], gxp_release_mode(manifest))
     private_json(root / 'deployment-pending.json', {'releaseTag': manifest['releaseTag'], 'images': manifest['images'], 'maintenanceProtocol': PROTOCOL, 'releaseSettings': manifest['releaseSettings']})
     # Test users need the normal write path before functional acceptance. Formal
@@ -1608,13 +1700,17 @@ def reopen(profile):
             candidates.append((record.parent, value))
     require(len(candidates) == 1, 'Pending candidate cannot be identified uniquely')
     root, candidate = candidates[0]
+    require(candidate.get('maintenanceProtocol') == PROTOCOL, 'Candidate does not support verified single-start activation')
     verify_database_contract(profile, root, 'before-backend-open')
-    if environment.get('INTRUOYI_RELEASE_MAINTENANCE') != 'true':
+    if not effective_maintenance(backend):
         pending = root / 'runtime-opening-pending.private.json'
         legacy = root / 'backup-source-binding-pending.private.json'
         markers = [p for p in (pending, legacy) if p.is_file()]
-        require(markers and (pending.is_file() or profile.get('backupSourceBinding')),
+        activation = root / 'activation-request.private.json'
+        require((markers and (pending.is_file() or profile.get('backupSourceBinding'))) or activation.is_file(),
                 'Candidate is not in maintenance; reconcile instead of blindly reopening')
+        if activation.is_file():
+            validate_activation_identity(root, candidate, backend)
         legacy_identity = dict(releaseTag=candidate['releaseTag'], backendId=backend['Id'], images=candidate['images'])
         for marker in markers:
             identity = (dict(legacy_identity, frontendId=remote.inspect(profile['frontend'])['Id'])
@@ -1622,16 +1718,55 @@ def reopen(profile):
             require(json.loads(marker.read_text()) == identity, 'Source binding retry target changed')
         require(all(remote.inspect(profile[role])['Image'] == candidate['images'][role]['id']
                     for role in ('backend', 'frontend')), 'Source binding retry images changed')
-        health(profile, candidate['releaseTag'], False, expected_gxp_mode=gxp_release_mode(candidate))
+        health(profile, candidate['releaseTag'], False,
+               through_acceptance=not remote.inspect(profile['frontend'])['State']['Running'],
+               expected_gxp_mode=gxp_release_mode(candidate), expected_protocol=PROTOCOL)
         return finish_reopen(profile, candidate)
     require(not remote.inspect(profile['frontend'])['State']['Running'], 'Public frontend unexpectedly open during candidate acceptance')
-    health(profile, candidate['releaseTag'], True, expected_gxp_mode=gxp_release_mode(candidate))
-    remote.run(['docker', 'stop', '--time', '90', profile['backend']], timeout=120)
-    require(not remote.inspect(profile['backend'])['State']['Running'] and remote.inspect(profile['backend'])['State']['ExitCode'] != 137, 'Maintenance backend did not drain')
-    replace(profile, root, 'backend', backend['Image'], candidate['releaseTag'] + '-maintenance', False, 'reopen', before_stop=backend)
-    docker('POST', '/containers/' + quote(profile['backend']) + '/start')
-    health(profile, candidate['releaseTag'], False, through_acceptance=True, expected_gxp_mode=gxp_release_mode(candidate))
+    verified = health(profile, candidate['releaseTag'], True, expected_gxp_mode=gxp_release_mode(candidate), expected_protocol=PROTOCOL)
+    activate_backend(profile, root, candidate, backend, verified['writerControls'])
+    health(profile, candidate['releaseTag'], False, through_acceptance=True, expected_gxp_mode=gxp_release_mode(candidate), expected_protocol=PROTOCOL)
+    require(remote.inspect(profile['backend'])['Id'] == backend['Id'], 'Backend changed during single-start activation')
     return finish_reopen(profile, candidate)
+
+
+def activate_backend(profile, root, candidate, backend, state):
+    validate_release_state(state, candidate['releaseTag'], True, PROTOCOL)
+    instance = state.get('instanceId', '')
+    require(re.fullmatch(r'[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}', instance), 'Backend process identity missing')
+    identity = dict(protocol=PROTOCOL, releaseTag=candidate['releaseTag'], images=candidate['images'],
+                    backendId=backend['Id'], instanceId=instance)
+    marker = root / 'activation-request.private.json'
+    snapshot = root / 'backend-before-reopen.private.json'
+    if marker.is_file():
+        require(json.loads(marker.read_text()) == identity, 'Activation request belongs to a different process/candidate')
+        require(snapshot.is_file() and json.loads(snapshot.read_text())['Id'] == backend['Id'], 'Activation snapshot differs')
+    else:
+        require(not snapshot.exists(), 'Unbound activation snapshot requires reconciliation')
+        private_json(snapshot, backend)
+        private_json(marker, identity)
+    require(remote.inspect(profile['backend'])['Id'] == backend['Id'] and effective_maintenance(backend) is True,
+            'Candidate changed or already opened before activation request')
+    request = dict(releaseTag=candidate['releaseTag'], instanceId=instance)
+    target = CONTROL_DIRECTORY + '/activate-' + instance + '.json'
+    existing = container_json(backend['Id'], target)
+    if existing is not None:
+        require(existing == request, 'Container activation request identity differs')
+    else:
+        script = 'set -eu\numask 077\nmkdir -p ' + CONTROL_DIRECTORY + '\ncat > ' + target + '.tmp\nmv ' + target + '.tmp ' + target + '\n'
+        remote.run(['docker', 'exec', '-i', backend['Id'], 'sh', '-c', script],
+                   data=json.dumps(request).encode('utf-8'), timeout=30)
+
+
+def validate_activation_identity(root, candidate, backend):
+    record = json.loads((root/'activation-request.private.json').read_text())
+    require(record.get('protocol') == PROTOCOL and record.get('releaseTag') == candidate['releaseTag']
+            and record.get('images') == candidate['images'] and record.get('backendId') == backend['Id'],
+            'Activated backend identity differs from the recorded candidate')
+    marker = container_json(backend['Id'], CONTROL_DIRECTORY + '/business-enabled.json')
+    require(isinstance(marker, dict) and marker.get('protocol') == PROTOCOL and marker.get('state') == 'enabled'
+            and marker.get('releaseTag') == candidate['releaseTag'] and marker.get('instanceId') == record.get('instanceId')
+            and not effective_maintenance(backend), 'Durable activation evidence differs')
 
 
 def finish_reopen(profile, candidate):
@@ -1660,7 +1795,7 @@ def finish_reopen(profile, candidate):
         docker('POST', '/containers/' + quote(profile['frontend']) + '/start')
     remote.run(['docker', 'stop', '--time', '30', profile['acceptanceFrontend']])
     try:
-        verified_health = health(profile, candidate['releaseTag'], False, expected_gxp_mode=gxp_release_mode(candidate))
+        verified_health = health(profile, candidate['releaseTag'], False, expected_gxp_mode=gxp_release_mode(candidate), expected_protocol=PROTOCOL)
     except Exception:
         remote.run(['docker', 'stop', '--time', '30', profile['frontend']])
         raise
@@ -1707,29 +1842,21 @@ def validate_opening_tail(profile, root, manifest, opening, observation, recover
                 and record.get('originalPlanSha256') == sha(original_plan) for _, record in opening),
             'Opening receipt schema/ledger/recovery/plan evidence differs')
     before = json.loads((root / 'backend-before-reopen.private.json').read_text())
-    retained = remote.inspect(profile['backend'] + '-before-' + tag + '-maintenance')
-    require(before['Image'] == manifest['images']['backend']['id'] and before.get('Name') == '/' + profile['backend']
-            and retained['Id'] == before['Id'] and retained['Image'] == before['Image']
-            and not before['State']['Running'] and before['State']['ExitCode'] != 137 and not retained['State']['Running']
-            and dict(v.split('=',1) for v in before['Config']['Env']).get('INTRUOYI_RELEASE_MAINTENANCE') == 'true',
-            'Retained maintenance backend does not match the reopening snapshot')
     backend = remote.inspect(profile['backend'])
-    expected = clone_config(before, manifest['images']['backend']['id'], False)
-    expected_config = {key:value for key,value in expected.items() if key not in ('HostConfig','NetworkingConfig')}
-    require(backend['Id'] != before['Id'] and backend.get('Name') == '/' + profile['backend']
+    validate_activation_identity(root, candidate, backend)
+    require(before['Image'] == manifest['images']['backend']['id'] and before.get('Name') == '/' + profile['backend']
+            and before['State']['Running']
+            and dict(v.split('=',1) for v in before['Config']['Env']).get('INTRUOYI_RELEASE_MAINTENANCE') == 'true',
+            'Pre-activation backend snapshot differs')
+    require(backend['Id'] == before['Id'] and backend.get('Name') == '/' + profile['backend']
             and backend['Image'] == manifest['images']['backend']['id'] and backend['State']['Running']
-            and backend['Config'] == expected_config
+            and backend['Config'] == before['Config']
             and backend['HostConfig']['NetworkMode'] == before['HostConfig']['NetworkMode']
             and backend['HostConfig']['PortBindings'] == before['HostConfig']['PortBindings']
             and sorted(backend['Mounts'],key=lambda m:m['Destination']) == sorted(before['Mounts'],key=lambda m:m['Destination']),
             'Normal backend identity/configuration differs from the reopening snapshot')
-    networks = backend['NetworkSettings']['Networks']
-    endpoints = expected.get('NetworkingConfig', {}).get('EndpointsConfig', {})
-    require(set(networks) == set(endpoints) and networks, 'Normal backend network identity differs')
-    for name, entry in networks.items():
-        ipam = endpoints[name].get('IPAMConfig')
-        require(ipam and ipam.get('IPv4Address') and entry.get('IPAMConfig') == ipam
-                and entry.get('IPAddress') == ipam['IPv4Address'], 'Normal backend static address differs')
+    require(backend['NetworkSettings']['Networks'] == before['NetworkSettings']['Networks'],
+            'Activated backend network identity differs')
     acceptance = remote.inspect(profile['acceptanceFrontend'])
     owned_configs = {str(path.parent / 'acceptance-nginx.conf') for path, _ in opening}
     frontend_id = None
@@ -1753,7 +1880,7 @@ def validate_opening_tail(profile, root, manifest, opening, observation, recover
     require(all(info['State'].get('Status') in ('running','exited','created')
                 and not info['State'].get('Paused') and not info['State'].get('Restarting') for info in writers.values()),
             'Registered writer state is not stable for opening finalization')
-    verified = health(profile, tag, False, through_acceptance=not runtime_pending, expected_gxp_mode=gxp_release_mode(manifest))
+    verified = health(profile, tag, False, through_acceptance=not runtime_pending, expected_gxp_mode=gxp_release_mode(manifest), expected_protocol=PROTOCOL)
     return dict(backendId=backend['Id'], frontendId=frontend_id, maintenanceBackendId=before['Id'], acceptanceId=acceptance['Id'],
                 writerStates={name:{'id':info['Id'],'running':info['State']['Running']} for name,info in writers.items()},
                 verifiedHealth=verified)
@@ -1821,7 +1948,7 @@ def resume_backend_health(profile, tag):
     with urlopen(base + '/actuator/release', timeout=5) as response:
         require(response.status == 200, 'Maintenance release endpoint unavailable')
         state = json.load(response)
-    validate_release_state(state, tag, True)
+    validate_release_state(state, tag, True, PROTOCOL)
     with urlopen(base + '/actuator/health', timeout=5) as response:
         require(response.status == 200 and json.load(response).get('status') == 'UP', 'Maintenance backend health not UP')
     return state
@@ -1911,7 +2038,7 @@ def resume_test_tail_locked(profile, payload, root):
         receipt = completed[0]
         require(receipt['phase'] == 'complete' and receipt['schemaSha256'] == observation['schemaSha256']
                 and receipt['ledgerSha256'] == observation['ledgerSha256'], 'Completed deployment evidence changed')
-        verified = health(profile, tag, False, expected_gxp_mode=gxp_release_mode(manifest))
+        verified = health(profile, tag, False, expected_gxp_mode=gxp_release_mode(manifest), expected_protocol=PROTOCOL)
         result = observe(profile)
         require(result['schemaSha256'] == receipt['schemaSha256'] and result['ledgerSha256'] == receipt['ledgerSha256']
                 and result['maintenance'] is False and result['frontendHttpStatus'] == 200, 'Completed deployment no longer matches fresh observation')
@@ -1953,7 +2080,7 @@ def resume_test_tail_locked(profile, payload, root):
             result = finish_reopen(profile, manifest)
         else:
             repair_acceptance_frontend(profile, root, attempt, manifest, receipts)
-            health(profile, tag, True, expected_gxp_mode=gxp_release_mode(manifest))
+            health(profile, tag, True, expected_gxp_mode=gxp_release_mode(manifest), expected_protocol=PROTOCOL)
             receipt['phase'] = 'opening'
             resume_receipt(receipt_path, receipt)
             private_json(root / 'deployment-pending.json', {'releaseTag':tag, 'images':manifest['images'], 'maintenanceProtocol':PROTOCOL, 'releaseSettings':manifest['releaseSettings']})
@@ -2040,7 +2167,7 @@ def resume_sealed_origin(profile, payload, root, recovery, observation):
         acceptance_frontend(profile,root)
         receipt['phase']='acceptance-repair'
         resume_receipt(receipt_path,receipt)
-        health(profile,tag,True,expected_gxp_mode=gxp_release_mode(manifest))
+        health(profile,tag,True,expected_gxp_mode=gxp_release_mode(manifest),expected_protocol=PROTOCOL)
         receipt['phase']='opening'
         resume_receipt(receipt_path,receipt)
         private_json(root/'deployment-pending.json',dict(releaseTag=tag,images=manifest['images'],
@@ -2230,6 +2357,8 @@ def dispatch(payload):
         return result
     if action == 'verify-deployment-stopped':
         return verify_deployment_stopped(profile, payload)
+    if action == 'verify-superseded-test-stop':
+        return verify_superseded_test_stop(profile, payload)
     if action == 'verify-restoration':
         root = directory(profile, payload['releaseTag'])
         record = json.loads((root/'manual-recovery-confirmed.private.json').read_text())
@@ -2374,7 +2503,7 @@ def dispatch(payload):
     if action == 'health':
         backend = remote.inspect(profile['backend'])
         env = dict(value.split('=', 1) for value in backend['Config']['Env'])
-        maintenance = env.get('INTRUOYI_RELEASE_MAINTENANCE') == 'true'
+        maintenance = effective_maintenance(backend)
         return health(profile, payload['releaseTag'], maintenance)
     if action == 'maintenance':
         if payload['enabled'] is False:

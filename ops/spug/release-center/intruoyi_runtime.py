@@ -355,12 +355,20 @@ def package_identity(manifest):
                 if key not in ("baselines", "executionPlans", "expectedSchemaSha256", "workflowPolicy", "testPreparation")})
 
 
-def validate_release_state(state, tag, maintenance):
+def validate_release_state(state, tag, maintenance, expected_protocol=None):
     require(state.get('status') == 'available', 'Backend release status is not available')
     require(state.get('releaseTag') == tag and state.get('maintenance') is maintenance, 'Backend release/maintenance mismatch')
+    if expected_protocol is not None:
+        require(state.get('protocol') == expected_protocol, 'Backend does not implement the candidate protocol')
+    if state.get('protocol') == 'intruoyi-quiescent-start-v2':
+        require(state.get('startupReady') is True, 'Backend startup runners have not completed')
+        require(state.get('activationState') == ('closed' if maintenance else 'enabled'),
+                'Backend activation is not in the expected stable state')
     if maintenance:
         require(state.get('schedulingDisabled') is True and state.get('consumersDisabled') is True,
                 'Backend scheduling/consumer controls are not disabled')
+        if state.get('protocol') == 'intruoyi-quiescent-start-v2':
+            require(state.get('flowableDisabled') is True, 'Backend Flowable controls are not disabled')
 
 
 def validate_expected_schema(environment, expected_schema, workflow_policy=None):

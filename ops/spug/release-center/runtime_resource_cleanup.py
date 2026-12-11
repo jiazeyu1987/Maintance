@@ -131,7 +131,7 @@ def plan(profile,payload):
                 snapshot(read(root,role+'-before-initial.private.json'),[name+'-before-'+tag],tag,protected)
             # A fully accepted release no longer needs the intermediate
             # maintenance-mode backend. Its original stable checkpoint is held.
-            if entry.get('acceptedDeployment'):
+            if entry.get('acceptedDeployment') and entry['manifest'].get('maintenanceProtocol') != 'intruoyi-quiescent-start-v2':
                 snapshot(read(root,'backend-before-reopen.private.json'),
                          [profile['backend']+'-before-'+tag+'-maintenance'],tag,tag>boundary)
         for binding in entry.get('resolvedRecoveries',[]):

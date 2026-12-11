@@ -18,6 +18,10 @@ SOURCE_FILES = (
     'IntRuoyiBackend/sql/mysql/release-sources.json', 'scripts/preflight/check-menu-migrations.py',
     'IntRuoyiBackend/sql/mysql/database-contracts/catalog.json',
     'IntRuoyiBackend/yudao-framework/yudao-spring-boot-starter-monitor/src/main/java/'+RUNTIME_CLASS+'.java',
+    'IntRuoyiBackend/yudao-framework/yudao-spring-boot-starter-monitor/src/main/java/cn/iocoder/yudao/framework/tracer/config/ReleaseActivationController.java',
+    'IntRuoyiBackend/yudao-framework/yudao-common/src/main/java/cn/iocoder/yudao/framework/common/release/ReleaseActivationFiles.java',
+    'IntRuoyiBackend/yudao-framework/yudao-spring-boot-starter-job/src/main/java/cn/iocoder/yudao/framework/quartz/config/ReleaseScheduledProcessor.java',
+    'IntRuoyiBackend/yudao-module-bpm/src/main/java/cn/iocoder/yudao/module/bpm/framework/flowable/config/ReleaseFlowableWriter.java',
     *('IntRuoyiBackend/yudao-module-mes/src/main/java/'+MES_PREFIX+name+'.java' for name in MES_CLASSES),
 )
 
@@ -51,7 +55,10 @@ def validate_required_gxp_mode(config, actual):
 def verify_backend_jar(path):
     require(Path(path).is_file(), 'Actual backend image JAR is missing')
     requirements = {'yudao-module-mes-': [MES_PREFIX+n for n in MES_CLASSES],
-                    'yudao-spring-boot-starter-monitor-': [RUNTIME_CLASS]}
+                    'yudao-spring-boot-starter-monitor-': [RUNTIME_CLASS, 'cn/iocoder/yudao/framework/tracer/config/ReleaseActivationController'],
+                    'yudao-common-': ['cn/iocoder/yudao/framework/common/release/'+n for n in ('ReleaseActivationFiles', 'ReleaseGate', 'ReleaseWriter')],
+                    'yudao-spring-boot-starter-job-': ['cn/iocoder/yudao/framework/quartz/config/ReleaseScheduledProcessor'],
+                    'yudao-module-bpm-': ['cn/iocoder/yudao/module/bpm/framework/flowable/config/ReleaseFlowableWriter']}
     with zipfile.ZipFile(path) as outer:
         names = outer.namelist()
         require(names.count('org/springframework/boot/loader/launch/PropertiesLauncher.class') == 1,
@@ -69,7 +76,7 @@ def verify_backend_jar(path):
             require(all(found == [owner] for found in owners.values()), 'Packaged CLI support classes span ambiguous modules')
             require(outer.getinfo(owner).compress_type == zipfile.ZIP_STORED,
                     'Boot nested module must be stored without compression: '+module)
-    return dict(status='passed', jarSha256=digest(path), requiredClassCount=4)
+    return dict(status='passed', jarSha256=digest(path), requiredClassCount=sum(len(v) for v in requirements.values()))
 
 
 def validate_offline_cli_report(report, binding, exit_code):

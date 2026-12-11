@@ -20,6 +20,10 @@ SOURCE_FILES = (
     'IntRuoyiBackend/sql/mysql/release-sources.json',
     'IntRuoyiBackend/sql/mysql/database-contracts/catalog.json',
     'IntRuoyiBackend/yudao-framework/yudao-spring-boot-starter-monitor/src/main/java/cn/iocoder/yudao/framework/tracer/config/ReleaseRuntimeEndpoint.java',
+    'IntRuoyiBackend/yudao-framework/yudao-spring-boot-starter-monitor/src/main/java/cn/iocoder/yudao/framework/tracer/config/ReleaseActivationController.java',
+    'IntRuoyiBackend/yudao-framework/yudao-common/src/main/java/cn/iocoder/yudao/framework/common/release/ReleaseActivationFiles.java',
+    'IntRuoyiBackend/yudao-framework/yudao-spring-boot-starter-job/src/main/java/cn/iocoder/yudao/framework/quartz/config/ReleaseScheduledProcessor.java',
+    'IntRuoyiBackend/yudao-module-bpm/src/main/java/cn/iocoder/yudao/module/bpm/framework/flowable/config/ReleaseFlowableWriter.java',
     *('IntRuoyiBackend/yudao-module-mes/src/main/java/'+PREFIX+name+'.java' for name in CLASSES),
     'scripts/preflight/check-menu-migrations.py',
 )
@@ -34,11 +38,25 @@ def jar_fixture(path, missing=None, duplicate=False):
     monitor = io.BytesIO()
     with zipfile.ZipFile(monitor, 'w') as jar:
         jar.writestr('cn/iocoder/yudao/framework/tracer/config/ReleaseRuntimeEndpoint.class', b'fixture')
+        if missing != 'ReleaseActivationController':
+            jar.writestr('cn/iocoder/yudao/framework/tracer/config/ReleaseActivationController.class', b'fixture')
     with zipfile.ZipFile(path, 'w') as outer:
         outer.writestr('BOOT-INF/lib/yudao-module-mes-1.jar', nested.getvalue())
         if duplicate:
             outer.writestr('BOOT-INF/lib/yudao-module-mes-2.jar', nested.getvalue())
         outer.writestr('BOOT-INF/lib/yudao-spring-boot-starter-monitor-1.jar', monitor.getvalue())
+        modules = {
+            'yudao-common': ['cn/iocoder/yudao/framework/common/release/'+name for name in ('ReleaseActivationFiles','ReleaseGate','ReleaseWriter')],
+            'yudao-spring-boot-starter-job': ['cn/iocoder/yudao/framework/quartz/config/ReleaseScheduledProcessor'],
+            'yudao-module-bpm': ['cn/iocoder/yudao/module/bpm/framework/flowable/config/ReleaseFlowableWriter'],
+        }
+        for module, names in modules.items():
+            content = io.BytesIO()
+            with zipfile.ZipFile(content, 'w') as jar:
+                for name in names:
+                    if name.rsplit('/',1)[-1] != missing:
+                        jar.writestr(name+'.class',b'fixture')
+            outer.writestr('BOOT-INF/lib/'+module+'-1.jar',content.getvalue())
         outer.writestr('org/springframework/boot/loader/launch/PropertiesLauncher.class', b'fixture')
 
 
@@ -53,7 +71,7 @@ class ArtifactGuardTest(unittest.TestCase):
             jar = Path(directory)/'app.jar'
             jar_fixture(jar)
             self.assertEqual(self.guard('verify_backend_jar', jar)['status'], 'passed')
-            for name in CLASSES:
+            for name in (*CLASSES,'ReleaseActivationController','ReleaseActivationFiles','ReleaseScheduledProcessor','ReleaseFlowableWriter'):
                 jar_fixture(jar, missing=name)
                 with self.subTest(missing=name), self.assertRaisesRegex(ValueError, name):
                     self.guard('verify_backend_jar', jar)

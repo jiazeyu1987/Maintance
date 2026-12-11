@@ -453,7 +453,9 @@ def recover(profile, payload, api):
                     continue
                 if name==profile['backend']:
                     if info['Id']!=origin_containers[name]['Id']:
-                        require('INTRUOYI_RELEASE_MAINTENANCE=true' in info['Config']['Env'],
+                        require(not (root/'activation-request.private.json').exists(),
+                                'Candidate activation attempted; data restoration requires reconciliation')
+                        require(api['effective_maintenance'](info),
                                 'Candidate already left maintenance; data restoration refused')
                     else:
                         require(not info['State']['Running'], 'Original writer restarted after failed migration')
@@ -603,7 +605,7 @@ def accept(profile,payload,api):
             named=[item for item in names if '/'+profile['backend'] in item.get('Names',[])]
             if named:
                 current=api['remote'].inspect(named[0]['Id'])
-                if 'INTRUOYI_RELEASE_MAINTENANCE=true' in current['Config']['Env'] and current['State']['Running']:
+                if api['effective_maintenance'](current) and current['State']['Running']:
                     api['remote'].run(['docker','stop','--time','90',current['Id']],timeout=120)
             containers=json.loads((root/'recovery-containers.private.json').read_text())
             candidate_manifest=json.loads((root/'manifest.json').read_text())

@@ -13,7 +13,8 @@ from intruoyi_runtime import Runtime, audit_ledger, package_identity, rehearsal_
 from intruoyi_rehearsal import active_remote_progress
 from rehearsal_retention import registered_rehearsal_profile, retention_matches, retention_record
 from intruoyi_metadata import restore as restore_metadata, reference as metadata_reference, remote as metadata_remote
-from target_registration import registration_targets, validate_registered_takeover, superseding_test_deployment
+from target_registration import (registration_targets, validate_registered_takeover, superseding_test_deployment,
+                                 stopped_test_incident, verified_current_test_success)
 from registered_operational_events import read_contract, bind_event_basis, require_release_window
 
 
@@ -1375,6 +1376,32 @@ class _IntRuoyiExecutor(Executor):
     def resolve_task(self, job):
         original = next((j for j in self.state['jobs'] if j['id'] == job['payload'].get('jobId')), None)
         require(original and original['status'] in ('failed','interrupted') and not original.get('resolution'), 'Original unresolved task required')
+        if job['payload']['decision'] == 'abandon' and stopped_test_incident(original):
+            observation = validate_origin(self.runtime.observe('test'))
+            require(observation.get('maintenance') is False and observation.get('readOnly') ==
+                    dict(read_only=False, super_read_only=False), 'Current test business must be open and healthy')
+            successor = verified_current_test_success(self.state, original, observation)
+            package, manifest = self.manifest(successor['releaseTag'])
+            require(all(observation['images'][role] == manifest['images'][role]['id']
+                        for role in ('backend', 'frontend')), 'Current test images differ from verified later package')
+            calls = original.get('remoteOperations', [])
+            deployments = [c for c in calls if c.get('action') == 'deploy']
+            require(len(deployments) == 1 and all(c.get('env') == 'test' and
+                    c.get('action') in ('observe', 'preflight', 'stage-directory', 'verify-stage', 'deploy') for c in calls),
+                    'One original test deployment and only its read/stage calls are required')
+            self.step(job, 'verify-superseded-test-stop')
+            evidence = self.runtime.call('test', 'verify-superseded-test-stop',
+                releaseTag=original['releaseTag'], originalJobId=original['id'],
+                originalOperationId=deployments[0]['operationId'], successor=successor,
+                expectedImages=observation['images'], expectedFingerprint=observation['fingerprint'])
+            require(evidence.get('verified') is True and evidence.get('originalJobId') == original['id']
+                    and evidence.get('successor') == successor and evidence.get('fingerprint') == observation['fingerprint'],
+                    'Historical stop reconciliation evidence differs')
+            original['resolution'] = dict(decision='superseded-before-migration', jobId=job['id'],
+                actor=job['actor'], note=job['payload']['note'], time=stamp(), evidence=evidence)
+            self.save()
+            self.log(job, 'Failed stop retained; verified later test deployment supersedes it. No SQL, restore or deployment performed.')
+            return
         require(not original.get('technicalVerification') and original.get('action') != 'reject-acceptance',
                 'Installed deployment or historical business rejection requires a new technical verification action, not restoration or a fabricated resolution')
         if job['payload']['decision'] == 'retry':

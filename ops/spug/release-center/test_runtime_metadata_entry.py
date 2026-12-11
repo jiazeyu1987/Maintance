@@ -18,13 +18,13 @@ class MetadataEntryTest(unittest.TestCase):
     def test_metadata_retry_without_backup_binding_rechecks_identity(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)/'candidate';root.mkdir()
-            candidate=dict(releaseTag='candidate',images={'backend':{'id':'b'},'frontend':{'id':'f'}})
+            candidate=dict(releaseTag='candidate',maintenanceProtocol=agent.PROTOCOL,images={'backend':{'id':'b'},'frontend':{'id':'f'}})
             (root/'deployment-pending.json').write_text(json.dumps(candidate))
             marker=root/'runtime-opening-pending.private.json'
             identity=dict(releaseTag='candidate',backendId='current',frontendId='frontend-current',images=candidate['images'])
             marker.write_text(json.dumps(identity))
             containers={'b':dict(Id='current',Image='b',Config={'Env':['INTRUOYI_RELEASE_MAINTENANCE=false']}),
-                        'f':dict(Id='frontend-current',Image='f')}
+                        'f':dict(Id='frontend-current',Image='f',State={'Running':True})}
             profile=dict(stagingRoot=tmp,backend='b',frontend='f')
             with patch.object(agent,'check_fence'), patch.object(agent,'verify_database_contract'), patch.object(agent.remote,'inspect',side_effect=lambda n:containers[n]), \
                  patch.object(agent,'health'),patch.object(agent,'gxp_release_mode'), \

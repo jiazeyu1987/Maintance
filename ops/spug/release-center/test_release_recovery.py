@@ -45,7 +45,7 @@ class RecoveryConfigurationTest(unittest.TestCase):
 
 
 class RecoveryDatabaseIdentityTest(unittest.TestCase):
-    def run_stopping_phase(self, database):
+    def run_stopping_phase(self, database, activation_attempted=False):
         """Stop at failed-state capture, before any destructive restore."""
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory)
@@ -54,6 +54,11 @@ class RecoveryDatabaseIdentityTest(unittest.TestCase):
             containers={role:dict(Id=role,Name='/'+role,Config={'Env':[]},
                                  State={'Running':False,'ExitCode':0}) for role in profile if role not in ('writers','acceptanceFrontend')}
             (root/'recovery-containers.private.json').write_text(json.dumps(containers),encoding='utf-8')
+            if activation_attempted:
+                (root/'activation-request.private.json').write_text('{}')
+                containers=copy.deepcopy(containers)
+                containers['backend']['Id']='candidate-id'
+                containers['backend']['Config']['Env']=['INTRUOYI_RELEASE_MAINTENANCE=true']
             record=dict(database=database,jobId='JOB-aaaaaaaaaa',releaseTag='2026-10-31-19-13-08',
                         packageSha256='a'*64,origin={'fingerprint':'origin'})
             remote=Mock();remote.inspect.side_effect=lambda name:containers[name]
@@ -77,6 +82,13 @@ class RecoveryDatabaseIdentityTest(unittest.TestCase):
         self.assertEqual(admin.call_count,2)
         self.assertIn("DB='ruoyi-vue-pro'",admin.call_args.args[1])
         backup.assert_called_once()
+
+    def test_partial_activation_cannot_restore_data_even_without_an_enabled_marker(self):
+        error,admin,backup=self.run_stopping_phase(['ruoyi','utf8mb4','utf8mb4_unicode_ci'],activation_attempted=True)
+        self.assertIsInstance(error,RuntimeBlocked)
+        self.assertIn('activation attempted',str(error))
+        backup.assert_not_called()
+        self.assertEqual(admin.call_count,1)
 
     def test_unsafe_identity_never_reaches_quiescence_query_or_capture(self):
         identities=[['bad'+value,'utf8mb4','utf8mb4_unicode_ci'] for value in ("'",'`',';', ' ', '\\', '\n')]

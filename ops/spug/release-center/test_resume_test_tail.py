@@ -11,6 +11,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import intruoyi_runtime_agent as agent
 from database_contract_test_fixture import install as install_contract
 from intruoyi_runtime import RuntimeBlocked, file_sha, package_identity, sha
@@ -375,19 +376,24 @@ class ResumeTailTest(unittest.TestCase):
         self.write('resume-'+self.retry+'/receipt.private.json',receipt)
         original_receipt=(self.root/('resume-'+self.retry)/'receipt.private.json').read_bytes()
         self.payload['retryJobId']='JOB-3333333333'
-        before=dict(Id='maintenance-backend',Name='/backend',Image='candidate-backend',
-                    State={'Running':False,'ExitCode':0,'Status':'exited'},
+        before=dict(Id='normal-backend',Name='/backend',Image='candidate-backend',
+                    State={'Running':True,'ExitCode':0,'Status':'running'},
                     Config={'Image':'candidate-backend','Env':['INTRUOYI_RELEASE_MAINTENANCE=true']},
                     HostConfig={'NetworkMode':'internal-net','PortBindings':{}},Mounts=[],
                     NetworkSettings={'Networks':{'internal-net':{
-                        'IPAMConfig':{'IPv4Address':'172.29.235.25'},'IPAddress':'','Aliases':['backend']}}})
+                        'IPAMConfig':{'IPv4Address':'172.29.235.25'},'IPAddress':'172.29.235.25','Aliases':['backend']}}})
         self.write('backend-before-reopen.private.json',before)
-        self.containers['backend-before-'+self.tag+'-maintenance']=copy.deepcopy(before)
         backend=copy.deepcopy(before)
         backend.update(Id='normal-backend',State={'Running':True,'Status':'running'})
-        backend['Config']['Env']=['INTRUOYI_RELEASE_MAINTENANCE=false']
         backend['NetworkSettings']['Networks']['internal-net']['IPAddress']='172.29.235.25'
         self.containers['backend']=backend
+        identity=dict(protocol=agent.PROTOCOL,releaseTag=self.tag,backendId='normal-backend',
+                      instanceId='12345678-1234-1234-1234-123456789abc',images=self.manifest['images'])
+        self.write('activation-request.private.json',identity)
+        marker=dict(identity,state='enabled')
+        files=patch.object(agent,'container_json',side_effect=lambda cid,path:
+                           marker if path.endswith('business-enabled.json') else {'releaseTag':self.tag})
+        files.start();self.addCleanup(files.stop)
         self.profile['acceptanceNetwork']='internal-net'
         config_path=self.root/('resume-'+self.retry)/'acceptance-nginx.conf'
         config_path.write_text('owned host nginx')
@@ -447,7 +453,7 @@ class ResumeTailTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeBlocked,'pending identity differs'): self.invoke()
         self.write('deployment-pending.json',pending)
         self.containers['backend']['NetworkSettings']['Networks']['internal-net']['IPAddress']='172.29.235.26'
-        with self.assertRaisesRegex(RuntimeBlocked,'static address differs'): self.invoke()
+        with self.assertRaisesRegex(RuntimeBlocked,'network identity differs'): self.invoke()
 
     def test_completed_receipt_requires_fresh_health_and_never_reopens(self):
         self.invoke()
@@ -459,7 +465,7 @@ class ResumeTailTest(unittest.TestCase):
         result=self.invoke()
         self.assertEqual(result['resumeReceipt']['completedByJobId'],self.retry)
         self.assertEqual(self.mock['reopen'].call_count,1)
-        self.mock['health'].assert_called_with(self.profile,self.tag,False,expected_gxp_mode='DEVELOPMENT_DISABLED')
+        self.mock['health'].assert_called_with(self.profile,self.tag,False,expected_gxp_mode='DEVELOPMENT_DISABLED',expected_protocol=agent.PROTOCOL)
         self.mock['health'].side_effect=RuntimeBlocked('fresh health failed')
         with self.assertRaisesRegex(RuntimeBlocked,'fresh health failed'): self.invoke()
 
