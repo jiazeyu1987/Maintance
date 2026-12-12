@@ -575,7 +575,7 @@ def restore_container(profile,role,original,attempt,api,maintenance,journal,cand
         if network not in ('host','none'):
             api['docker']('POST','/networks/'+quote(network)+'/disconnect',{'Container':retained['Id'],'Force':True})
     if created is None:
-        config=api['clone_config'](original,original['Image'],True if maintenance else None)
+        config=api['clone_config'](original,original['Image'],maintenance if role=='backend' else None)
         config['Labels']=dict(config.get('Labels') or {},**labels)
         created=api['docker']('POST','/containers/create?name='+quote(name),config)
     # Copy the original frontend nginx file when it lived in the container layer.
@@ -600,7 +600,7 @@ def accept(profile,payload,api):
             api['health'](profile,record['origin']['releaseTag'],True)
             receipt.update(phase='opening',openingJobId=payload['jobId']);api['resume_receipt'](path,receipt)
             api['remote'].run(['docker','stop','--time','90',profile['backend']],timeout=120)
-        if receipt['phase']=='opening' and not receipt.get('openingBackendId'):
+        if receipt['phase']=='opening':
             names=api['docker']('GET','/containers/json?all=1')
             named=[item for item in names if '/'+profile['backend'] in item.get('Names',[])]
             if named:

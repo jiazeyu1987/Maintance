@@ -223,7 +223,7 @@ class RecoveryContainerJournalTest(unittest.TestCase):
             release_root=Path(directory)/'release';journal=release_root/'recovery-JOB-aaaaaaaaaa'
             journal.mkdir(parents=True)
             old_id='old-container-id';containers={old_id:{'Id':old_id,'Image':'sha256:old','Name':'/backend','Config':{
-                'Image':'sha256:old','Env':['INTRUOYI_RELEASE_MAINTENANCE=false'],'Labels':{}},
+                'Image':'sha256:old','Env':['INTRUOYI_RELEASE_MAINTENANCE=true'],'Labels':{}},
                 'State':{'Running':False,'Status':'exited'},'NetworkSettings':{'Networks':{}},'Mounts':[]}}
             original=copy.deepcopy(containers[old_id])
 
@@ -273,6 +273,19 @@ class RecoveryContainerJournalTest(unittest.TestCase):
                 recovery_record=recovery_record,allowed_opening_attempt='JOB-aaaaaaaaaa')
             self.assertNotEqual(opened_id,maintenance_id)
             self.assertNotIn('INTRUOYI_RELEASE_MAINTENANCE=true',containers[opened_id]['Config']['Env'])
+            self.assertIn('INTRUOYI_RELEASE_MAINTENANCE=false',containers[opened_id]['Config']['Env'])
+            # An operator may retire a proven unstarted, incorrectly configured
+            # attempt. The same journal must create a new correct instance and
+            # then return it unchanged on another retry; no data is restored.
+            containers[opened_id]['Name']='/backend-unstarted-JOB-bbbbbbbbbb'
+            retried_id=agent.restore_container(profile,'backend',original,'JOB-bbbbbbbbbb',api,
+                maintenance=False,journal=journal,candidate_image='sha256:candidate',
+                recovery_record=recovery_record,allowed_opening_attempt='JOB-aaaaaaaaaa')
+            self.assertNotEqual(retried_id,opened_id)
+            self.assertIn('INTRUOYI_RELEASE_MAINTENANCE=false',containers[retried_id]['Config']['Env'])
+            self.assertEqual(agent.restore_container(profile,'backend',original,'JOB-bbbbbbbbbb',api,
+                maintenance=False,journal=journal,candidate_image='sha256:candidate',
+                recovery_record=recovery_record,allowed_opening_attempt='JOB-aaaaaaaaaa'),retried_id)
             self.assertTrue((journal/'backend-replacement.private.json').is_file())
             self.assertTrue((journal/'backend-opening-replacement.private.json').is_file())
 
