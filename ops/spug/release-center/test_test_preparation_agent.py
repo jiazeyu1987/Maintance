@@ -33,6 +33,48 @@ class PreparationContracts(unittest.TestCase):
         with self.assertRaises(RuntimeBlocked):
             subject.validate(dict(self.profile, environment='prod'), self.binding)
 
+    def recovery_reservation(self):
+        record = dict(preparation=self.binding, jobId='JOB-bbbbbbbbbb',
+                      releaseTag=self.binding['releaseTag'], packageSha256='c'*64,
+                      origin=dict(fingerprint='original'))
+        receipt = dict(jobId='JOB-cccccccccc', originalJobId=record['jobId'],
+                       releaseTag=record['releaseTag'], packageSha256=record['packageSha256'],
+                       originFingerprint='original', phase='opened', status='succeeded')
+        value = dict(schemaVersion='TestBuildPreparationReservation/v1', preparation=self.binding,
+                     profileSha256=subject.profile_digest(self.profile), status='deploying',
+                     deploymentJobId=record['jobId'], recordRoot=str(self.root/'.test-build-preparations'/
+                     self.binding['buildJobId']/self.binding['releaseTag']))
+        subject.save(self.profile, value)
+        return record, receipt, value
+
+    def test_opened_recovery_releases_exact_reservation_idempotently(self):
+        record, receipt, value = self.recovery_reservation()
+        proof = subject.released_after_recovery(self.profile, record, receipt)
+        saved, _ = subject.load(self.profile, self.binding)
+        self.assertEqual(saved['status'], 'released')
+        self.assertEqual(saved['recoveryRelease'], proof)
+        self.assertEqual(proof['originalJobId'], record['jobId'])
+        self.assertEqual(subject.released_after_recovery(self.profile, record, receipt), proof)
+        self.assertEqual(subject.load(self.profile, self.binding)[0], saved)
+
+    def test_incomplete_or_wrong_recovery_cannot_release_reservation(self):
+        for key, wrong in [('phase','restored'), ('status','running'), ('originalJobId','other'),
+                           ('releaseTag','other'), ('packageSha256','other'), ('originFingerprint','other')]:
+            with self.subTest(key=key):
+                record, receipt, value = self.recovery_reservation()
+                receipt[key] = wrong
+                with self.assertRaises(RuntimeBlocked):
+                    subject.released_after_recovery(self.profile, record, receipt)
+                self.assertEqual(subject.load(self.profile, self.binding)[0], value)
+        for key, wrong in [('deploymentJobId','other'), ('recoveryJobId','other'), ('status','prepared')]:
+            with self.subTest(key=key):
+                record, receipt, value = self.recovery_reservation()
+                value[key] = wrong
+                subject.save(self.profile, value)
+                with self.assertRaises(RuntimeBlocked):
+                    subject.released_after_recovery(self.profile, record, receipt)
+                self.assertEqual(subject.load(self.profile, self.binding)[0], value)
+
     def test_profile_identity_allows_attempt_directory_only(self):
         changed = dict(self.profile, stagingRoot=str(self.root/'attempts'/'JOB-bbbbbbbbbb'))
         self.assertEqual(subject.profile_digest(self.profile), subject.profile_digest(changed))

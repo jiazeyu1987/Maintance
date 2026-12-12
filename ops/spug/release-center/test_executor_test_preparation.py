@@ -35,7 +35,7 @@ class PreparationAdmissionTests(unittest.TestCase):
         self.e.check_test_preparation_admission('abort-test-preparation', dict(jobId=self.owner['id']))
 
     def test_aborted_preparation_does_not_block_new_build(self):
-        for terminal in ('aborted','not-started'):
+        for terminal in ('aborted','recovered','not-started'):
             self.owner['testPreparation']['status'] = terminal
             self.e.check_test_preparation_admission('build-release', {})
 

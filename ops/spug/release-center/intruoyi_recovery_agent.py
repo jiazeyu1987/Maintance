@@ -625,7 +625,10 @@ def accept(profile,payload,api):
                     and result['ledgerSha256']==record['origin']['ledgerSha256'], 'Opened recovery origin changed')
             require(actual_runtime_config_sha(profile,api,False)==record['openRuntimeConfigSha256'],
                     'Opened recovery container runtime configuration differs from the registered origin')
-            return dict(observation=result,receipt=dict(receipt,confirmedByJobId=payload['jobId']))
+            from test_preparation_agent import released_after_recovery
+            preparation = released_after_recovery(profile, record, receipt)
+            return dict(observation=result,receipt=dict(receipt,confirmedByJobId=payload['jobId']),
+                        testPreparationRelease=preparation)
         opened_path=root/'business-opened.private.json'
         if opened_path.exists():
             mark=json.loads(opened_path.read_text())
@@ -654,4 +657,7 @@ def accept(profile,payload,api):
         else:
             require(any('/'+retained_name in item.get('Names',[]) for item in containers), 'Recovery acceptance cleanup cannot be confirmed')
         receipt.update(phase='opened',openingStatus='succeeded',openedAt=now());api['resume_receipt'](path,receipt)
-        return dict(observation=result,receipt=dict(receipt,confirmedByJobId=payload['jobId']))
+        from test_preparation_agent import released_after_recovery
+        preparation = released_after_recovery(profile, record, receipt)
+        return dict(observation=result,receipt=dict(receipt,confirmedByJobId=payload['jobId']),
+                    testPreparationRelease=preparation)

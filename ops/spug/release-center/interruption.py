@@ -139,7 +139,7 @@ def inspect(executor, original):
     if action == 'build-release':
         require(original.get('localProcessTracking'), 'Historical build has no local process inventory; inspect its build process before closure')
         preparation = original.get('testPreparation')
-        if preparation and preparation.get('status') not in ('aborted', 'deployed', 'not-started'):
+        if preparation and preparation.get('status') not in ('aborted', 'deployed', 'recovered', 'not-started'):
             binding = preparation.get('binding', {})
             require(binding.get('buildJobId') == original['id'] and binding.get('releaseTag') == original.get('releaseTag'),
                     'Original test preparation identity differs')

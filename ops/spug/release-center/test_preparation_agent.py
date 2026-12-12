@@ -478,3 +478,27 @@ def released(profile,binding):
     if value['status']=='released':
         return
     value.update(status='released',releasedAt=now());save(profile,value)
+
+
+def released_after_recovery(profile, record, receipt):
+    """Release only a consumed reservation after its original recovery opened."""
+    binding = record.get('preparation')
+    if not binding:
+        return None
+    require(receipt.get('phase') == 'opened' and receipt.get('status') == 'succeeded'
+            and receipt.get('originalJobId') == record['jobId']
+            and receipt.get('releaseTag') == record['releaseTag']
+            and receipt.get('packageSha256') == record['packageSha256']
+            and receipt.get('originFingerprint') == record['origin']['fingerprint'],
+            'Opened recovery does not match the consumed preparation')
+    value, _ = load(profile, binding)
+    require(value.get('deploymentJobId') == record['jobId']
+            and value.get('status') in ('deploying', 'released')
+            and value.get('recoveryJobId') in (None, receipt['jobId']),
+            'Recovered preparation reservation belongs to another operation')
+    proof = dict(preparation=binding, status='released', originalJobId=record['jobId'],
+                 recoveryJobId=receipt['jobId'])
+    value.update(status='released', releasedAt=value.get('releasedAt') or now(),
+                 recoveryJobId=receipt['jobId'], recoveryRelease=proof)
+    save(profile, value)
+    return proof

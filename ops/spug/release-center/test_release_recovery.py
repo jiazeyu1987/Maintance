@@ -323,6 +323,51 @@ class RecoveryWorkflowTest(unittest.TestCase):
         self.assertEqual(rejected['resolution']['decision'],'restored')
         self.assertEqual(self.package['outcomes']['prod']['acceptance']['status'],'failed')
 
+    def test_prepared_test_recovery_releases_owner_only_with_remote_proof(self):
+        original = self.run_action('publish-test')
+        self.assertEqual(original['status'], 'succeeded', original.get('error'))
+        binding = dict(version='TestBuildPreparation/v1', buildJobId='JOB-1111111111',
+                       releaseTag=self.tag, gitCommit='a'*40)
+        owner = dict(id=binding['buildJobId'], action='build-release', status='succeeded',
+                     releaseTag=self.tag, testPreparation=dict(binding=binding, status='prepared'))
+        self.executor.state['jobs'].append(owner)
+        self.package['testPreparation'] = binding
+        original.update(status='failed', testPreparationBinding=binding, error='Contract mismatch')
+        self.package['outcomes']['test']['deployment']['status'] = 'failed'
+        failed_abort = dict(id='JOB-2222222222', action='abort-test-preparation', status='failed',
+                            releaseTag=self.tag, target='test', preparationOriginalJobId=original['id'],
+                            testPreparationBinding=binding, error='Consumed reservation')
+        unrelated = dict(failed_abort, id='JOB-3333333333', preparationOriginalJobId='other')
+        self.executor.state['jobs'].extend([failed_abort, unrelated])
+        for task in (owner, failed_abort, unrelated):
+            task['requestId'] = 'fixture-' + task['id']
+        self.executor.runtime.call.return_value = self.restore_result(original)
+        restored = self.run_action('recover-release', jobId=original['id'], note='Restore failed candidate')
+        self.assertEqual(restored['status'], 'succeeded', restored.get('error'))
+        self.assertEqual(owner['testPreparation']['status'], 'prepared')
+        result = self.restore_result(original, 'opened')
+        def opening(*args, **kwargs):
+            result['receipt']['confirmedByJobId'] = kwargs['jobId']
+            return result
+        self.executor.runtime.call.side_effect = opening
+        missing = self.run_action('accept-recovery', jobId=original['id'], note='Verify restored original')
+        self.assertEqual(missing['status'], 'failed')
+        self.assertIn('preparation release receipt', missing['error'])
+        self.assertEqual(owner['testPreparation']['status'], 'prepared')
+        self.assertNotIn('resolution', original)
+        result['testPreparationRelease'] = dict(preparation=binding, status='released',
+            originalJobId=original['id'], recoveryJobId=result['receipt']['jobId'])
+        accepted = self.run_action('accept-recovery', jobId=original['id'], note='Confirm exact released reservation')
+        self.assertEqual(accepted['status'], 'succeeded', accepted.get('error'))
+        self.assertEqual(owner['testPreparation']['status'], 'recovered')
+        self.assertEqual(owner['testPreparation']['recoveryAcceptanceJobId'], accepted['id'])
+        self.executor.check_test_preparation_admission('build-release', {})
+        self.assertEqual(original['status'], 'failed')
+        self.assertEqual(failed_abort['status'], 'failed')
+        self.assertEqual(failed_abort['resolution']['jobId'], accepted['id'])
+        self.assertNotIn('resolution', unrelated)
+        self.assertTrue(self.package['abandoned'])
+
     def test_recovery_acceptance_is_persisted_with_resolution_and_job_completion(self):
         original=self.recovery_origin()
         original.update(status='failed',error='Partial migration')

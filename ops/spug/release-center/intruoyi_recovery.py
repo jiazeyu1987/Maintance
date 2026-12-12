@@ -10,6 +10,25 @@ RECOVERY_ACTIONS = frozenset(('inspect-release-recovery','recover-release','acce
 DEPLOYMENTS = {'publish-test':'test','promote-prod':'prod','promote-backup':'backup'}
 
 
+def finish_preparation_recovery(executor, original, result, job):
+    binding = original.get('testPreparationBinding') or original.get('consumedTestPreparation')
+    if not binding:
+        return
+    receipt = result['receipt']
+    expected = dict(preparation=binding, status='released', originalJobId=original['id'],
+                    recoveryJobId=receipt['jobId'])
+    require(original['target'] == 'test' and receipt.get('phase') == 'opened'
+            and receipt.get('confirmedByJobId', receipt.get('openingJobId')) == job['id']
+            and result.get('testPreparationRelease') == expected,
+            'Recovered test preparation release receipt differs')
+    owner = executor.test_preparation_owner(binding)
+    require(owner['testPreparation']['status'] in ('prepared', 'deployed', 'recovered')
+            and owner['testPreparation'].get('deploymentJobId') in (None, original['id']),
+            'Recovered preparation owner differs')
+    owner['testPreparation'].update(status='recovered', deploymentJobId=original['id'],
+                                    recoveryAcceptanceJobId=job['id'], recoveryRelease=expected)
+
+
 def original_deployment(executor, package, payload):
     original = next((j for j in executor.state['jobs'] if j['id'] == payload.get('jobId')), None)
     require(original and original.get('releaseTag') == package['releaseTag']
@@ -126,6 +145,7 @@ def execute_recovery(executor,job):
                         'Recovery opening has not been confirmed')
                 for key in ('releaseTag','images','schemaSha256','ledgerSha256'):
                     require(observed[key]==original['originState'][key], 'Opened origin differs: '+key)
+                finish_preparation_recovery(executor, original, result, job)
                 executor.state['environments'][env]=dict(observed,baselineStatus='registered',maintenanceUnknown=False,recoveryPending=False)
                 package.setdefault('outcomes',{}).setdefault(env,{})['recovery']=dict(
                     status='accepted',jobId=job['id'],step=job.get('currentStep'),time=stamp(),
@@ -139,6 +159,9 @@ def execute_recovery(executor,job):
                     if prior['id']!=job['id'] and prior.get('releaseTag')==package['releaseTag'] and prior.get('target')==env \
                             and prior['status'] in ('failed','interrupted') and not prior.get('resolution') \
                             and (prior.get('originalDeploymentJobId')==original['id']
+                                 or prior.get('action') == 'abort-test-preparation'
+                                 and prior.get('preparationOriginalJobId') == original['id']
+                                 and prior.get('testPreparationBinding') == original.get('testPreparationBinding')
                                  or prior.get('action') in ('reject-acceptance','verify-prod','verify-backup','accept-prod','accept-backup')
                                  and prior.get('createdAt','')>=original['createdAt']):
                         prior['resolution']=dict(resolution)

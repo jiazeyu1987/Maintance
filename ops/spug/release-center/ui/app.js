@@ -212,7 +212,7 @@ function earlyProdOriginCheckResult(j){
 }
 function testPreparationResult(j){
  const r=j.testPreparation;if(!r)return '';
- const labels={'not-started':'准备未开始',preparing:'正在停写并备份',prepared:'备份完成，保持停写',aborted:'准备已取消，恢复结果见回执','recovery-required':'结果待核对，禁止继续发布',deployed:'已接续发布'};
+ const labels={'not-started':'准备未开始',preparing:'正在停写并备份',prepared:'备份完成，保持停写',aborted:'准备已取消，恢复结果见回执','recovery-required':'结果待核对，禁止继续发布',deployed:'已接续发布',recovered:'已恢复原版本，准备占用已释放'};
  const canAbort=remoteApplication()&&capability('parallelTestPreparation')&&j.action==='build-release'&&['succeeded','failed','interrupted'].includes(j.status)&&['prepared','recovery-required'].includes(r.status)&&!state.jobs.some(x=>x.status==='running');
  const noteKey='test-preparation-abort:'+j.id;
  return `<section class="reviewbox" data-test-preparation="${esc(j.id)}"><h3>构建与测试服准备</h3>${kv('本地构建',j.sealedPackage?'发布包已封存':esc(statusText(j.status)))}${kv('测试服准备',esc(labels[r.status]||'状态未知，请核对原任务'))}${r.error?`<div class="errorbox">${esc(r.error)}</div>`:''}<p class="sub">${r.status==='not-started'?'只读预检未通过，准备未开始；未停止测试服，无需恢复。':'准备完成不代表发布完成。取消前将核对原远端任务与恢复条件，无法证明安全时保持停写并报告。'}</p>${canAbort?`<div class="field"><label>取消原因与核对依据（至少5字）</label><textarea class="input" rows="2" data-draft-key="${esc(noteKey)}" data-test-preparation-note>${esc(appSession.getItem(noteKey)||'')}</textarea></div><button data-action="abort-test-preparation" data-job-id="${esc(j.id)}">核对后取消准备并恢复原服务</button>`:''}</section>`;

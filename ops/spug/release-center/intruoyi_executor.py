@@ -674,10 +674,6 @@ class _IntRuoyiExecutor(Executor):
             if context is not None:
                 context.binding = (job, self.save)
             result = self.execute_bound(job)
-            if job['action'] == 'accept-recovery' and job.get('status') == 'succeeded' and job.get('testPreparationBinding'):
-                self.test_preparation_owner(job['testPreparationBinding'])['testPreparation'].update(
-                    status='aborted', recoveryAcceptedBy=job['id'])
-                self.save()
             if job.get('status') == 'succeeded' and job.get('stoppedOriginRecovery'):
                 original = next(item for item in self.state['jobs']
                     if item['id'] == job['stoppedOriginRecovery']['originalJobId'])
@@ -807,7 +803,7 @@ class _IntRuoyiExecutor(Executor):
             require(action == 'build-release' and type(payload['earlyProdOriginCheck']) is bool,
                     'earlyProdOriginCheck must be an explicit build-release boolean')
         active = [j for j in self.state['jobs'] if j.get('testPreparation')
-                  and j['testPreparation'].get('status') not in ('aborted', 'deployed', 'not-started')]
+                  and j['testPreparation'].get('status') not in ('aborted', 'deployed', 'recovered', 'not-started')]
         require(len(active) <= 1, 'Multiple test preparation owners require investigation')
         if not active:
             return
@@ -838,7 +834,7 @@ class _IntRuoyiExecutor(Executor):
                     and not (self.worker and self.worker.is_alive()), 'Another task is still executing')
             owner = next((j for j in self.state['jobs'] if j['id'] == payload.get('jobId')), None)
             require(owner and owner.get('testPreparation') and owner['testPreparation']['status']
-                    not in ('aborted', 'deployed', 'not-started'), 'Select an active test preparation build')
+                    not in ('aborted', 'deployed', 'recovered', 'not-started'), 'Select an active test preparation build')
             binding = owner['testPreparation']['binding']
             deployments=[j for j in self.state['jobs'] if j.get('action')=='publish-test'
                          and j.get('testPreparationBinding')==binding and not j.get('resolution')]
@@ -890,7 +886,7 @@ class _IntRuoyiExecutor(Executor):
         binding = package.get('testPreparation') if package else None
         if binding:
             owner = self.test_preparation_owner(binding)
-            if owner['testPreparation']['status'] not in ('aborted', 'deployed', 'not-started'):
+            if owner['testPreparation']['status'] not in ('aborted', 'deployed', 'recovered', 'not-started'):
                 job['testPreparationBinding'] = dict(binding)
                 self.save()
 
@@ -935,7 +931,7 @@ class _IntRuoyiExecutor(Executor):
             binding = package.get('testPreparation') if package else None
             if binding:
                 owner = self.test_preparation_owner(binding)
-                if owner['testPreparation']['status'] not in ('aborted','deployed','not-started'):
+                if owner['testPreparation']['status'] not in ('aborted','deployed','recovered','not-started'):
                     require(owner['testPreparation']['status'] == 'prepared' and owner['status'] == 'succeeded',
                             'Test preparation is not ready for deployment')
                     result['testPreparation'] = dict(binding)

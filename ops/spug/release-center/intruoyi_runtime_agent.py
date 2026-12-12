@@ -2366,9 +2366,6 @@ def dispatch(payload):
         import intruoyi_recovery_agent
         function = {'inspect-release-recovery':'migration_status','recover-release':'recover','accept-recovery':'accept'}[action]
         result = getattr(intruoyi_recovery_agent, function)(profile, payload, globals())
-        if action == 'accept-recovery' and payload.get('preparation'):
-            from test_preparation_agent import released
-            released(profile, payload['preparation'])
         return result
     if action.startswith('rehearsal-'):
         import intruoyi_rehearsal_agent
