@@ -152,19 +152,23 @@ function remoteExecution(j){
  return kv('远端执行状态',esc(text))+kv('远端阶段',esc(r.phase))+kv('阶段记录时间',esc(r.observedAt));
 }
 function migrationPlan(j){
- const plan=j.migrationPlan;if(!Array.isArray(plan?.items))return '';
+ const plan=j.migrationPlan;
+ if(plan?.detailsAvailable)return `<details data-job-evidence><summary>迁移计划：${esc(plan.itemCount)} 项 · 发布范围排除 ${esc(plan.excludedCount)} 项</summary><button data-job-plan="${esc(j.id)}">读取迁移明细</button><div data-plan-output></div></details>`;
+ if(!Array.isArray(plan?.items))return '';
  const actions={APPLY:'执行迁移',SKIP_ALREADY_APPLIED:'已执行，保留历史',SKIP_ENV_NOT_ALLOWED:'目标环境不适用',SKIP_SCOPE_EXCLUDED:'发布范围排除',SKIP_IMMUTABLE:'由后继迁移替代',BLOCKED_LEDGER_STATE:'阻断：迁移台账异常',BLOCKED_CHECKSUM_MISMATCH:'阻断：校验和不符',BLOCKED_DEPENDENCY_MISSING:'阻断：缺少依赖',BLOCKED_PREREQUISITE_MISSING:'阻断：缺少前置条件',BLOCKED_SCOPE_DEPENDENCY:'阻断：依赖不在发布范围'};
  const excluded=plan.items.filter(item=>item.action==='SKIP_SCOPE_EXCLUDED').length;
  const planKey=storageKey('migrationPlan:'+j.id),expanded=sessionStorage.getItem(planKey)==='open';
  const rows=plan.items.map(item=>[esc(item.migrationId),esc(actions[item.action]||item.action),esc(item.reason||'未记录原因'),esc(item.allowedPublishScopes?.length?item.allowedPublishScopes.join('、'):'未限定')]);
  return `<details class="migration-plan" data-plan-key="${esc(planKey)}"${expanded?' open':''}><summary>迁移计划：${plan.items.length} 项${excluded?' · 发布范围排除 '+excluded+' 项':''}</summary><div class="sub">目标：${esc(targetName(plan.targetEnvironment))} · 本次发布范围：${esc(plan.publishScope||'未记录')}</div><div class="migration-plan-table">${table(['迁移编号','计划动作','原因','适用发布范围'],rows)}</div></details>`;
 }
+function jobDetail(j){return j.detailPath?`<details data-job-evidence><summary>完整任务证据</summary><button data-job-detail="${esc(j.id)}">读取完整记录</button><pre class="code"></pre></details>`:'';}
 function jobResult(j){
- if(j.action==='check-prerequisites')return precheckResult(j);
- if(!j.result)return '';
+ if(j.action==='check-prerequisites')return precheckResult(j)+jobDetail(j);
+ if(!j.result)return jobDetail(j);
+ if(j.resultDetailsAvailable)return notice(esc(j.result.detail||'核对结果已记录'))+jobDetail(j);
  if(['inspect-interruption','reconcile-interruption'].includes(j.action))return notice(esc(j.result.detail||'核对结果已记录'))+`<details><summary>查看中断核对证据</summary><pre class="code">${esc(pretty(j.result))}</pre></details>`;
- if(!['recover-release','accept-recovery'].includes(j.action))return kv('执行结果',esc(pretty(j.result)));
- return kv('恢复后的程序版本',esc(j.result.releaseTag))+kv('业务访问',j.result.maintenance===true?'维护中，等待恢复验收':'旧版本已开放')+`<details><summary>查看恢复技术回执</summary><pre class="code">${esc(pretty(j.result.receipt))}</pre></details>`;
+ if(!['recover-release','accept-recovery'].includes(j.action))return kv('执行结果',esc(pretty(j.result)))+jobDetail(j);
+ return kv('恢复后的程序版本',esc(j.result.releaseTag))+kv('业务访问',j.result.maintenance===true?'维护中，等待恢复验收':'旧版本已开放')+`<details><summary>查看恢复技术回执</summary><pre class="code">${esc(pretty(j.result.receipt))}</pre></details>`+jobDetail(j);
 }
 function cleanupResult(j){
  const report=j.postReleaseCleanup||j.result?.postReleaseCleanup;if(!report)return '';
@@ -425,6 +429,10 @@ document.addEventListener('change',event=>{
 });
  document.addEventListener('input',event=>{if(event.target.dataset.draftKey)appSession.setItem(event.target.dataset.draftKey,event.target.value);});
  document.addEventListener('click',async event=>{
+ const planButton=event.target.closest('[data-job-plan]');
+ if(planButton?.dataset.jobPlan!==undefined&&!planButton.disabled){planButton.disabled=true;const box=planButton.parentElement.querySelector('[data-plan-output]');try{const job=await api('jobs/'+encodeURIComponent(planButton.dataset.jobPlan));box.innerHTML=migrationPlan(job);}catch(exc){box.textContent='读取迁移明细失败：'+exc.message;}finally{planButton.disabled=false;}return;}
+ const detailButton=event.target.closest('[data-job-detail]');
+ if(detailButton?.dataset.jobDetail!==undefined&&!detailButton.disabled){detailButton.disabled=true;const box=detailButton.parentElement.querySelector('pre');try{const job=await api('jobs/'+encodeURIComponent(detailButton.dataset.jobDetail));box.textContent=pretty(job);}catch(exc){box.textContent='读取完整任务证据失败：'+exc.message;}finally{detailButton.disabled=false;}return;}
  const readButton=event.target.closest('[data-read-versions]');if(readButton?.dataset.readVersions!==undefined&&!readButton.disabled&&state){await refreshActualEnvironments();return;}
  const databaseButton=event.target.closest('[data-read-databases]');if(databaseButton?.dataset.readDatabases!==undefined&&!databaseButton.disabled&&state){await readDatabaseVersions();return;}
  const button=event.target.closest('[data-action]');if(!button||button.disabled||!state)return;button.disabled=true;
@@ -485,7 +493,7 @@ async function refresh(){
  if(!current||current.status!=='ready'||refreshingEpoch===epoch)return;
  refreshingEpoch=epoch;
  try{
-  const next=await api('state',undefined,identity);if(epoch!==selectionEpoch)return;
+  const next=await api('ui-state',undefined,identity);if(epoch!==selectionEpoch)return;
   if(next.application?.id!==identity)throw Error('返回状态的应用身份不符，已停止显示。');
   state=next;connectionError='';
   if(page===0&&remoteApplication()&&state.application.capabilities?.currentVersions===true&&!versionsAttempted)readCurrentVersions();
@@ -496,4 +504,4 @@ async function refresh(){
  finally{if(refreshingEpoch===epoch)refreshingEpoch=null;}
 }
 async function initialize(){try{const catalog=await api('applications');applications=catalog.applications;if(!Array.isArray(applications)||!applications.length)throw Error('没有已登记应用');selectApplication(applicationId||catalog.defaultApplication);}catch(exc){connectionError=exc.message;render();}}
-initialize();setInterval(()=>{if(!document.querySelector('textarea:focus')&&!document.querySelector('select:focus'))refresh();},3000);
+initialize();setInterval(()=>{if(!document.querySelector('details[data-job-evidence][open],textarea:focus')&&!document.querySelector('select:focus'))refresh();},3000);

@@ -1003,6 +1003,15 @@ def create_server(executor, config):
                     return self.reply(200, identity)
                 if self.command == 'GET' and self.path == '/state':
                     return self.reply(200, executor.snapshot())
+                if self.command == 'GET' and self.path == '/ui-state':
+                    from ui_state import project
+                    return self.reply(200, project(executor.snapshot()))
+                detail = re.fullmatch(r'/jobs/(JOB-[a-zA-Z0-9-]+)', self.path)
+                if self.command == 'GET' and detail:
+                    with executor.lock:
+                        rows = [job for job in executor.state['jobs'] if job['id'] == detail[1]]
+                        require(len(rows) == 1, 'Task detail not found')
+                        return self.reply(200, rows[0])
                 if self.command == 'GET' and self.path in ('/package-catalog', '/package-catalog?refresh=1'):
                     return self.reply(200, catalog.get(force=self.path.endswith('?refresh=1')))
                 presence = re.fullmatch(r'/package-catalog/verify/([a-f0-9]{64})(\?refresh=1)?', self.path)
