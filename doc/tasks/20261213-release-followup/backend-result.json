@@ -1,0 +1,63 @@
+{
+  "commit": "838df3c84d00e8cef0d9ac584478144e632715c0",
+  "command": [
+    "C:/Users/D01021/AppData/Local/Programs/JavaMaven/apache-maven-3.9.12/bin/mvn.cmd",
+    "-B",
+    "-ntp",
+    "-f",
+    "C:\\SpugHandoff\\release\\app-latest-1213-followup\\IntRuoyiBackend\\pom.xml",
+    "-pl",
+    "yudao-module-bpm,yudao-module-dcc,yudao-module-mes",
+    "-am",
+    "-Dtest=ApprovalSourceFilterParserTest,DccRegistrationCertificateCommandServiceTest,DccRegistrationCertificateListFilterTest,DccRegistrationCertificateQueryServiceTest,DccRegistrationCertificateUnboundPersistenceTest,MesProEdhrFormalReverseTraceAdapterR4Test",
+    "-Dsurefire.failIfNoSpecifiedTests=false",
+    "test"
+  ],
+  "exitCode": 0,
+  "logSha256": "6f07ba6306f70998fa60e758069fe7fdea8bdef78a2b08f0abb435c9e48c7f33",
+  "tests": [
+    {
+      "name": "ApprovalSourceFilterParserTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "DccRegistrationCertificateCommandServiceTest",
+      "tests": 47,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "DccRegistrationCertificateListFilterTest",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "DccRegistrationCertificateQueryServiceTest",
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "DccRegistrationCertificateUnboundPersistenceTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "MesProEdhrFormalReverseTraceAdapterR4Test",
+      "tests": 63,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "status": "PASS"
+}

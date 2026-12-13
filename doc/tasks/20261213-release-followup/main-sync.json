@@ -1,0 +1,9 @@
+{
+  "mainBefore": "63d2a23ea470aa60070fda7d445ac720d7423e2d",
+  "candidate": "838df3c84d00e8cef0d9ac584478144e632715c0",
+  "overlappingDirtyPaths": [
+    "IntRuoyiBackend/script/deploy/restart-int-ruoyi-local.ps1"
+  ],
+  "mainUpdated": false,
+  "note": "Concurrent staged/unstaged changes retained; candidate fetched and isolated; main checkout not merged."
+}

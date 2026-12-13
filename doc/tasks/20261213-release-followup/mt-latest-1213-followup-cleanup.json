@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "path": "C:\\SpugHandoff\\release\\mt-latest-1213-followup",
+  "commit": "f66f833e4c566d0ea66baf70cd8cfac24da6f7db",
+  "verifiedTrackedFiles": 6397,
+  "gitRemovalExitCode": 0,
+  "residualRemoved": false,
+  "ownershipVerified": true,
+  "generatedLinksDetached": 0,
+  "registeredAfter": false,
+  "physicalPathExists": false,
+  "producedNewCommits": false,
+  "removalOperation": {
+    "token": "fb8687a1a1c040cc89bfcbb99f72c89e",
+    "repo": "C:\\Users\\D01021\\Documents\\ChatGPT\\Maintance",
+    "path": "C:\\SpugHandoff\\release\\mt-latest-1213-followup",
+    "commit": "f66f833e4c566d0ea66baf70cd8cfac24da6f7db",
+    "requestFile": "C:\\SpugHandoff\\release\\.cleanup-operations\\fb8687a1a1c040cc89bfcbb99f72c89e.json",
+    "pid": 43316,
+    "createTime": 1797178597.0752976
+  }
+}

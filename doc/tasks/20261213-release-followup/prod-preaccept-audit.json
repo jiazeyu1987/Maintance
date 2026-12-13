@@ -1,0 +1,25 @@
+{
+  "status": "READY_FOR_ACCEPTANCE",
+  "environment": "prod",
+  "releaseTag": "2026-12-13-22-44-50",
+  "commit": "838df3c84d00e8cef0d9ac584478144e632715c0",
+  "packageSha256": "1c91cd14098ea1e2fd1466c1b7a0537d3364563756c1a47020d55ed589d2f9ed",
+  "manifestSha256": "61ecb2c2d5ff2e20e2f688232f4942f2f7ee40fe49c39faae6056916861d5f5f",
+  "deploymentJobId": "JOB-0a49090ebd",
+  "IMAGE_TAG": "2026-12-13-20-12-11",
+  "backendHealth": "UP",
+  "frontendHttpStatus": 200,
+  "maintenance": true,
+  "images": {
+    "backend": "sha256:6e32694fbf8faac4e354421cc7a8838949a714cc78dfce7a54adcd5364b4e366",
+    "frontend": "sha256:65c29392e3ad2b11e79543842d246f8da32fed5c0d7bb95a51ad42d5d1072734"
+  },
+  "actualImageReferences": {
+    "backend": "sha256:6e32694fbf8faac4e354421cc7a8838949a714cc78dfce7a54adcd5364b4e366",
+    "frontend": "sha256:65c29392e3ad2b11e79543842d246f8da32fed5c0d7bb95a51ad42d5d1072734"
+  },
+  "schemaSha256": "b5ed9062fbfc0208a773d3b29691e56fbe226b7e17f0cc0ddb6c881fafd47276",
+  "ledgerSha256": "d73fe570b77c3c6697bf63a89242113a58808fbe6f6256ed5976a0ea375c5225",
+  "awaitingOpening": true,
+  "reason": "Native finish_reopen aligns IMAGE_TAG and synchronizes source during accept-prod; final full audit still required"
+}

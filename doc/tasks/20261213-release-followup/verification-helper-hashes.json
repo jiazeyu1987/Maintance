@@ -1,0 +1,18 @@
+[
+  {
+    "name": "candidate-page-check.cjs",
+    "sha256": "6d125a12d93e1c472ea8337635e7ccf9d86d1164ccd14040b0fc1dd78a57d93a"
+  },
+  {
+    "name": "review-event-binding.py",
+    "sha256": "e154977a8dabc27a017328f52d33ec466c8cf3a6ded4ad93659571f1b22b2abf"
+  },
+  {
+    "name": "install-event-binding.py",
+    "sha256": "8195dd724762c9784db1201f13d4c9003da1bec01a15e062dc681b1f088ea665"
+  },
+  {
+    "name": "spug_ui.cjs",
+    "sha256": "ed1a5e217214f9dc721c707a4b049541691b150624d8088ba6f4c216e08eab4b"
+  }
+]

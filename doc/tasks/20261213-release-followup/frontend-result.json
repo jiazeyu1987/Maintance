@@ -1,0 +1,21 @@
+{
+  "commit": "838df3c84d00e8cef0d9ac584478144e632715c0",
+  "command": [
+    "C:/Users/D01021/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe",
+    "--test",
+    "--test-reporter=tap",
+    "tests/registration-certificate-delete.behavior.spec.cjs",
+    "tests/unit/process-instance-cancel-permission.test.cjs",
+    "tests/unit/registration-certificate-date-bound-filter.test.cjs",
+    "tests/unit/registration-certificate-ui-regressions.test.cjs"
+  ],
+  "exitCode": 0,
+  "logSha256": "2ab709035e0145539000474ef5d34ffe808f22c19d72ab48241d381699668c35",
+  "summary": [
+    "# tests 24",
+    "# pass 24",
+    "# fail 0",
+    "# skipped 0"
+  ],
+  "status": "PASS"
+}

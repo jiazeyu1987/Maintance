@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "path": "C:\\SpugHandoff\\release\\app-latest-1213-followup",
+  "commit": "838df3c84d00e8cef0d9ac584478144e632715c0",
+  "verifiedTrackedFiles": 0,
+  "gitRemovalExitCode": 0,
+  "residualRemoved": false,
+  "ownershipVerified": true,
+  "generatedLinksDetached": 0,
+  "registeredAfter": false,
+  "physicalPathExists": false,
+  "producedNewCommits": false,
+  "removalOperation": {
+    "token": "b18150ad529143f08d2e7d48db13cbad",
+    "repo": "C:\\Users\\D01021\\Documents\\ChatGPT\\IntRuoyi",
+    "path": "C:\\SpugHandoff\\release\\app-latest-1213-followup",
+    "commit": "838df3c84d00e8cef0d9ac584478144e632715c0",
+    "requestFile": "C:\\SpugHandoff\\release\\.cleanup-operations\\b18150ad529143f08d2e7d48db13cbad.json",
+    "pid": 26268,
+    "createTime": 1797178328.6510715
+  }
+}

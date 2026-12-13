@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "environment": "test",
+  "releaseTag": "2026-12-13-22-44-50",
+  "commit": "838df3c84d00e8cef0d9ac584478144e632715c0",
+  "packageSha256": "1c91cd14098ea1e2fd1466c1b7a0537d3364563756c1a47020d55ed589d2f9ed",
+  "manifestSha256": "61ecb2c2d5ff2e20e2f688232f4942f2f7ee40fe49c39faae6056916861d5f5f",
+  "deploymentJobId": "JOB-8c74540e01",
+  "IMAGE_TAG": "2026-12-13-22-44-50",
+  "backendHealth": "UP",
+  "frontendHttpStatus": 200,
+  "maintenance": false,
+  "images": {
+    "backend": "sha256:6e32694fbf8faac4e354421cc7a8838949a714cc78dfce7a54adcd5364b4e366",
+    "frontend": "sha256:65c29392e3ad2b11e79543842d246f8da32fed5c0d7bb95a51ad42d5d1072734"
+  },
+  "actualImageReferences": {
+    "backend": "sha256:6e32694fbf8faac4e354421cc7a8838949a714cc78dfce7a54adcd5364b4e366",
+    "frontend": "sha256:65c29392e3ad2b11e79543842d246f8da32fed5c0d7bb95a51ad42d5d1072734"
+  },
+  "schemaSha256": "b3e9f99e16e430cb7e46e4ec6b6c891e861703026c2fee5edf4d5c0c87f39e4a",
+  "ledgerSha256": "3aad99f3eb6c6afc4cedd62be2c6db5dfec2922f0330d31829cf5f07eb733373"
+}

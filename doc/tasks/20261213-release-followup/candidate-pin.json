@@ -1,0 +1,19 @@
+{
+  "commit": "838df3c84d00e8cef0d9ac584478144e632715c0",
+  "worktrees": [
+    {
+      "path": "C:\\SpugHandoff\\release\\app-latest-1213-followup",
+      "commit": "838df3c84d00e8cef0d9ac584478144e632715c0",
+      "producedNewCommits": false,
+      "merged": false,
+      "deleted": true
+    },
+    {
+      "path": "C:\\SpugHandoff\\release\\mt-latest-1213-followup",
+      "commit": "f66f833e4c566d0ea66baf70cd8cfac24da6f7db",
+      "producedNewCommits": false,
+      "merged": false,
+      "deleted": true
+    }
+  ]
+}
