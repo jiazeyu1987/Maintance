@@ -46,3 +46,35 @@
 
 - 2026-12-15 配置代次修复器先在本机拒绝 SCRIPT_COMMIT_MISMATCH，因为新增驱动仍未提交；没有建立SSH连接。后续命令意图：离线重跑13+8项测试，编译远端事务，node语法检查；再提交只包含本任务的pin修复/测试/事务/任务记录，随后以同一提交做真实远端只读预检，预检通过才安装配置代次。
 - 2026-12-15：修复并提交活动worker门禁（626c2d92），14项来源successor测试和8项deadline测试通过；推送后对正式服做真实只读validate-only并PASS。安装配置pin代次f9b5cc0耗时19.8944189秒，PID切至2026；真实Spug FULL操作smallapp-b5105098526042b38e8992bb6fb6cd1c于04:45:47.259Z点击，HTTP202；archive-admission 0.745秒通过，source-capture于04:46:14.411154Z启动，截至05:02:34.873Z仍RUNNING（980.462秒）。请求级capture配置核实50M行上限；writers已fenced，worker CPU显示正在执行；截至04:56:14.629627Z产生30条约20秒间隔capture-query记录，未复现命令记录爆发。后续只轮询原操作号。
+- 用户最新指令：去除D盘迁移前置条件，不使用worktree，在`C:/Users/D01021/Documents/ChatGPT/Maintance` 的`int_main`继续；操作意图为先只读确认主线与未提交文件归属、只查询原FULL操作，不触碰其它暂存删除。`2026-12-15T07:27:09.283Z`真实Spug页面登录及FULL/进度GET均HTTP200，同一operation仍`RUNNING`；NAS上传已运行约26分14秒，完成时间及完整备份引用尚未返回。`task.md`、`execution-log.md`已记录该阻塞解除和当前观察。
+- 2026-12-15T07:27:47.748Z只读采样：真实Spug UI同一FULL仍RUNNING。上传worker PID31734 FD 24,481（capture-staging 24,467，限制65,536）；15.25秒间隔FD稳定、读I/O增加223,866,880字节、operation记录数保持1,900。暂时没有卡死或高频轮询证据；无可见百分比。仅继续核对实际包代码和进程句柄用途，不中断/重发原操作。
+- 2026-12-15T07:35:27.214Z真实Spug页面同一FULL仍RUNNING：`nas-upload` 1956.464s成功，`archive-metadata` 0.856s成功，`nas-readback`已运行114.638s。实际PID2026的147文件运行包manifest匹配，且上传查询模块含指数退避；未作服务端写入。完整NAS读回终态及备份引用待原任务返回。
+- 2026-12-15T07:38:08Z只读核活动来源进程PID2026、engine package SHA `e2dda8cf…4369e3`、147项manifest及模块摘要；`common/recovery_archive_guard.py`在manifest与活动文件均为SHA `a604dd67…333e15`。源码证明24,467个FD是本operation完整捕获树的O_PATH/inotify身份租约并留有64个工作FD，upload finally释放；不对该项做削减修复。2026-12-15T07:40:34.106Z只读真实UI：原FULL仍RUNNING，nas-readback已421.530秒，无终态/ref。
+
+- 2026-12-15T07:45:33.034Z真实Spug认证GET：同一FULL仍RUNNING，`nas-readback`自07:33:32.576361Z已运行720.458秒，尚无finishedAt/pointRef。只读源码审阅确认最小路径不逐个读取payload正文，但遍历约14,470条archive pin并读取必要绑定记录；07:43:53.887–07:44:09.043Z同一worker CPU tick与syscr增长、/proc read_bytes及阶段证据数不变。SMB网络收数不一定反映在块设备read_bytes；此采样无法断言卡死或计算ETA。仅继续观察同一操作。
+
+- 2026-12-15T07:52:48.406Z真实Spug认证GET：同一FULL仍RUNNING，`nas-readback`自07:33:32.576361Z已运行1,155.830秒，仍无finishedAt/pointRef。只读采样同一worker `07:50:17.449Z–07:51:12.524Z`（55.075秒）：PID/startTicks未变、2线程、sleeping；CPU ticks +3,918、syscr +38,300、rchar +11,221,900 bytes；NAS块设备read_bytes/write_bytes均无变化，操作证据仍1,147 JSON/612,339 bytes，最新mtime及两个读回证据文件未变。此样本说明进程仍活动但没有可见阶段推进或NAS块读量，无法证明卡死或估算ETA。继续只观察同一FULL，不重提、不干预。
+
+- 2026-12-15T07:56Z后续源码命令意图：只读核正式服 PID31734 的活动 package manifest 与运行文件，确认 successor 标记标准包且 nas-readback 使用旧 `verify` 默认值；追查 `source_successor.py` 与远端安装器固定四模块 allowlist。代码修复范围将限于 successor 增加 `common/repository_native_readback.py` 精确变换、FULL显式`payload_content=False`、测试五模块精确变更；不热改/重启活动 worker，不写 NAS。
+
+- 2026-12-15T08:26:53.991Z真实Spug认证GET：同一FULL仍RUNNING。原生`nas-readback` `07:33:32.576361Z`–`08:03:55.257028Z` SUCCEEDED，1,822.681s；`archive-final-verification` `08:03:56.949658Z`–`08:20:05.990025Z` SUCCEEDED，969.040s；`capture-cleanup` `08:20:06.283561Z`–`08:24:27.814462Z` SUCCEEDED，261.531s；`archive-chain-readback` `08:24:27.818292Z` RUNNING，无finishedAt/pointRef。更新主线successor构建修复已进入TDD/回归阶段，但本次worker运行包不变。后续继续查询同一operation。
+
+- 2026-12-15：NAS回读构建缺口TDD。RED先增加 successor 实包和行为断言；用显式 runtime Python 运行时观察到旧包缺少 `payload_content` 参数并逐载荷读取（2 FAIL、1 ERROR，符合预期）。GREEN修改 `ops/backup_engine/source_successor.py` 与安装器精确 allowlist/模块变换，新增 `scripts/tests/test_engine_successor.py` 实包行为用例；安装器/reader/测试均py_compile PASS。5项目标回归PASS（6.711s）；完整 `scripts.tests.test_engine_successor` 16项，15 PASS、1 Linux POSIX专用用例在Windows SKIP（12.788s）。另尝试已有 pytest 性能测试因该运行时未安装pytest而无法导入；本任务的实封包行为用例覆盖同一“不读普通payload、仍读绑定记录”合同。
+
+- 用户续令：继续修复并跑完备份/恢复六步；移除 D 盘/worktree 前置条件，明确要求直接在 int_main 修改且不使用 worktree。实际执行目录核对为 C:\Users\D01021\Documents\ChatGPT\Maintance、分支 int_main；未创建或使用 worktree。
+- FULL 最终状态与 point 只读核对：真实 Spug 认证查询、原生 result.json pointPin SHA/长度复核、真实 /selections safe 来源页面目录；结果与耗时写入 execution-log.md。只读目录命令曾选旧 fast application 并得到 BRIDGE_NETWORK_UNREACHABLE，随后切换到用户确认的 safe 来源，未提交任务。
+- successor builder predecessor 合同：RED 将 wrapper 临时置为当前提交版本，仅跑定向测试，预期缺失解析 helper 的断言失败，随后 finally 恢复原工作文件；GREEN 跑 scripts.tests.test_engine_successor.EngineSuccessorTests.test_successor_builder_uses_installer_expected_predecessor (1/1)、scripts.tests.test_engine_successor (17项/16 PASS/1 POSIX 条件跳过)、scripts.tests.test_engine_successor_worker_guard (3/3)、Node --check、Python py_compile，均 PASS。
+
+- 2026-12-15：implementation commit fec4959918969086614965958a6b46e4648b34d4 已 push 到 origin/int_main；git ls-remote 读回一致。用户要求直接 int_main，所以由已提交 int_main 源码直接构建，未用 worktree。
+- 构建：node doc/tasks/20261213-prod-backup-restore/execute_engine_rows_successor_remote.cjs --build；输出 822062 bytes，SHA256 84663cf57654dbf60ccdcfa03e1c6e1895ea247cbb7efa504b8600aab550ae86，4.3673058s。
+- 远端只读验包：node doc/tasks/20261213-prod-backup-restore/execute_engine_rows_successor_remote.cjs；2.8951125s，PASS，147成员、五模块变化、活动 predecessor/owner/capture/control pins准确；没有安装或重启。
+
+- 高风险 prepare 前经验门禁 GREEN: experience-preflight -> PASS，证据与目标边界记于 execution-log.md。计划从主仓 int_main 使用 node doc/tasks/20261213-prod-backup-restore/restore-ui.cjs prepare --point smallapp-b5105098526042b38e8992bb6fb6cd1c --operation-id prepare-622f1cb0-50af-4999-b4e5-11e5435b3438；会通过真实 Spug UI 确认源 .57/safe、目标 .59、fresh 模式及 FULL point，只提交一次。该命令尚未执行，等待最后一次锁与活动操作复核。
+
+- 2026-12-15 安装器 worker guard 修复：命令意图为用定向测试复现安装器 python -c argv 自身含 source root 被判为 worker，再精确豁免 control PID 与安装器 os.getpid()，保留其余 root argv/cwd 阻断。RED `python -X utf8 -m unittest scripts.tests.test_engine_successor_worker_guard` -> FAIL，旧合同 6 个 TypeError；GREEN 同命令 -> 3/3 PASS（0.017s）。没有执行服务器命令、提交或推送。
+
+- source successor 安装前 GREEN: experience-preflight -> PASS：09:26:56.431849Z source PID2026/active predecessor与validate一致，worker=0、source lock holder=0、restore reservation不存在；09:31:50.527Z真实Spug历史HTTP200/353、未闭合操作0，prepare历史HTTP200/21、活动0。持久 DISPATCHING 行均有 history ID 或明确 dispatchError，不作为活动 worker。
+- 安装意图：从 int_main 已推送提交构建并远端验包通过的 immutable package，运行 node doc/tasks/20261213-prod-backup-restore/execute_engine_rows_successor_remote.cjs --install。该事务会持 source lock 并再次核 worker/配置，需在它成功后验证新 PID、package/module hashes、selections HTTP200。
+
+- 2026-12-15T09:33:38.788Z source successor --install 尝试意图和结果：远端安装器返回 ENGINE_SUCCESSOR_ACTIVE_SOURCE_WORKER，耗时2,312.4473ms；事务在新engine/config/drop-in创建前拒绝。随后的09:36:32.338708Z SSH只读核对证明无worker/锁/reservation，旧服务PID/package/config保持，定位为installer python -c 自身命令行被旧predicate命中。没有重启或服务器状态变化。
+- 安装器 worker gate 热修 RED/GREEN：扩展测试验证精确installer PID豁免、其他同 argv PID仍阻断；旧实现 TypeError RED，更新后worker guard 3/3 PASS、完整successor suite 17项/16 PASS/1条件跳过、py_compile及Node syntax PASS。尚未提交/推送或重试服务器安装。

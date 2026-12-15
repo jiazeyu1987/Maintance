@@ -41,8 +41,15 @@
 - Evidence：execution-log.md、UI/原生回执、包与运行文件 SHA、精确客户端计时及脱敏验收摘要。
 
 ## Current Status
-in_progress。上一 FULL `smallapp-d184025cf5154f849ef325f7c1672fd4` 因10M行预算失败，source-capture 5193.555396s；source-restoration=true。50M行预算/查询退避（45bbee0）、capture pin修复（de0eefd1/475f7124）、活动worker门禁修复（626c2d92）及预检证据（f9b5cc07）已直接在`int_main`提交推送。2026-12-15 04:43:51Z–04:44:11Z已PASS安装捕获owner与程序策略pin对齐的新配置代次，PID2026，50M行配置，业务容器/保护挂载不变。修复后真实UI FULL `smallapp-b5105098526042b38e8992bb6fb6cd1c`于04:45:47Z提交并由Spug HTTP202接受；`archive-admission` 0.745s通过，request capture配置确认dataMaxRows=50M。`source-capture` 04:46:14.411154Z–06:58:47.736636Z成功，7,953.326秒；其中MySQL gzip 7.867GB，MinIO重启后短暂health unavailable但06:56:19Z恢复，数据库flags及两个writer随后恢复，sourceRestoration=true/errors=[]。`capture-validation` 127.503秒通过；NAS上传于07:00:55.248796Z开始，截至07:01:49Z仍运行。行级`dataSeconds=7200`并非本FULL总期限；本路径最外层`workSeconds=43200`。操作尚未返回NAS上传后的完整备份引用；`.59`fresh target、增量与恢复六步仍待执行。用户明确要求去除D盘迁移前置条件、不使用worktree，直接在`int_main`修改。
+in_progress。FULL smallapp-b5105098526042b38e8992bb6fb6cd1c 已以 9/9 阶段 SUCCEEDED 完成，耗时 14,084.551024s，point Pin 已独立核实且在 .57/safe UI 可选。回读优化与前驱合同修复提交 fec49599 已推送，候选远端 validate-only PASS。首次 source 引擎安装在写入前被 worker 门禁误判自身阻止；已定位为安装检查进程 argv 含 source root，并在 int_main 扩展 guard 精确豁免 os.getpid() 安装 PID、继续阻断所有其它同源 PID；worker guard 3/3、完整 successor suite 17项（16 PASS/1 POSIX 条件跳过）PASS。安装器门禁热修尚待提交推送并重建、validate-only及安装。59空目标准备前置已PASS，但仍未提交prepare；准备完成前不启动FULL restore。
 
+### 2026-12-15 NAS 回读重复载荷读取缺口 BDD
+
+- Given 正式 FULL 使用冻结标准包构建的 successor，When successor 发布 NAS 归档并进入 `nas-readback`，Then FULL 专用调用传 `payload_content=False`，跳过普通 payload 文件逐个读取/摘要和前后整树扫描；仍读取并绑定必要的捕获输入、语义引用、manifest 与 payload tree，并保持独立 SMB 连接。
+- Given `SmbReadback.verify()` 被其他入口按默认参数调用，When 进行归档回读，Then 默认 `payload_content=True` 继续执行完整内容读回。
+- Given NAS 最小回读后开始真实恢复，When 从 FULL 点恢复并验收数据库、附件和登录页面，Then 以真实恢复与业务验收验证载荷；NAS 最小回读记录仍明确标记 payload 内容未验证。
+- 设计约束检查：是否引入 fallback/降级/吞异常：否。是否从根因和长期维护角度解决：是，修复 successor 构建和安装器的精确文件合同。是否存在临时补丁或绕过：否；FULL NAS 回读范围明确复用当前 `int_main` 最小路径，恢复验收仍实际消费归档数据。
+- RED/GREEN/REGRESSION 证据写入 `execution-log.md`；successor 包测试、远端安装器 allowlist/精确变换测试均覆盖新增回读文件。当前运行中的 FULL 保持其封存包和代码不变。
 ### 2026-12-14 行数上限失败诊断 BDD
 
 - Given 正式 FULL 实际数据核验已超过当前 10,000,000 行上限且输入/输出均在 16 GiB 内容预算和磁盘预算内，When 通过真实封包执行全库表级数据快照，Then 应完整核验所有行并受明确上限约束；超限、超时、磁盘不足或 owner变化仍须拒绝并恢复来源。
@@ -60,3 +67,15 @@ in_progress。上一 FULL `smallapp-d184025cf5154f849ef325f7c1672fd4` 因10M行�
 - Given 冻结标准包仍以 10,000,000 行、短 metadata query timeout 和 0.25 秒 capture 查询间隔运行，When 用 `int_main` 版本构建来源标准包并做真实 Linux 子进程回归，Then 数据行核验上限为 50,000,000，单表查询受包围的数据观察 deadline 限制，捕获查询以指数退避间隔查询同一 operation，且 NAS、字节/节点上限、owner/父链身份校验保持。
 - RED：离线 Python 3.12 `scripts/tests/test_capture_data_deadline.py` 8 项中 2 失败、2 错误：行预算拒绝 20M；表流在 1 秒时被 `FORMAL_CAPTURE_PIPE_DEADLINE` 中止；标准包仍有 0.25 秒轮询；标准包数据模块缺 deadline 修复。其余 4 项通过。`test_engine_successor.py` 12/12 PASS，证明候选目前未覆盖轮询代码路径。
 - 设计：永久修复源模块并让 `standard_fixes.apply()` 精确改写冻结行预算及标准包轮询间隔；运行 successor 只做冻结前驱上的四模块精确改动。恢复数据、capture配置和迁移账本行上限均 50M；候选其余143成员逐 SHA 不变，只有 data evidence、capture support、migration ledger、repository poll 四模块允许变化。
+
+### 2026-12-15 successor 构建前驱 pin 收敛 BDD
+
+- Given successor builder 与远端安装器来自同一已提交 int_main 版本，When builder 生成候选包，Then manifest.predecessorPackageSha256 必须读取该提交安装器的 EXPECTED_OLD_PACKAGE，并与安装器验包使用同一个值。
+- Given 安装器缺少、重复或格式错误的 EXPECTED_OLD_PACKAGE，When builder 解析构建合同，Then 在调用容器构建前 fail fast。
+- 设计约束检查：是否引入 fallback/降级/吞异常：否。是否从根因和长期维护角度解决：是，避免 builder 和 installer 各自维护 predecessor 常量。是否存在临时补丁或绕过：否。
+
+### 2026-12-15 安装器活动 worker 门禁 BDD
+
+- Given 来源 control 服务进程、安装器检查进程和可能仍在运行的采集 worker 都位于同一个 source root，When successor 安装器检查进程，Then 只允许精确 control PID 与 `os.getpid()` 返回的安装器 PID，其余命令行包含 source root 或 cwd 位于 source root 的进程都必须阻止安装。
+- Given 来源无关的进程，When 安装器执行进程门禁，Then 不阻止该进程且不改变其状态。
+- 设计约束检查：是否引入 fallback/降级/吞异常：否。是否从根因和长期维护角度解决：是，只豁免两个精确身份 PID，其他 source root 进程仍统一阻断。是否存在临时补丁或绕过：否。

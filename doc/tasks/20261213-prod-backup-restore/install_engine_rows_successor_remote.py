@@ -177,13 +177,14 @@ def active_config():
 def assert_active_unchanged(expected):
  need(run(['systemctl','is-active',UNIT]).strip()==b'active','SERVICE_NOT_ACTIVE')
  need(active_config()==expected,'ACTIVE_GENERATION_CHANGED')
-def is_source_worker_process(pid,control_pid,command,cwd):
- if pid==control_pid:return False
+def is_source_worker_process(pid,control_pid,installer_pid,command,cwd):
+ if pid==control_pid or pid==installer_pid:return False
  return str(ROOT).encode() in command or cwd==ROOT.resolve()
-def assert_no_source_workers(processes,control_pid):
+def assert_no_source_workers(processes,control_pid,installer_pid):
  for pid,command,cwd in processes:
-  if is_source_worker_process(pid,control_pid,command,cwd):need(False,'ACTIVE_SOURCE_WORKER')
+  if is_source_worker_process(pid,control_pid,installer_pid,command,cwd):need(False,'ACTIVE_SOURCE_WORKER')
 def no_workers(control_pid):
+ installer_pid=os.getpid()
  processes=[]
  for p in pathlib.Path('/proc').iterdir():
   if not p.name.isdecimal():continue
@@ -193,7 +194,7 @@ def no_workers(control_pid):
    cwd=(p/'cwd').resolve()
    processes.append((pid,cmd,cwd))
   except FileNotFoundError:pass
- assert_no_source_workers(processes,control_pid)
+ assert_no_source_workers(processes,control_pid,installer_pid)
  reservation=pathlib.Path('/var/lib/spug-restore-resources/active.json')
  need(not reservation.exists(),'ACTIVE_RESTORE_RESERVATION')
 def wait_listener(port,seconds=30):
