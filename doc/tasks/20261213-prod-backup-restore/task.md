@@ -41,7 +41,7 @@
 - Evidence：execution-log.md、UI/原生回执、包与运行文件 SHA、精确客户端计时及脱敏验收摘要。
 
 ## Current Status
-in_progress。上一 FULL `smallapp-d184025cf5154f849ef325f7c1672fd4` 因10M行预算失败，source-capture 5193.555396s；source-restoration=true。已直接在 `int_main` 提交并推送数据行预算/查询退避修复，活动 engine PID 13895 的147成员包已核验；捕获50M且 owner/source program policy capture pin已发现和修复的接线不一致。最新真实UI FULL `smallapp-bbb32960eaf2456d8337a1fcda8fd70a` 因 `PROGRAM_CAPTURE_BASE_CHANGED` 在捕获开始前失败并保留；尚待将活动新配置pin原子安装并重跑。前一 FULL、该次失败及所有服务/共享盘证据保留。用户明确要求去除 D 盘迁移前置条件、不使用 worktree，直接在 `int_main` 修改。`.59`尚无 fresh target ref，FULL/增量与恢复六步未完成。
+in_progress。上一 FULL `smallapp-d184025cf5154f849ef325f7c1672fd4` 因10M行预算失败，source-capture 5193.555396s；source-restoration=true。已直接在 `int_main` 提交并推送行预算/查询退避修复（45bbee0）、capture pin修复（de0eefd1/475f7124）和活动worker门禁修复（626c2d92）。活动engine PID 13895的147成员包SHA `e2dda8cf…`、50M行配置、source selections HTTP200及业务容器/保护挂载身份均通过最新只读预检；现可继续安装捕获owner与程序策略pin一致的新配置代次。真实UI FULL `smallapp-bbb32960eaf2456d8337a1fcda8fd70a` 的 `PROGRAM_CAPTURE_BASE_CHANGED` 失败发生在捕获开始前并保留；修复后FULL尚未重跑。用户明确要求去除D盘迁移前置条件、不使用worktree，直接在`int_main`修改。`.59`尚无本轮fresh target ref，增量及完整恢复六步未完成。
 
 ### 2026-12-14 行数上限失败诊断 BDD
 
