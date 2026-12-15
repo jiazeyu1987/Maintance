@@ -91,13 +91,17 @@ def active():
     return pid,argv,env,control_pin,control,owner_pin,owner,policy_pin,capture,engine
 
 
+def worker_guard(command,cwd):
+    if str(ROOT).encode() in command or cwd==ROOT.resolve():
+        need(b'control_entry.py' in command,'ACTIVE_SOURCE_WORKER')
+
+
 def no_workers(pid):
     for entry in pathlib.Path('/proc').iterdir():
         if not entry.name.isdecimal() or int(entry.name)==pid:continue
         try:
             command=(entry/'cmdline').read_bytes();cwd=(entry/'cwd').resolve()
-            if str(ROOT).encode() in command or cwd==ROOT.resolve():
-                need(b'control_entry.py' not in command,'ACTIVE_SOURCE_WORKER')
+            worker_guard(command,cwd)
         except FileNotFoundError:pass
     need(not pathlib.Path('/var/lib/spug-restore-resources/active.json').exists(),
          'ACTIVE_RESTORE_RESERVATION')

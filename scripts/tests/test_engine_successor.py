@@ -173,6 +173,18 @@ with tempfile.TemporaryDirectory() as d:
         self.assertEqual(new_control['otherPolicy'],control['otherPolicy'])
         self.assertEqual((control,owner,capture),original)
 
+    def test_capture_pin_repair_worker_guard_matches_installer_contract(self):
+        source=(ROOT/'doc/tasks/20261213-prod-backup-restore/repair_program_capture_pin_remote.py').read_text(encoding='utf-8')
+        prefix=source.split('def no_workers(',1)[0]
+        namespace={}
+        exec(compile(prefix,'repair_program_capture_pin_remote.py','exec'),namespace)
+        guard=namespace['worker_guard']
+        root=namespace['ROOT'].resolve()
+        with self.assertRaisesRegex(ValueError,'ACTIVE_SOURCE_WORKER'):
+            guard(b'python /var/lib/docker/intruoyi-data/spug-intruoyi-57-safe-20261024-v1/worker.py',root)
+        guard(b'python /var/lib/docker/intruoyi-data/spug-intruoyi-57-safe-20261024-v1/control_entry.py serve',root)
+        guard(b'python /opt/unrelated/task.py',Path('/opt/unrelated').resolve())
+
     def test_remote_successor_content_must_be_exact_row_limit_patch_on_live_package(self):
         source=(ROOT/'doc/tasks/20261213-prod-backup-restore/install_engine_rows_successor_remote.py').read_text(encoding='utf-8')
         prefix=source.split('encoded=sys.stdin.buffer.readline(',1)[0]

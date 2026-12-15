@@ -211,3 +211,10 @@
 - 计时驱动实现期间误用一个用于参数格式探查的 `query` 命令，导致脚本启动浏览器并对 Spug 发送一次已认证 GET：本机 Spug 返回 HTTP 409 `ORIGINAL_OPERATION_NOT_LOCALLY_RECORDED`，未调用 prepare/restore POST、未创建任务。仅删除该次误生成的本地查询快照；该只读网络调用已如实记录。后续验证仅运行 `node --check`，不再执行 CLI。
 - 用法：`node doc/tasks/20261213-prod-backup-restore/restore-ui.cjs prepare --point <本轮FULL引用> --operation-id prepare-<uuid>`；`restore --point <本轮恢复点引用> --target-config-ref <READY返回的spug-empty59引用> --operation-id smallapp-<32位uuid>`；`query --kind prepare|restore --operation-id <原编号>`。写操作先独占创建操作收据，再点击一次；结果未知时按原编号 query，不重提。每次结果保存在 `C:/SpugHandoff/release/sixstep-timed-20261215`；恢复的原生分步时间以 query 返回的 progress 为准。
 - `node --check doc/tasks/20261213-prod-backup-restore/restore-ui.cjs` -> PASS；本次不运行浏览器或CLI，不连接环境，不做 Git 操作。
+
+### 2026-12-15 配置修复事务活动进程门禁
+- BDD：Given 来源控制服务运行期间存在进程 cwd/命令行属于该来源目录，When 配置修复事务检查活动任务，Then 与现有来源安装事务保持相同合同：来源 worker 必须阻断，控制服务与无关进程不误判为 worker。
+- RED：为配置修复远端脚本增加 `test_capture_pin_repair_worker_guard_matches_installer_contract`，离线运行时因脚本缺少 `worker_guard` 而失败；只读同行脚本确认活动 worker guard 应与 `install_engine_rows_successor_remote.py` 一致。
+- 远端配置事务最近一次只读准入 `2026-12-15T04:30:36.472Z`–`04:30:46.017Z`（9.5446946s）PASS，正式控制 PID 13895、147成员SHA、selections HTTP 200、无 worker/锁冲突、249业务容器及6个保护挂载；此证据证明当时现场为空闲，不证明当前缺陷门禁可识别活动 worker，因此尚未执行安装。
+- RED：新增 `test_capture_pin_repair_worker_guard_matches_installer_contract` 首次运行 `test_engine_successor.py` 14项时因待测 `worker_guard` 不存在而 ERROR (14.881s)，复现遗漏门禁。
+- GREEN：按既有来源安装器同一合同提取 `worker_guard`；来源目录中无 `control_entry.py` 的进程阻断，控制服务和无关目录进程通过。离线 Linux Python 3.12 `test_engine_successor.py` 14/14 PASS (14.670s)，`test_capture_data_deadline.py` 8/8 PASS (3.837s)。此前一次测试重跑因测试前缀切分漏掉新函数而 ERROR；改为在 `def no_workers` 前截取定义后全绿。当前只提交本地修复，需推送后重新跑服务器 validate-only；未执行远端安装或FULL。
