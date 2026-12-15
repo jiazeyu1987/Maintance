@@ -9,27 +9,41 @@ import argparse,base64,copy,datetime,errno,fcntl,hashlib,io,json,os,pathlib,re,s
 ROOT=pathlib.Path('/var/lib/docker/intruoyi-data/spug-intruoyi-57-safe-20261024-v1')
 UNIT='spug-intruoyi-source-57-20261105.service'
 SOURCE='intruoyi-57-safe-20261024-v1'
-OLD_ENGINE=ROOT/'engine-convergence-successor-6de8e86'
+OLD_ENGINE=ROOT/'engine-convergence-successor-944d245'
 LOCK=pathlib.Path('/var/lib/docker/intruoyi-data/prod-spug-backup-20261019/source-locks/source.lock')
-EXPECTED_OLD_PACKAGE='e643d1a32afa96759e3c1d5a6a1612cecf892729da672c0b703165f022b7e1ed'
-EXPECTED_OLD_CONFIG='47d868f533d7db9d8434e57e2c2926ce1125cffb8ea4f39bda4abbd0e0edc7fe'
-EXPECTED_OLD_OWNER='5af8b71694965d830465b58a12b581bbcb7d4a2cbcaecc7939c25e5bffccfd07'
-EXPECTED_OLD_CAPTURE='dfe01a035725a0f5055a29a4676bbc002e7c3b7cc0f81ede6cfb0ae496a3eecd'
+EXPECTED_OLD_PACKAGE='e2dda8cf315b58cd93b3b9a505c2ea8c993d1c2c2780de46e163b36cad4369e3'
+EXPECTED_OLD_CONFIG='26e7987b6267331df44141ea436f9d52f797f1a34adacf3e6e25f410dc38f6db'
+EXPECTED_OLD_OWNER='d1fe0ef95bbe2607c730f3f7f75a11a460875bbdfa371436837ef57df0a20d83'
+EXPECTED_OLD_CAPTURE='202b102d7d6fc42efb21c50d92b095f5de28a794a7a9a57a0237124bfebd0d62'
 EXPECTED_NEW_COMMIT=None
 MODULES=tuple(sorted(('formal/formal_data_evidence.py','formal/minimal_capture_support.py',
- 'formal/formal_source_migration_ledger.py','common/repository_minimal.py')))
+ 'formal/formal_source_migration_ledger.py','common/repository_minimal.py',
+ 'common/repository_native_readback.py')))
+DELTA_MODULES=tuple(sorted(('common/repository_minimal.py','common/repository_native_readback.py')))
 MODULE_TRANSFORMS={
- 'formal/formal_data_evidence.py':(
-  (b"0<value['max_rows']<=10000000 and",b"0<value['max_rows']<=50000000 and"),
-  (b"max_rows<=10000000 and max_nodes<=100000000",b"max_rows<=50000000 and max_nodes<=100000000"),
-  (b"type(max_rows) is int and 0<max_rows<=10000000 and",b"type(max_rows) is int and 0<max_rows<=50000000 and")),
- 'formal/minimal_capture_support.py':(
-  (b"'dataMaxRows': (1, 10000000),",b"'dataMaxRows': (1, 50000000),"),),
- 'formal/formal_source_migration_ledger.py':(
-  (b'0 < max_rows <= 10000000',b'0 < max_rows <= 50000000'),),
  'common/repository_minimal.py':(
-  (b'            time.sleep(min(0.25, max(0, deadline.end - time.monotonic())))\n',
-   b'            time.sleep(min(30.0, 2.0 ** min(query, 4), max(0, deadline.end - time.monotonic())))\n'),)}
+  (b'connection_id, originals = reader.verify(str(target), tree, material)\n',
+   b'connection_id, originals = reader.verify(str(target), tree, material, payload_content=False)\n'),),
+ 'common/repository_native_readback.py':(
+  (b'def verify(self, archive, expected, material=None):',
+   b'def verify(self, archive, expected, material=None, *, payload_content=True):'),
+  (b"        before = self.tree(str(archive))\n        require(set(before) == set(expected), 'REPOSITORY_INDEPENDENT_PAYLOAD_SET_MISMATCH')\n",
+   b"        before = self.tree(str(archive)) if payload_content else None\n"
+   b"        if payload_content:\n"
+   b"            require(set(before) == set(expected), 'REPOSITORY_INDEPENDENT_PAYLOAD_SET_MISMATCH')\n"),
+  (b"            if marker == 'directory':\n                require(before[name] == marker, 'REPOSITORY_SMB_TYPE_CHANGED')\n                continue\n",
+   b"            if marker == 'directory':\n"
+   b"                if payload_content:\n"
+   b"                    require(before[name] == marker, 'REPOSITORY_SMB_TYPE_CHANGED')\n"
+   b"                continue\n"),
+  (b"            reference, copy = self.read(str(target), expected_pin, retain=keep)\n",
+   b"            if payload_content or keep:\n"
+   b"                reference, copy = self.read(str(target), expected_pin, retain=keep)\n"
+   b"            else:\n"
+   b"                reference, copy = expected_pin, None\n"),
+  (b"        require(self.tree(str(archive)) == before, 'REPOSITORY_SMB_TREE_CHANGED')\n",
+   b"        if payload_content:\n"
+   b"            require(self.tree(str(archive)) == before, 'REPOSITORY_SMB_TREE_CHANGED')\n"))}
 
 def need(ok,code):
  if not ok:raise ValueError('ENGINE_SUCCESSOR_'+code)
@@ -109,7 +123,7 @@ def verify_successor_contents(old_files,new_files):
  need(set(old_files)==set(new_files),'PREDECESSOR_FILE_SET_CHANGED')
  need(len(old_files)==147,'PREDECESSOR_FILE_COUNT')
  for name,old_data in old_files.items():
-  if name not in MODULES:
+  if name not in DELTA_MODULES:
    need(new_files[name]==old_data,'UNRELATED_FILE_CHANGED')
    continue
   expected=old_data
@@ -149,7 +163,9 @@ def active_config():
  capture=json.loads(capture_raw)
  need(capture.get('schemaVersion')=='minimal-source-capture-config/v1' and
   capture.get('sourceConfigRef')==SOURCE and type(capture.get('limits')) is dict and
-  capture['limits'].get('dataMaxRows')==10000000,'SOURCE_CAPTURE_SCHEMA_CHANGED')
+  capture['limits'].get('dataMaxRows')==50000000,'SOURCE_CAPTURE_SCHEMA_CHANGED')
+ policy=cfg.get('sourceProgramPolicies',{}).get(SOURCE,{}).get('captureConfigurationPins',{}).get(SOURCE)
+ need(policy==capture_pin,'SOURCE_CAPTURE_POLICY_CHANGED')
  oldm=pathlib.Path(OLD_ENGINE/'package.json').read_bytes();old=json.loads(oldm)
  need(old.get('packageSha256')==EXPECTED_OLD_PACKAGE and len(old.get('files',{}))==147,'PREDECESSOR_CHANGED')
  need(digest(canonical(old['files']))==EXPECTED_OLD_PACKAGE,'PREDECESSOR_MANIFEST')
@@ -161,14 +177,23 @@ def active_config():
 def assert_active_unchanged(expected):
  need(run(['systemctl','is-active',UNIT]).strip()==b'active','SERVICE_NOT_ACTIVE')
  need(active_config()==expected,'ACTIVE_GENERATION_CHANGED')
+def is_source_worker_process(pid,control_pid,command,cwd):
+ if pid==control_pid:return False
+ return str(ROOT).encode() in command or cwd==ROOT.resolve()
+def assert_no_source_workers(processes,control_pid):
+ for pid,command,cwd in processes:
+  if is_source_worker_process(pid,control_pid,command,cwd):need(False,'ACTIVE_SOURCE_WORKER')
 def no_workers(control_pid):
+ processes=[]
  for p in pathlib.Path('/proc').iterdir():
-  if not p.name.isdecimal() or int(p.name)==control_pid:continue
+  if not p.name.isdecimal():continue
   try:
+   pid=int(p.name)
    cmd=(p/'cmdline').read_bytes()
    cwd=(p/'cwd').resolve()
-   if str(ROOT).encode() in cmd or cwd==ROOT.resolve():need(b'control_entry.py' in cmd,'ACTIVE_SOURCE_WORKER')
+   processes.append((pid,cmd,cwd))
   except FileNotFoundError:pass
+ assert_no_source_workers(processes,control_pid)
  reservation=pathlib.Path('/var/lib/spug-restore-resources/active.json')
  need(not reservation.exists(),'ACTIVE_RESTORE_RESERVATION')
 def wait_listener(port,seconds=30):
@@ -234,7 +259,7 @@ need(not DROPIN.exists(),'SUCCESSOR_DROPIN_EXISTS')
 need(run(['systemctl','is-active',UNIT]).strip()==b'active','SERVICE_NOT_ACTIVE')
 old_selections=request_selections(cfg)
 before=runtime_snapshot();fstab=pin('/etc/fstab',pathlib.Path('/etc/fstab').read_bytes());mounts=protected_mounts()
-need(all(digest(new_files[name])!=oldmanifest['files'][name] for name in MODULES),'NO_SEMANTIC_CHANGE')
+need(all(digest(new_files[name])!=oldmanifest['files'][name] for name in DELTA_MODULES),'NO_SEMANTIC_CHANGE')
 directories={str(x) for n in new_files for x in pathlib.PurePosixPath(n).parents if str(x)!='.'}
 new_owner=move(owner,str(OLD_ENGINE),str(NEW_ENGINE),new_files,directories)
 new_capture=copy.deepcopy(capture)
@@ -309,7 +334,7 @@ try:
  receipt=dict(schemaVersion='SourceEngineSuccessorInstall/v1',status='PASS',observedAt=datetime.datetime.now(datetime.timezone.utc).isoformat(),
   predecessorEngine=str(OLD_ENGINE),predecessorPackageSha256=EXPECTED_OLD_PACKAGE,predecessorPid=pid,newEngine=str(NEW_ENGINE),newPid=newpid,
   packageSha256=digest(raw),fileManifestSha256=new_manifest['packageSha256'],fileCount=len(new_manifest['files']),
-  fixedModuleSha256s={name:new_manifest['files'][name] for name in MODULES},
+  fixedModuleSha256s={name:new_manifest['files'][name] for name in DELTA_MODULES},
   controlPin=new_control_pin,ownerPin=new_owner_pin,predecessorCapturePin=old_capture_pin,
   capturePin=new_capture_pin,dataMaxRows=new_capture['limits']['dataMaxRows'],dropinPin=pin(DROPIN,content),
   sourceSelectionsHttp=200,allBusinessContainersUnchanged=True,protectedMountsUnchanged=True)

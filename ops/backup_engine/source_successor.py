@@ -19,7 +19,8 @@ DATA_MODULE='formal/formal_data_evidence.py'
 CAPTURE_MODULE='formal/minimal_capture_support.py'
 LEDGER_MODULE='formal/formal_source_migration_ledger.py'
 POLL_MODULE='common/repository_minimal.py'
-MODULES=tuple(sorted((DATA_MODULE,CAPTURE_MODULE,LEDGER_MODULE,POLL_MODULE)))
+READBACK_MODULE='common/repository_native_readback.py'
+MODULES=tuple(sorted((DATA_MODULE,CAPTURE_MODULE,LEDGER_MODULE,POLL_MODULE,READBACK_MODULE)))
 MODULE_SHA='af143e1704e6bb56a49dd03648bf2c39fae0ae14528c5b19fc62eca3531d87a2'
 
 
@@ -30,6 +31,11 @@ def need(ok,code):
 def digest(raw):return hashlib.sha256(raw).hexdigest()
 def canonical(value):return json.dumps(value,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode('utf8')
 def pin(path,raw):return dict(path=str(path),bytes=len(raw),sha256=digest(raw))
+
+
+def replace_once(source,before,after,code):
+    need(source.count(before)==1,code)
+    return source.replace(before,after)
 
 
 def read_package(raw):
@@ -101,6 +107,42 @@ def build(raw,commit,*,predecessor_package_sha256=None):
     need(poll_source.count(old)==1,'CAPTURE_QUERY_POLL_CONTEXT')
     files[POLL_MODULE]=poll_source.replace(old,new)
     compile(files[POLL_MODULE],POLL_MODULE,'exec')
+    call=b'connection_id, originals = reader.verify(str(target), tree, material)\n'
+    files[POLL_MODULE]=replace_once(files[POLL_MODULE],call,
+        b'connection_id, originals = reader.verify(str(target), tree, material, payload_content=False)\n',
+        'MINIMAL_READBACK_CALLSITE_CONTEXT')
+    compile(files[POLL_MODULE],POLL_MODULE,'exec')
+    readback=files[READBACK_MODULE]
+    changes=(
+        (b'def verify(self, archive, expected, material=None):',
+         b'def verify(self, archive, expected, material=None, *, payload_content=True):',
+         'READBACK_SIGNATURE_CONTEXT'),
+        (b"        before = self.tree(str(archive))\n        require(set(before) == set(expected), 'REPOSITORY_INDEPENDENT_PAYLOAD_SET_MISMATCH')\n",
+         b"        before = self.tree(str(archive)) if payload_content else None\n"
+         b"        if payload_content:\n"
+         b"            require(set(before) == set(expected), 'REPOSITORY_INDEPENDENT_PAYLOAD_SET_MISMATCH')\n",
+         'READBACK_INITIAL_TREE_CONTEXT'),
+        (b"            if marker == 'directory':\n                require(before[name] == marker, 'REPOSITORY_SMB_TYPE_CHANGED')\n                continue\n",
+         b"            if marker == 'directory':\n"
+         b"                if payload_content:\n"
+         b"                    require(before[name] == marker, 'REPOSITORY_SMB_TYPE_CHANGED')\n"
+         b"                continue\n",
+         'READBACK_DIRECTORY_CONTEXT'),
+        (b"            reference, copy = self.read(str(target), expected_pin, retain=keep)\n",
+         b"            if payload_content or keep:\n"
+         b"                reference, copy = self.read(str(target), expected_pin, retain=keep)\n"
+         b"            else:\n"
+         b"                reference, copy = expected_pin, None\n",
+         'READBACK_PAYLOAD_CONTEXT'),
+        (b"        require(self.tree(str(archive)) == before, 'REPOSITORY_SMB_TREE_CHANGED')\n",
+         b"        if payload_content:\n"
+         b"            require(self.tree(str(archive)) == before, 'REPOSITORY_SMB_TREE_CHANGED')\n",
+         'READBACK_FINAL_TREE_CONTEXT'),
+    )
+    for before,after,code in changes:
+        readback=replace_once(readback,before,after,code)
+    compile(readback,READBACK_MODULE,'exec')
+    files[READBACK_MODULE]=readback
     manifest.update(successorCommit=commit,predecessorPackageSha256=predecessor,
                     source='convergence-standard-data-budget-poll-successor',changedFiles=list(MODULES))
     manifest['files']={n:digest(b) for n,b in sorted(files.items())}

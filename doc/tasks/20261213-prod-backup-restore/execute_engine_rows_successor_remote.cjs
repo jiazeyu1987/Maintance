@@ -10,7 +10,15 @@ const taskPath='doc/tasks/20261213-prod-backup-restore/';
 function git(args){const r=spawnSync('git',args,{encoding:'utf8',windowsHide:true});if(r.status!==0)throw Error('GIT_IDENTITY_CHECK_FAILED');return r.stdout.trim()}
 function committed(commit,path){const r=spawnSync('git',['show',commit+':'+path],{windowsHide:true,maxBuffer:32*1024*1024});if(r.status!==0)throw Error('COMMITTED_INPUT_MISSING');return r.stdout}
 function q(s){return "'"+s.replaceAll("'","'\\''")+"'"}
+function predecessorFromInstaller(installerSource){
+ const source=Buffer.isBuffer(installerSource)?installerSource.toString('utf8'):installerSource;
+ if(typeof source!=='string')throw Error('PREDECESSOR_EXPECTATION_INVALID');
+ const matches=[...source.matchAll(/^EXPECTED_OLD_PACKAGE='([0-9a-f]{64})'$/gm)];
+ if(matches.length!==1)throw Error('PREDECESSOR_EXPECTATION_INVALID');
+ return matches[0][1];
+}
 const install=process.argv.includes('--install');
+if(require.main===module){
 try{
  const TARGET_COMMIT=git(['rev-parse','HEAD']);const short=TARGET_COMMIT.slice(0,7);
  const output='C:/SpugHandoff/release/engine-source-runtime-rows-output-'+short;
@@ -26,7 +34,7 @@ try{
   const baseline=committed(TARGET_COMMIT,'ops/backup_engine/baselines/backup-restore-standard-convergence-2e2bbc1.tgz');
   const driver="import sys,json,base64;v=json.load(sys.stdin);n={'__name__':'committed_builder'};exec(compile(base64.b64decode(v['builder']),'source_successor.py','exec'),n);sys.stdout.buffer.write(n['build'](base64.b64decode(v['baseline']),v['commit'],predecessor_package_sha256=v['predecessor']))";
   const started=new Date().toISOString(),tick=process.hrtime.bigint();
-  const built=spawnSync('docker',['run','--rm','--network','none','-i','python:3.12-bookworm','python','-B','-c',driver],{windowsHide:true,timeout:120000,maxBuffer:32*1024*1024,input:JSON.stringify({builder:builder.toString('base64'),baseline:baseline.toString('base64'),commit:TARGET_COMMIT,predecessor:'e643d1a32afa96759e3c1d5a6a1612cecf892729da672c0b703165f022b7e1ed'})});
+  const built=spawnSync('docker',['run','--rm','--network','none','-i','python:3.12-bookworm','python','-B','-c',driver],{windowsHide:true,timeout:120000,maxBuffer:32*1024*1024,input:JSON.stringify({builder:builder.toString('base64'),baseline:baseline.toString('base64'),commit:TARGET_COMMIT,predecessor:predecessorFromInstaller(source)})});
   if(built.status!==0||!built.stdout.length)throw Error('COMMITTED_PACKAGE_BUILD_FAILED');
   fs.mkdirSync(output,{recursive:true});fs.writeFileSync(CANDIDATE,built.stdout,{flag:'wx'});
   const record={status:'PASS',commit:TARGET_COMMIT,packageSha256:crypto.createHash('sha256').update(built.stdout).digest('hex'),packageBytes:built.stdout.length,startedAt:started,finishedAt:new Date().toISOString(),elapsedMs:Number(process.hrtime.bigint()-tick)/1e6};
@@ -55,3 +63,5 @@ try{
  child.stdin.end(Buffer.from(raw.toString('base64')+'\n','ascii'));
  }
 }catch(e){console.error(/^[A-Z0-9_]+$/.test(e.message)?e.message:'INSTALL_WRAPPER_PREFLIGHT_FAILED');process.exitCode=1}
+}
+module.exports={predecessorFromInstaller};
