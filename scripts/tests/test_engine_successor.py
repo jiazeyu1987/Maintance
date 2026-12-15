@@ -113,10 +113,11 @@ with tempfile.TemporaryDirectory() as d:
             'limits':{'dataMaxRows':10000000,'dataMaxNodes':100000000,
                 'dataMaxBytes':16*1024**3,'dataSeconds':7200}}
         control={'sourceConfigurations':{'source':pin('/config/owner.json',self.api.canonical(owner))},
+            'sourceProgramPolicies':{'source':{'captureConfigurationPins':{'source':pin('/physical/config',self.api.canonical(capture))},'retained':True}},
             'environment':{'PYTHONPATH':old+'/control:'+old+'/common:'+old+'/formal:/external'},
             'programPins':{'repository':pin(old+'/repository_entry.py',files['repository_entry.py'])},
             'restoreConfigurations':{'another':{'path':'/retained/config','bytes':1,'sha256':'b'*64}},
-            'sourceEpochPolicies':{'source':{'retained':True}},'sourceProgramPolicies':{'source':{'retained':True}}}
+            'sourceEpochPolicies':{'source':{'retained':True}}}
         original=copy.deepcopy((control,owner))
         c,o,capture_out=self.api.rebind(control,owner,source='source',old=old,new=new,
             owner_path='/config/new-owner.json',capture_path='/config/new-capture.json',
@@ -124,11 +125,14 @@ with tempfile.TemporaryDirectory() as d:
         self.assertEqual((control,owner),original)
         self.assertEqual(o['sources']['source']['configurationPath'],'/config/new-capture.json')
         self.assertEqual(capture_out['limits']['dataMaxRows'],50000000)
+        self.assertEqual(c['sourceProgramPolicies']['source']['captureConfigurationPins']['source'],
+            pin('/config/new-capture.json',self.api.canonical(capture_out)))
         self.assertEqual(capture_out['limits']['dataMaxNodes'],100000000)
         self.assertEqual(capture_out['limits']['dataMaxBytes'],16*1024**3)
         self.assertEqual(capture_out['limits']['dataSeconds'],7200)
         self.assertEqual(c['restoreConfigurations'],control['restoreConfigurations'])
         self.assertEqual(c['sourceEpochPolicies'],control['sourceEpochPolicies'])
+        self.assertTrue(c['sourceProgramPolicies']['source']['retained'])
         self.assertEqual(c['environment']['PYTHONPATH'],new+'/control:'+new+'/common:'+new+'/formal:/external')
         self.assertEqual(c['sourceConfigurations']['source'],pin('/config/new-owner.json',self.api.canonical(o)))
 
@@ -138,6 +142,7 @@ with tempfile.TemporaryDirectory() as d:
         self.assertIn("capture.get('schemaVersion')=='minimal-source-capture-config/v1'",source)
         self.assertIn("new_owner['sources'][SOURCE]['configurationPath']=str(capture_path)",source)
         self.assertIn("new_capture['limits']['dataMaxRows']=50000000",source)
+        self.assertIn("program_policy['captureConfigurationPins'][SOURCE]=pin(capture_path,canonical(new_capture))",source)
         self.assertNotIn("new_owner['dataLimits']",source)
         namespace={}
         exec(compile(source.split('encoded=sys.stdin.buffer.readline(',1)[0],'<installer>','exec'),namespace)
@@ -146,6 +151,27 @@ with tempfile.TemporaryDirectory() as d:
         self.assertEqual(namespace['NEW_ENGINE'].name,'engine-convergence-successor-aaaaaaa')
         with self.assertRaises(ValueError):namespace['configure_successor']('bad-commit')
         self.assertIn("manifest.get('changedFiles')==list(MODULES)",source)
+
+    def test_live_program_capture_pin_repair_changes_only_the_two_capture_bindings(self):
+        source=(ROOT/'doc/tasks/20261213-prod-backup-restore/repair_program_capture_pin_remote.py').read_text(encoding='utf-8')
+        namespace={}
+        exec(compile(source.split("if __name__=='__main__':main()",1)[0],'<policy-repair>','exec'),namespace)
+        namespace['SOURCE']='source'
+        capture={'schemaVersion':'minimal-source-capture-config/v1','sourceConfigRef':'source',
+            'limits':{'dataMaxRows':50000000,'dataMaxNodes':100000000}}
+        old_capture=self.api.pin('/old/capture.json',self.api.canonical(capture))
+        owner={'sources':{'source':{'configurationPath':'/old/capture.json'}},'kept':'same'}
+        control={'sourceConfigurations':{'source':self.api.pin('/old/owner.json',self.api.canonical(owner))},
+            'sourceProgramPolicies':{'source':{'captureConfigurationPins':{'source':old_capture},'kept':'same'}},
+            'otherPolicy':{'kept':'same'}}
+        original=copy.deepcopy((control,owner,capture))
+        new_control,new_owner,new_capture=namespace['derive'](control,owner,capture,'/new/capture.json','/new/owner.json')
+        expected=self.api.pin('/new/capture.json',self.api.canonical(new_capture))
+        self.assertEqual(new_owner['sources']['source']['configurationPath'],'/new/capture.json')
+        self.assertEqual(new_control['sourceProgramPolicies']['source']['captureConfigurationPins']['source'],expected)
+        self.assertEqual(new_control['sourceConfigurations']['source'],self.api.pin('/new/owner.json',self.api.canonical(new_owner)))
+        self.assertEqual(new_control['otherPolicy'],control['otherPolicy'])
+        self.assertEqual((control,owner,capture),original)
 
     def test_remote_successor_content_must_be_exact_row_limit_patch_on_live_package(self):
         source=(ROOT/'doc/tasks/20261213-prod-backup-restore/install_engine_rows_successor_remote.py').read_text(encoding='utf-8')

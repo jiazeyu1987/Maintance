@@ -159,6 +159,10 @@ def rebind(control,owner,*,source,old,new,owner_path,capture_path,capture,files,
         env['PYTHONPATH']=[move(x) for x in env['PYTHONPATH'].split(':')]
     new_control=move(input_control)
     if 'PYTHONPATH' in env:new_control['environment']['PYTHONPATH']=':'.join(env['PYTHONPATH'])
+    program_policy=new_control.get('sourceProgramPolicies',{}).get(source)
+    need(type(program_policy) is dict and type(program_policy.get('captureConfigurationPins')) is dict and
+         set(program_policy['captureConfigurationPins'])=={source},'SOURCE_PROGRAM_CAPTURE_SCOPE')
+    program_policy['captureConfigurationPins'][source]=pin(capture_path,canonical(new_capture))
     new_control['sourceConfigurations']={source:pin(owner_path,canonical(new_owner))}
     return new_control,new_owner,new_capture
 

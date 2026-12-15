@@ -255,9 +255,14 @@ for entry in cfg['environment']['PYTHONPATH'].split(':'):
  new_env_paths.append(entry)
 new_cfg['environment']['PYTHONPATH']=':'.join(new_env_paths)
 new_cfg['sourceConfigurations']={SOURCE:None} # filled after the new owner file is pinned
+program_policy=new_cfg.get('sourceProgramPolicies',{}).get(SOURCE)
+need(type(program_policy) is dict and type(program_policy.get('captureConfigurationPins')) is dict and
+ set(program_policy['captureConfigurationPins'])=={SOURCE},'SOURCE_PROGRAM_CAPTURE_SCOPE')
+program_policy['captureConfigurationPins'][SOURCE]=pin(capture_path,canonical(new_capture))
 projection=json.loads(json.dumps(new_cfg));projection['programPins']=cfg['programPins']
 projection['environment']['PYTHONPATH']=cfg['environment']['PYTHONPATH']
 projection['sourceConfigurations']=cfg['sourceConfigurations']
+projection['sourceProgramPolicies']=cfg['sourceProgramPolicies']
 need(canonical(projection)==canonical(cfg),'UNEXPECTED_CONTROL_CONFIG_CHANGE')
 owner_path=CONFIG_DIR/'repository-source.json';control_path=CONFIG_DIR/'control-source.json'
 prospective_owner_pin=pin(owner_path,canonical(new_owner))
