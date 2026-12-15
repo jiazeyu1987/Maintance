@@ -43,3 +43,5 @@
 - 本轮待实现：两份正式数据核验源码三处上限改为50M并共用 enclosing data deadline；来源 migration ledger 与恢复 capture config 接受50M；`standard_fixes.apply()` 将对应变更及0.25秒轮询改为最多30秒的指数退避；successor builder/installer 将唯一变化模块扩至3个并按活动包逐字节验证。实现后继续同容器 GREEN/回归、语法和包成员摘要检查。
 
 - 2026-12-15 实际修复运行态pin根因：真实Spug提交 FULL smallapp-bbb32960eaf2456d8337a1fcda8fd70a 返回 PROGRAM_CAPTURE_BASE_CHANGED。命令意图为只读提取失败终态与活动来源 control/owner/program/capture pins；证明owner为50M新capture而program policy仍指向旧10M pin。实现/验证意图：修改source successor ebind 与来源installer同步改program capture pin；新增固定活动engine/pins的配置代次修复事务；离线Linux Python 3.12运行 	est_engine_successor.py 13项及 	est_capture_data_deadline.py 8项。未记录私密配置内容；本条后续提交时并入本任务提交。
+
+- 2026-12-15 配置代次修复器先在本机拒绝 SCRIPT_COMMIT_MISMATCH，因为新增驱动仍未提交；没有建立SSH连接。后续命令意图：离线重跑13+8项测试，编译远端事务，node语法检查；再提交只包含本任务的pin修复/测试/事务/任务记录，随后以同一提交做真实远端只读预检，预检通过才安装配置代次。

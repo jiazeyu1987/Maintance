@@ -1,5 +1,5 @@
 """Bind the live source owner and program policy to one immutable capture config."""
-import copy,datetime,fcntl,hashlib,json,os,pathlib,socket,subprocess,time,urllib.request
+import argparse,copy,datetime,fcntl,hashlib,json,os,pathlib,socket,subprocess,time,urllib.request
 
 ROOT=pathlib.Path('/var/lib/docker/intruoyi-data/spug-intruoyi-57-safe-20261024-v1')
 UNIT='spug-intruoyi-source-57-20261105.service'
@@ -149,6 +149,14 @@ def write_new(path,raw,mode=0o600):
 
 
 def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--validate-only',action='store_true')
+    parser.add_argument('--install',action='store_true')
+    parser.add_argument('--commit')
+    args=parser.parse_args()
+    need(args.validate_only != args.install,'MODE_REQUIRED')
+    need(not args.install or (type(args.commit) is str and len(args.commit)==40 and
+         all(ch in '0123456789abcdef' for ch in args.commit)),'SOURCE_COMMIT_REQUIRED')
     lockfd=os.open(LOCK,os.O_RDWR|os.O_NOFOLLOW)
     fcntl.flock(lockfd,fcntl.LOCK_EX|fcntl.LOCK_NB)
     pid,oldargv,oldenv,oldpin,control,ownerpin,owner,policy_pin,capture,engine=active()
@@ -156,8 +164,18 @@ def main():
     old_selections=selections(control)
     before=runtime_snapshot();fstab=pin('/etc/fstab',pathlib.Path('/etc/fstab').read_bytes())
     mounts=protected_mounts()
-    commit=os.environ.get('SOURCE_COMMIT','')
-    need(len(commit)==40 and all(ch in '0123456789abcdef' for ch in commit),'SOURCE_COMMIT_REQUIRED')
+    if args.validate_only:
+        need(policy_pin['sha256']==EXPECTED_POLICY_CAPTURE and
+             owner['sources'][SOURCE]['configurationPath']!=policy_pin['path'],
+             'EXPECTED_POLICY_MISMATCH_NOT_PRESENT')
+        print(json.dumps(dict(status='VALIDATE_PASS',pid=pid,engine=str(engine),packageSha256=EXPECTED_PACKAGE,
+            controlPin=oldpin,ownerPin=ownerpin,ownerCapturePath=owner['sources'][SOURCE]['configurationPath'],
+            ownerCaptureSha256=EXPECTED_CAPTURE,programPolicyCapturePin=policy_pin,
+            dataMaxRows=capture['limits']['dataMaxRows'],sourceSelectionsHttp=200,
+            allBusinessContainers=sorted(before),protectedMountCount=len(mounts),fstabPin=fstab,
+            noWorkers=True,sourceLockHeld=True),separators=(',',':')))
+        return
+    commit=args.commit
     short=commit[:7]
     config_dir=ROOT/'configuration'/('runtime-policy-successor-'+short)
     dropin=pathlib.Path('/etc/systemd/system')/(UNIT+'.d')/('z'*34+'source-policy-successor-'+short+'.conf')
