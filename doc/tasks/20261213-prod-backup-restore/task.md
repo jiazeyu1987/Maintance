@@ -41,7 +41,7 @@
 - Evidence：execution-log.md、UI/原生回执、包与运行文件 SHA、精确客户端计时及脱敏验收摘要。
 
 ## Current Status
-in_progress。上一 FULL `smallapp-d184025cf5154f849ef325f7c1672fd4` 因10M行预算失败，source-capture 5193.555396s；source-restoration=true。50M行预算/查询退避（45bbee0）、capture pin修复（de0eefd1/475f7124）、活动worker门禁修复（626c2d92）及预检证据（f9b5cc07）已直接在`int_main`提交推送。2026-12-15 04:43:51Z–04:44:11Z已PASS安装捕获owner与程序策略pin对齐的新配置代次，PID2026，50M行配置，业务容器/保护挂载不变。修复后真实UI FULL `smallapp-b5105098526042b38e8992bb6fb6cd1c`于04:45:47Z提交并由Spug HTTP202接受；`archive-admission` 0.745s通过，`source-capture`自04:46:14.411154Z持续运行，截至05:02:34.873Z为980.462s，request配置确认dataMaxRows=50M。writer fencing成功，worker仍消耗CPU；未重现高频数万条命令。FULL尚未完成，当前只查询原操作，尚未准备`.59`新目标，增量和六步恢复未完成。用户明确要求去除D盘迁移前置条件、不使用worktree，直接在`int_main`修改。
+in_progress。上一 FULL `smallapp-d184025cf5154f849ef325f7c1672fd4` 因10M行预算失败，source-capture 5193.555396s；source-restoration=true。50M行预算/查询退避（45bbee0）、capture pin修复（de0eefd1/475f7124）、活动worker门禁修复（626c2d92）及预检证据（f9b5cc07）已直接在`int_main`提交推送。2026-12-15 04:43:51Z–04:44:11Z已PASS安装捕获owner与程序策略pin对齐的新配置代次，PID2026，50M行配置，业务容器/保护挂载不变。修复后真实UI FULL `smallapp-b5105098526042b38e8992bb6fb6cd1c`于04:45:47Z提交并由Spug HTTP202接受；`archive-admission` 0.745s通过，request capture配置确认dataMaxRows=50M。`source-capture` 04:46:14.411154Z–06:58:47.736636Z成功，7,953.326秒；其中MySQL gzip 7.867GB，MinIO重启后短暂health unavailable但06:56:19Z恢复，数据库flags及两个writer随后恢复，sourceRestoration=true/errors=[]。`capture-validation` 127.503秒通过；NAS上传于07:00:55.248796Z开始，截至07:01:49Z仍运行。行级`dataSeconds=7200`并非本FULL总期限；本路径最外层`workSeconds=43200`。操作尚未返回NAS上传后的完整备份引用；`.59`fresh target、增量与恢复六步仍待执行。用户明确要求去除D盘迁移前置条件、不使用worktree，直接在`int_main`修改。
 
 ### 2026-12-14 行数上限失败诊断 BDD
 
