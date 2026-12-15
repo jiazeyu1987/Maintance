@@ -66,8 +66,7 @@ def build(raw,commit,*,predecessor_package_sha256=None):
            b"        if data_deadline is None:\n"
            b"            seconds=self.query_seconds()\n"
            b"        else:\n"
-           b"            # A table stream is governed by the enclosing data observation\n"
-           b"            # budget, not the short metadata/query budget for schema probes.\n"
+           b"            # Table streams share the enclosing data observation budget.\n"
            b"            seconds=min(7200,data_deadline-time.monotonic())\n"
            b"            require(seconds>0,'FORMAL_DATA_DEADLINE')\n")
     need(files[DATA_MODULE].count(before)==1,'PATCH_CONTEXT')

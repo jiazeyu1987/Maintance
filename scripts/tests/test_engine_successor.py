@@ -159,12 +159,13 @@ with tempfile.TemporaryDirectory() as d:
             b"        if data_deadline is None:\n"
             b"            seconds=self.query_seconds()\n"
             b"        else:\n"
-            b"            # A table stream is governed by the enclosing data observation\n"
-            b"            # budget, not the short metadata/query budget for schema probes.\n"
+            b"            # Table streams share the enclosing data observation budget.\n"
             b"            seconds=min(7200,data_deadline-time.monotonic())\n"
             b"            require(seconds>0,'FORMAL_DATA_DEADLINE')\n")
         self.assertEqual(active['formal/formal_data_evidence.py'].count(query),1)
         active['formal/formal_data_evidence.py']=active['formal/formal_data_evidence.py'].replace(query,deadline)
+        self.assertEqual(self.api.digest(active['formal/formal_data_evidence.py']),
+            '04baaef12596c43344d20d4cbdf34c420fab9cf1c496f0ea2f2184ab5b54069e')
         candidate=self.api.read_package(self.api.build(self.raw,'7ee333c9c1ef27196dfd2a7f07af246f00ca97a6',
             predecessor_package_sha256='e643d1a32afa96759e3c1d5a6a1612cecf892729da672c0b703165f022b7e1ed'))['files']
         namespace['verify_successor_contents'](active,candidate)
