@@ -75,11 +75,12 @@
 
 ## Codex 临时 Worktree 提交迁移门禁
 
-- Trigger: 当前工作区位于 `C:\Users\<user>\.codex\worktrees\...`、处于 detached HEAD，或切到任务分支后 `branch-runtime-port-guard.ps1` 报当前路径属于 `int_main` 但分支不是 `int_main`。
-- Preflight check: 不在 C 盘临时 worktree 用 `--no-verify` 绕过提交钩子；先从最新 `int_main` 在 `D:\IntRuoyiWorktree\` 创建任务专属 worktree，运行 `reserve-worktree-slot.ps1` 登记 profile、slot、前后端端口，再迁移当前任务最小 diff。
-- Blocker: C 盘临时 worktree 混有其它任务 dirty/untracked、主工作区 dirty、或新 worktree 未登记端口槽位时，只能记录阻断并保留现场；不得把无关 dirty 整体提交、stash、reset 或混入任务分支。
-- Verification: 记录 C 盘 guard 失败摘要、D 盘 worktree 路径、分支、slot、`branch-runtime-port-guard.ps1` PASS、最小 diff 清单和后续 Maven/静态验证。
-- Forbidden action: 禁止在 profile 不匹配的临时 worktree 上 `git commit --no-verify`，禁止为通过 closeout 把 C 盘混合 dirty 改动全量提交，禁止绕过 D 盘 worktree 根目录和端口登记规则。
+- Trigger: 当前工作位于 Codex 临时 worktree，或目标仓库存在多个并发脏改动；用户明确指定直接在现有 `int_main` 工作区修改时适用本节。
+- Preflight check: 用户明确指定直接改 `int_main` 时，核对真实 worktree 路径、当前分支、HEAD，并记录目标路径的 staged/unstaged/untracked 状态；只在目标路径无冲突时直接修改 `int_main`，构建/验证只读取已提交且逐路径确认干净的输入。该明确指令不要求迁移到 `D:\IntRuoyiWorktree`、创建新 worktree 或登记端口槽位。
+- Blocker: 真实目标不是 `int_main`、本任务目标文件已有无法区分归属的修改、或不能精确限定暂存/构建输入时停止；其它路径上的脏文件本身不阻塞，必须原样保留。
+- Verification: 记录 `int_main` 路径、HEAD、分支和初始脏状态；验证本任务精确文件清单、逐路径提交内容、定向测试和 `git diff --check`，并确认其它 staged/unstaged/untracked 文件未进入提交。
+- Forbidden action: 不因本机没有 D 盘而阻止用户明确指定的 `int_main` 修改；不为该指令创建 worktree 或端口登记；不使用 `--no-verify`、`git add -A`、stash、reset、清理或提交无关改动。
+- Evidence: `doc/tasks/20261213-prod-backup-restore/execution-log.md`，用户明确指定直接在 `int_main` 继续行数预算修复。
 
 ## 运行时 smoke 进程归属与日志时间窗门禁
 

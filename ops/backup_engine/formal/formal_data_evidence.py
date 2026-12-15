@@ -25,7 +25,7 @@ SCOPED_ENCODING = 'mysql8-affected-table-row-multiset-sha256/v1'
 def validate_limits(value):
     require(type(value) is dict and set(value)=={'max_rows','max_nodes','max_bytes','seconds'} and
         all(type(v) is int for v in value.values()) and
-        0<value['max_rows']<=10000000 and 0<value['max_nodes']<=100000000 and
+        0<value['max_rows']<=50000000 and 0<value['max_nodes']<=100000000 and
         0<value['max_bytes']<=16*1024**3 and 0<value['seconds']<=7200,
         'FORMAL_DATA_LIMITS_REQUIRED')
     return dict(value)
@@ -131,7 +131,7 @@ def summarize_tokens(path,expected_uuid,scratch,*,max_rows,max_nodes,chunk_rows=
     """Bounded external sort of every complete row digest, including duplicates."""
     require(type(expected_uuid) is str and UUID.fullmatch(expected_uuid),'FORMAL_DATA_TRANSPORT_INVALID')
     require(all(type(v) is int and v>=0 for v in (max_rows,max_nodes)) and type(chunk_rows) is int and chunk_rows>0 and
-        chunk_rows<=65536 and max_rows<=10000000 and max_nodes<=100000000,'FORMAL_DATA_LIMIT')
+        chunk_rows<=65536 and max_rows<=50000000 and max_nodes<=100000000,'FORMAL_DATA_LIMIT')
     def check_time():
         require(deadline is None or time.monotonic()<deadline,'FORMAL_DATA_DEADLINE')
     check_time()
@@ -210,7 +210,14 @@ class DataMySql(SchemaMySql):
         wrapped='USE '+identifier(database)+"; SET SESSION time_zone='+00:00'; "+\
             'SET SESSION cte_max_recursion_depth=101; SELECT @@server_uuid;\n'+sql+\
             '\nSELECT @@warning_count; SELECT @@server_uuid;\n'
-        seconds=self.query_seconds()
+        data_deadline=getattr(self,'deadline',None)
+        if data_deadline is None:
+            seconds=self.query_seconds()
+        else:
+            # A table stream is governed by the enclosing data observation
+            # budget, not the short metadata/query budget for schema probes.
+            seconds=min(7200,data_deadline-time.monotonic())
+            require(seconds>0,'FORMAL_DATA_DEADLINE')
         command=self._command('timeout --signal=TERM --kill-after=5 '+str(math.ceil(seconds))+'s mysql',
             ['-uroot','--batch','--skip-column-names','--default-character-set=utf8mb4','--quick'])
         with (Path(path).open('xb') if output_budget is None else output_budget.open(path,'scratch')) as sink:
@@ -316,7 +323,7 @@ def _observe(mysql,database,expected_uuid,*,guard,scratch,max_rows,max_nodes,max
     require(callable(guard),'FORMAL_DATA_GUARD_REQUIRED')
     require(type(max_bytes) is int and 0<max_bytes<=16*1024**3 and
         type(seconds) is int and 0<seconds<=7200 and
-        type(max_rows) is int and 0<max_rows<=10000000 and
+        type(max_rows) is int and 0<max_rows<=50000000 and
         type(max_nodes) is int and 0<max_nodes<=100000000 and
         getattr(mysql,'deadline',None) is None,'FORMAL_DATA_INPUT_INVALID')
     deadline=time.monotonic()+seconds

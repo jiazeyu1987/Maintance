@@ -95,7 +95,7 @@ def observe_lab_migration_ledger(mysql, database, expected_uuid, *, source_scope
 
 def _observe_migration_ledger(mysql, database, expected_uuid, *, source_environment, full_data, guard, max_rows, lab):
     require(source_environment == ('backup-lab' if lab else 'prod') and type(source_environment) is str and callable(guard) and
-        type(max_rows) is int and 0 < max_rows <= 10000000 and
+        type(max_rows) is int and 0 < max_rows <= 50000000 and
         type(expected_uuid) is str and UUID.fullmatch(expected_uuid), 'FORMAL_SOURCE_LEDGER_INPUT_INVALID')
     try:
         compare_data(full_data, full_data)

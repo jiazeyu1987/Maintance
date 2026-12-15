@@ -1367,6 +1367,9 @@ def execute_empty(configuration, request, root, input_pins, *, reservation_confi
     prepared_service_health(payload, root)
     application_database_phase(payload)
     prepared_file_storage(payload, root)
+    replace('common/repository_minimal.py',
+        '            time.sleep(min(0.25, max(0, deadline.end - time.monotonic())))\n',
+        '            time.sleep(min(30.0, 2.0 ** min(query, 4), max(0, deadline.end - time.monotonic())))\n')
     # Plan from authenticated metadata only. The loop still performs the full
     # validation of every point (including the selected point) exactly once.
     # No result survives this call: post-cleanup chain validation remains full.
@@ -1379,4 +1382,8 @@ def execute_empty(configuration, request, root, input_pins, *, reservation_confi
         '        self.deadline.check()\n'
         '        point = document(read_pin(reference, deadline=self.deadline)) if candidate is None else candidate\n')
     payload[name] = source.encode('utf-8')
+    replace('formal/minimal_capture_support.py',
+        "'dataMaxRows': (1, 10000000),", "'dataMaxRows': (1, 50000000),")
+    replace('formal/formal_source_migration_ledger.py',
+        '0 < max_rows <= 10000000', '0 < max_rows <= 50000000')
     return payload

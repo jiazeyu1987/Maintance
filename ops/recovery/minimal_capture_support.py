@@ -145,7 +145,7 @@ def _configuration_values(config):
         'MINIMAL_TOOL_PATHS_REQUIRED')
     bounds = {'workSeconds': (1, 43200), 'cleanupSeconds': (1, 600), 'clientWaitSeconds': (0, 7200),
         'maxWrittenBytes': (1, 2**63-1), 'minimumFreeBytes': (1, 2**63-1), 'stopSeconds': (1, 120),
-        'querySeconds': (1, 120), 'readySeconds': (1, 300), 'dataMaxRows': (1, 10000000),
+        'querySeconds': (1, 120), 'readySeconds': (1, 300), 'dataMaxRows': (1, 50000000),
         'dataMaxNodes': (1, 100000000), 'dataMaxBytes': (1, 16*1024**3), 'dataSeconds': (1, 7200)}
     limits = config['limits']
     require(type(limits) is dict and set(limits) == set(bounds) and all(type(limits[k]) is int and
