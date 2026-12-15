@@ -260,6 +260,10 @@
 - GREEN：安装器显式排除唯一 control PID，并阻止其余任何 argv 引用 source root 或 cwd 位于 source root 的进程；独立 worker-guard 测试 3/3 PASS（0.018s）。完整 successor 回归及 py_compile / Node syntax 已通过。source service 当前活动配置需经新的只读 validate-only 和安装门禁后再部署；该动作尚未执行。
 - 状态更正：前述日志中“no_workers 反向逻辑尚待修复”的描述是当时状态；本轮已完成根因修复和 RED/GREEN 验证。59 目标的 prepare/restore 仍未开始，需等实时目标锁、服务、身份与清理前证据确认。
 
+- 安装器自身误判修复提交/推送：626b241fc0b0e45e2fddbb6db159cc8adbbd1671（任务: 修正安装器自身进程误判），origin/int_main已读回同一SHA。只含本任务代码、guard测试和任务记录。以该提交重新构建：2026-12-15T09:50:04.594Z–09:50:08.997Z，4,402.6529ms；包822,062 bytes，SHA256 92619d75371d4948a6eac076fa8af485179d1c87c02b590a17c389c8b0050703。远端validate-only 09:50:44.093Z–09:50:46.445Z，2,352.0792ms，PASS；147文件、manifest SHA 826efa81cf5a7fceca544dc7226de9ff23e13687e814763ae99c42108b02da02、active predecessor e2dda8cf…4369e3，control/owner/capture pins仍匹配。
+- 重新执行安装的紧邻 preflight：2026-12-15T09:52:20.190869Z `.57` service active/PID2026、active engine predecessor和配置pin匹配validate，source workers=0、source lock holders=0、restore reservation absent；09:52:23.537Z真实Spug认证GET HTTP200，353操作未闭合=0、未闭合RESTORE=0，21条prepare历史活动=0。
+- GREEN: experience-preflight -> PASS；高风险安装意图为通过专属执行器安装已验包的不可变候选。事务将再次原子持source lock并检查精确PID门禁后安装；仍须以返回成功、systemd新PID/engine pin/module SHA、selections HTTP200确认完成。
+
 - 2026-12-15T09:36:32Z 安装前拒绝后的窄只读复核：ACTIVE_SOURCE_WORKER；快照确认无其它 source worker、source lock holder=0、restore reservation 不存在，候选 engine/config/drop-in 均未创建，source control PID2026 与 predecessor package e2dda8cf…4369e3 保持不变。根因是事务执行器通过 python -c 接收 installer 源码，安装器自己的 PID 命令行含 source root，旧门禁将其误识别为 worker；无服务器状态改动。
 
 - BDD/TDD（安装器自身进程门禁）：Given control、installer 检查进程及潜在 worker 都可能引用相同 source root，When 安装器扫描 /proc，Then 只允许精确 control_pid 和 os.getpid()，任何其它命令行包含 source root 或 cwd 位于 source root 的 PID 仍须 ACTIVE_SOURCE_WORKER。
