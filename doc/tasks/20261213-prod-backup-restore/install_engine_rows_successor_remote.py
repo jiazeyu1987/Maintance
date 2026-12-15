@@ -53,10 +53,32 @@ def configure_successor(commit):
  EXPECTED_NEW_COMMIT=commit;short=commit[:7]
  NEW_ENGINE=ROOT/('engine-convergence-successor-'+short)
  CONFIG_DIR=ROOT/('configuration/runtime-successor-'+short)
- DROPIN=pathlib.Path('/etc/systemd/system')/(UNIT+'.d')/('z'*33+'source-successor-'+short+'.conf')
+ DROPIN=pathlib.Path('/etc/systemd/system')/(UNIT+'.d')/successor_dropin_name(short)
 def digest(raw):return hashlib.sha256(raw).hexdigest()
 def canonical(value):return json.dumps(value,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode()
 def pin(path,raw):return {'path':str(path),'bytes':len(raw),'sha256':digest(raw)}
+def process_binding_failure(argv,expected_argv,expected_pin,expected_config_raw):
+ if len(argv)!=len(expected_argv):return 'NEW_PROCESS_ARGV_LENGTH'
+ for index,code in enumerate(('NEW_PROCESS_INTERPRETER','NEW_PROCESS_PYTHON_FLAG','NEW_PROCESS_ENTRY',
+  'NEW_PROCESS_MODE','NEW_PROCESS_CONFIG_FLAG')):
+  if argv[index]!=expected_argv[index]:return code
+ try:actual_pin=json.loads(argv[5])
+ except (IndexError,TypeError,ValueError):return 'NEW_PROCESS_CONFIG_JSON'
+ if actual_pin!=expected_pin:return 'NEW_PROCESS_CONFIG_PIN_OBJECT'
+ if argv[5]!=expected_argv[5]:return 'NEW_PROCESS_CONFIG_ARGUMENT'
+ try:actual_config=pathlib.Path(expected_pin['path']).read_bytes()
+ except (KeyError,OSError,TypeError):return 'NEW_PROCESS_CONFIG_FILE_MISSING'
+ if actual_config!=expected_config_raw:return 'NEW_PROCESS_CONFIG_FILE_CONTENT'
+ if pin(expected_pin['path'],actual_config)!=expected_pin:return 'NEW_PROCESS_CONFIG_FILE_PIN'
+ return None
+def interpreter_pin_failure(argv,python_pin):
+ if type(python_pin) is not dict or type(python_pin.get('path')) is not str:return 'ACTIVE_INTERPRETER_PIN_INVALID'
+ if not argv or argv[0]!=python_pin['path']:return 'ACTIVE_INTERPRETER_PIN_MISMATCH'
+ return None
+def systemd_quote(value):
+ if type(value) is not str or '\n' in value or '\r' in value:raise ValueError('SYSTEMD_ARGUMENT_MULTILINE')
+ return '"'+value.replace('\\','\\\\').replace('"','\\"').replace('%','%%')+'"'
+def successor_dropin_name(short):return 'z'*35+'source-successor-'+short+'.conf'
 def run(args,timeout=60,env=None):
  p=subprocess.run(args,capture_output=True,timeout=timeout,env=env)
  need(p.returncode==0,'COMMAND_FAILED_'+args[1] if len(args)>1 else 'COMMAND_FAILED')
@@ -152,6 +174,8 @@ def active_config():
  cp=json.loads(argv[5]);raw=pathlib.Path(cp['path']).read_bytes()
  need(pin(cp['path'],raw)==cp and digest(raw)==EXPECTED_OLD_CONFIG,'ACTIVE_CONFIG_CHANGED')
  cfg=json.loads(raw);need(cfg.get('schemaVersion')=='SmallAppExecutionServiceConfig/v2' and cfg.get('engineSelectionRef')=='common-engine-minimal-unified-20261015-r1','CONTROL_SCHEMA_CHANGED')
+ interpreter_failure=interpreter_pin_failure(argv,cfg.get('pythonPin'))
+ need(interpreter_failure is None,interpreter_failure or 'ACTIVE_INTERPRETER_PIN_INVALID')
  need(set(cfg.get('sourceConfigurations',{}))=={SOURCE},'SOURCE_SET_CHANGED')
  op=cfg['sourceConfigurations'][SOURCE];owner_raw=pathlib.Path(op['path']).read_bytes()
  need(pin(op['path'],owner_raw)==op and op['sha256']==EXPECTED_OLD_OWNER,'OWNER_PIN_CHANGED');owner=json.loads(owner_raw)
@@ -254,6 +278,8 @@ if args.validate_package_only:
 lockfd=os.open(LOCK,os.O_RDWR|os.O_NOFOLLOW);fcntl.flock(lockfd,fcntl.LOCK_EX|fcntl.LOCK_NB)
 active=active_config()
 pid,oldargv,oldenv,oldcp,cfg,ownerpin,owner_raw,owner,oldmanifest,capture_raw,capture,old_capture_pin,old_files=active
+old_control_raw=pathlib.Path(oldcp['path']).read_bytes()
+need(pin(oldcp['path'],old_control_raw)==oldcp,'OLD_CONTROL_PIN_CHANGED')
 verify_successor_contents(old_files,new_files)
 no_workers(pid)
 need(not DROPIN.exists(),'SUCCESSOR_DROPIN_EXISTS')
@@ -319,15 +345,17 @@ try:
  for name,sha in new_manifest['files'].items():need(digest((NEW_ENGINE/name).read_bytes())==sha,'STAGED_FILE_CHANGED')
  unitdir=DROPIN.parent;unitdir.mkdir(mode=0o755,parents=True,exist_ok=True)
  config_arg=json.dumps(new_control_pin,sort_keys=True,separators=(',',':'),ensure_ascii=False)
- def q(v):return '"'+v.replace('\\','\\\\').replace('"','\\"').replace('%','%%')+'"'
  envpath=new_env['PYTHONPATH']
- content=('[Service]\nEnvironment='+q('PYTHONPATH='+envpath)+'\nExecStart=\nExecStart='+
-  oldargv[0]+' -B '+str(NEW_ENGINE/'control_entry.py')+' serve --config-pin '+q(config_arg)+'\n').encode()
+ content=('[Service]\nEnvironment='+systemd_quote('PYTHONPATH='+envpath)+'\nExecStart=\nExecStart='+
+  oldargv[0]+' -B '+str(NEW_ENGINE/'control_entry.py')+' serve --config-pin '+systemd_quote(config_arg)+'\n').encode()
  atomic_new(DROPIN,content,0o644);activated=True
  run(['systemctl','daemon-reload']);run(['systemctl','restart',UNIT],timeout=120)
  need(run(['systemctl','is-active',UNIT]).strip()==b'active','NEW_SERVICE_INACTIVE')
  newpid=service_pid();newargv,newprocessenv=process(newpid)
- need(newpid!=pid and str(NEW_ENGINE/'control_entry.py') in newargv and json.loads(newargv[5])==new_control_pin,'NEW_PROCESS_BINDING')
+ need(newpid!=pid,'NEW_PROCESS_PID_UNCHANGED')
+ expected_new_argv=[oldargv[0],'-B',str(NEW_ENGINE/'control_entry.py'),'serve','--config-pin',config_arg]
+ binding_failure=process_binding_failure(newargv,expected_new_argv,new_control_pin,new_control_raw)
+ need(binding_failure is None,binding_failure or 'NEW_PROCESS_BINDING')
  need(str(NEW_ENGINE/'control') in newprocessenv.get('PYTHONPATH',''),'NEW_PROCESS_ENVIRONMENT')
  need(any(x.startswith('Max open files') and x.split()[3:5]==['65536','65536'] for x in pathlib.Path('/proc/'+str(newpid)+'/limits').read_text().splitlines()),'LIVE_FD_LIMIT')
  need(request_selections(new_cfg,startup=True).get('applications'),'NEW_SELECTIONS_EMPTY')
@@ -347,7 +375,10 @@ except Exception:
   DROPIN.unlink();run(['systemctl','daemon-reload']);run(['systemctl','restart',UNIT],timeout=120)
   need(run(['systemctl','is-active',UNIT]).strip()==b'active','ROLLBACK_SERVICE_INACTIVE')
   oldpid2=service_pid();argv2,env2=process(oldpid2)
-  need(str(OLD_ENGINE/'control_entry.py') in argv2 and json.loads(argv2[5])==oldcp,'ROLLBACK_BINDING')
+  rollback_argv=[oldargv[0],'-B',str(OLD_ENGINE/'control_entry.py'),'serve','--config-pin',oldargv[5]]
+  rollback_failure=process_binding_failure(argv2,rollback_argv,oldcp,old_control_raw)
+  rollback_detail=rollback_failure.removeprefix('NEW_PROCESS_') if rollback_failure else 'UNKNOWN'
+  need(rollback_failure is None,'ROLLBACK_BINDING_'+rollback_detail)
   need(request_selections(cfg,startup=True).get('applications'),'ROLLBACK_SELECTIONS_EMPTY')
  if created_engine and NEW_ENGINE.exists():cleanup_tree(NEW_ENGINE)
  if created_config and CONFIG_DIR.exists():cleanup_tree(CONFIG_DIR)

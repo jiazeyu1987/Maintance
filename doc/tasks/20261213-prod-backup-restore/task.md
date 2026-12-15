@@ -10,7 +10,7 @@
 - [x] 修复 FULL 数据快照单表查询错误使用 metadata 120 秒期限的问题；真实 Linux 子进程回归与实际标准封包源验证通过。
 - [x] 运行修复的真实 Linux 子进程定向回归、源码编译及标准包源验证；实现提交 `6de8e86f`。
 - [x] 为当前 `engine-convergence-2e2bbc1` 建立只变更一个模块的不可变来源控制 successor 构建、最小配置重绑定及专属 systemd 激活/回滚流程；本地包与真实 Linux 安装原语回归通过。
-- [x] 以最终安装工具提交新建专属 release worktree，构建正确 lineage 的候选包、远端只读验包并安装验收。此前错误 lineage 候选已标记作废，不可安装。
+- [ ] 遵照用户明确指令直接在 `int_main` 修改并从提交构建，不创建或使用 worktree；构建正确 lineage 的候选包、远端只读验包并完成来源安装验收。此前错误 lineage 候选已标记作废，不可安装。
 - [x] 部署并以远端文件 SHA 与运行路径确认修复生效：新 PID 7662、修复模块 SHA 与候选 manifest 匹配、authenticated selections HTTP 200。
 - [x] 将活动来源 owner 与 `sourceProgramPolicies.captureConfigurationPins` 对齐；第一次新 FULL 在数据采集前因该 pin 不一致失败，保留原失败记录并对齐后重试。
 - [ ] 正式服全量/增量备份及父子链确认。
@@ -41,7 +41,7 @@
 - Evidence：execution-log.md、UI/原生回执、包与运行文件 SHA、精确客户端计时及脱敏验收摘要。
 
 ## Current Status
-in_progress。FULL smallapp-b5105098526042b38e8992bb6fb6cd1c 已以 9/9 阶段 SUCCEEDED 完成，耗时 14,084.551024s，point Pin 已独立核实且在 .57/safe UI 可选。回读优化与前驱合同修复提交 fec49599 已推送，候选远端 validate-only PASS。首次 source 引擎安装在写入前被 worker 门禁误判自身阻止；已定位为安装检查进程 argv 含 source root，并在 int_main 扩展 guard 精确豁免 os.getpid() 安装 PID、继续阻断所有其它同源 PID；worker guard 3/3、完整 successor suite 17项（16 PASS/1 POSIX 条件跳过）PASS。安装器门禁热修尚待提交推送并重建、validate-only及安装。59空目标准备前置已PASS，但仍未提交prepare；准备完成前不启动FULL restore。
+in_progress。FULL smallapp-b5105098526042b38e8992bb6fb6cd1c 已以 9/9 阶段 SUCCEEDED 完成，耗时 14,084.551024s，point Pin 已独立核实且在 .57/safe UI 可选。回读优化与前驱合同修复提交 fec49599 已推送。用户明确要求取消 D 盘与 worktree 前置条件，直接在 `int_main` 修改和构建，后续均遵守。source successor 安装 worker 门禁修复已提交；09:58:55Z 的安装在新进程绑定检查失败并自动回滚，旧来源服务、业务容器、数据盘和 NAS 保持。根因指向已有`z`*34 policy drop-in 后加载并覆盖`z`*33安装 drop-in；已用`z`*35排序修正并增加检查。逐字段 argv/config pin/解释器绑定也已补齐。Windows targeted 9/9、successor 16 PASS/1 POSIX skip、Linux targeted 17/17 PASS，语法与限定diff检查通过；修复尚未提交/push或远端验包和安装。59空目标准备前置曾通过，但安装修复期间尚未提交 prepare；准备完成前不启动 FULL restore。
 
 ### 2026-12-15 NAS 回读重复载荷读取缺口 BDD
 

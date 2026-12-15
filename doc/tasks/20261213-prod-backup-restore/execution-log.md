@@ -289,3 +289,20 @@
 - 安装尝试记录：2026-12-15T09:33:38.788Z–09:33:41.101Z，客户端 2,312.4473ms，候选 SHA 84663cf…50ae86，正式远端事务退出 1 / ENGINE_SUCCESSOR_ACTIVE_SOURCE_WORKER。失败发生在写入前，未创建新 engine/config/drop-in。
 - 失败后只读快照 2026-12-15T09:36:32.338708Z：实际 source worker=0、source lock 持有者=0、restore reservation absent；旧 control PID2026仍active、包SHA e2dda8cf…4369e3、control pin匹配；候选engine/config/drop-in均不存在。源码定位旧门禁把通过 python -c 传入installer全文的精确安装检查PID自身误判为worker。
 - 新 TDD：RED 将worker guard测试扩展为显式installer_pid合同及精确PID身份场景，旧实现产生6个 TypeError；GREEN 仅豁免 control_pid 和 os.getpid()，并保留同 installer argv 的其它PID、其它root argv/cwd为阻断项。修复回归 worker guard 3/3 PASS；完整 successor 17项（16 PASS/1 POSIX条件跳过）PASS；py_compile/Node syntax PASS。热修尚未提交/推送/重新远端验包或安装。
+
+### 2026-12-15 安装后新进程绑定检查收敛 BDD
+
+- Given source successor 安装事务已在持锁后安装并重启专属 systemd 服务，When 检查新 `MainPID`，Then 必须逐位置精确匹配六项 argv（解释器、`-B`、新 entry、`serve`、`--config-pin`、canonical pin JSON），校验进程确实是新 PID，且 argv pin 与实际配置文件字节摘要/预期配置三者一致；任何字段不符都应以单独错误码终止并回滚本事务。
+- Given 发生安装后回滚，When 后续检查远端状态，Then 旧 engine/config/drop-in 必须重新活动，候选 engine/config/drop-in 已清理，业务容器与保护挂载保持原状态。
+- Given 当前活动控制服务的解释器 argv[0] 与 control config `pythonPin.path` 不同或配置包含换行，When 生成新 systemd drop-in，Then 在写入/切换前 fail fast；配置声明的解释器必须与实际活动进程一致，systemd 参数禁止 CR/LF。
+- Given 回滚绑定检查失败，When 错误返回，Then 错误码必须明确标记 rollback 阶段，不误报为新进程失败。
+- Given 当前 unit 已加载 `z`*34 的 `source-policy-successor-<prior>.conf` drop-in，When 安装新的 source engine successor，Then 本次 `ExecStart` drop-in 必须按 systemd 名称顺序排在它之后，避免被后加载的旧策略 drop-in 覆盖。
+- 设计约束检查：是否引入 fallback/降级/吞异常：否。是否从根因和长期维护角度解决：是，绑定实际 systemd 启动合同并细分失败字段。是否存在临时补丁或绕过：否。
+- 远端安装重试仍待新提交构建、validate-only和新的经验门禁；验证完成前不重试。
+- RED：扩展 `test_engine_successor_process_binding.py` 覆盖活动 argv[0] 必须等于 `pythonPin.path`、拒绝换行 systemd 参数、回滚错误按阶段命名。运行 `python -X utf8 -m unittest scripts.tests.test_engine_successor_process_binding` -> FAIL，6项均因待测 `interpreter_pin_failure` 不存在而失败，符合预期。
+- RED（安装覆盖根因）：新增 drop-in 排序测试后，将生产 helper 保持原 `z`*33 名称，运行 `test_engine_dropin_loads_after_existing_policy_dropin` -> FAIL；候选名小于活动策略名。只读对比确认引擎安装器原 `z`*33，而先前成功且当前活动的策略修复器使用 `z`*34；两者均 `ExecStart=` 清空并重设。字典序更后的 `z`*34 策略 drop-in 覆盖候选 `z`*33，解释新服务仍加载旧 entry 导致 `NEW_PROCESS_BINDING`。无法从已回滚现场直接复原新进程，但命名、活动策略事务来源与错误谓词吻合。
+- GREEN（覆盖修复）：引擎安装 drop-in 改用 `z`*35，确保超过当前 `z`*34 策略 drop-in；排序回归随后通过。仍需在下一次成功安装中核对实际 `systemctl show -p DropInPaths` 顺序与实际 `/proc/<MainPID>/cmdline`。
+- GREEN：安装器新增逐位置六项 argv 检查、pin JSON/实际文件内容/长度/SHA绑定；rollback复用同一合同并返回 `ROLLBACK_BINDING_*`；活动 PID 解释器必须匹配配置 `pythonPin.path`；systemd参数拒绝CR/LF。最终 `test_engine_successor_process_binding` 7/7 与 worker guard 3/3，共10/10 PASS；`test_engine_successor` 17项中16 PASS、1项POSIX专用在Windows条件跳过；三套合计27项中26 PASS、1项条件跳过 (12.915s)。Python 3.12 Linux容器中，capture deadline + worker guard + process binding 18/18 PASS (4.059s)。py_compile、Node `--check`、限定文件 `git diff --check` PASS。
+- 平台验证限制：Windows直接运行 `test_capture_data_deadline` 得4项PASS、2 FAIL、2 ERROR，原因是测试主动要求POSIX子进程/保护管道，在Windows `os.name=nt` 被拒绝；Linux Python 3.12复跑对应capture suite为8/8 PASS。尝试在Linux容器内同时跑完整 successor suite时，其中一个 builder-helper测试因该隔离镜像没有 `node` 可执行文件而ERROR；该套件在本机Windows完整运行17项/16 PASS/1 POSIX条件跳过，Node语法检查也通过。上述环境限制未改变任何服务器状态；Windows测试遗留进程ID 39228/24792/24344/12348经只读进程列表确认均不存在。
+- 只读复审发现并已补齐 `argv[0] == controlConfig.pythonPin.path` 检查；另加入 systemd 多行参数拒绝，并将 rollback 错误码改为ROLLBACK前缀，避免隐藏真实阶段。候选仍未构建、提交或远端安装；下一步只暂存本任务明确路径，提交/push，构建并执行 validate-only，随后重新做高风险安装 preflight。
+- 2026-12-15T09:58:55.676Z–09:59:22.476Z 安装失败记录：候选 SHA `83bac831f61342f33b6515a97b01553350dbf8e8720935dc20947b6e4863481d`，退出码1，错误 `ENGINE_SUCCESSOR_NEW_PROCESS_BINDING`，耗时26.7992803s。09:59 后只读复核证实旧服务 active PID25128、旧 engine/包/配置 pin有效；候选目录/drop-in/安装回执均不存在，回滚删除了本事务候选；09:58:50–09:59:30Z Docker events=0，业务 backend/frontend/mysql/redis 均 running，`/mnt/nas` CIFS与数据盘挂载保持。失败谓词原先把 PID、entry token 与 argv[5] pin 合并成一项，回滚现场无法辨别哪个条件失败；只读证据不能恢复瞬时新 argv，故新增逐字段合同与安全错误分类后再重试。
