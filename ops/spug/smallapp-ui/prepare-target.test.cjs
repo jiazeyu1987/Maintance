@@ -10,7 +10,9 @@ const host='172.30.30.59', id='prepare-12345678-abcd';
 const digest='a'.repeat(64);
 const selection={restoring:true,host,applicationId:'app',recoveryPointRef:'point'};
 const preview={host,applicationId:'app',recoveryPointRef:'point',planDigest:digest,
-  cleanupSummary:['旧容器','旧数据目录'],preserveSummary:['NAS','工具目录'],stages:['dependencies','cleanup','initialize']};
+  cleanupSummary:['目录（1）：','/data/old','服务（1）：','spug-old.service','容器（1）：','a'.repeat(64),
+    '卷（1）：','old-volume','网络（1）：','b'.repeat(64),'本地绑定挂载（1）：','/data/old/minio -> /var/lib/docker/volumes/old-minio/_data'],
+  preserveSummary:['NAS/归档根','工具目录'],stages:['dependencies','cleanup','initialize']};
 const record=(state='RUNNING')=>({operationId:id,host,applicationId:'app',recoveryPointRef:'point',state,
   stages:['dependencies','cleanup','initialize'].map(name=>({name,state:state==='READY'?'SUCCEEDED':'PENDING'})),
   targetConfigRef:state==='READY'?'new-target':null,errorCode:null});
@@ -49,7 +51,9 @@ test('missing configuration is visible and cannot preview or submit',async()=>{
 test('preview displays the server cleanup scope and binds confirmation to current selection',async()=>{
   const p=page();await p.controller.initialize();await p.controller.preview();
   assert.equal(p.get('prepare-target-confirm').open,true);
-  assert.match(p.get('prepare-target-summary').textContent,/旧数据目录/);
+  for(const identity of ['/data/old','spug-old.service','a'.repeat(64),'old-volume','b'.repeat(64),
+    '/data/old/minio -> /var/lib/docker/volumes/old-minio/_data'])
+    assert.ok(p.get('prepare-target-summary').textContent.includes(identity),identity);
   assert.match(p.get('prepare-target-summary').textContent,/NAS/);
   p.choose({recoveryPointRef:'other'});p.get('prepare-target-agree').checked=true;
   await p.controller.submit();assert.equal(p.calls.some(x=>x.path.endsWith('/operations')),false);

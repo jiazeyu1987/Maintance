@@ -300,6 +300,30 @@ class NativePreparationTests(unittest.TestCase):
             self.assertEqual(selected['containerIds'],['old-id','last-id'])
             self.assertEqual(selected['networkIds'],['last-network'])
 
+    def test_preview_lists_exact_cleanup_resource_identities(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);data=root/'data';data.mkdir();old=data/'old';old.mkdir()
+            tools=root/'tools';tools.mkdir();state=root/'state';state.mkdir();docker=root/'docker';docker.mkdir()
+            archive=root/'archive';archive.mkdir();image=archive/'images.tar';image.write_bytes(b'image')
+            container='a'*64;network='b'*64
+            config=dict(host=native.HOST,dataRoot=str(data),toolRoot=str(tools),stateRoot=str(state),dockerRoot=str(docker),
+                archiveRoots=[str(archive)],control={},cleanup=dict(directories=[str(old)],serviceNames=['spug-old.service'],
+                    containerIds=[container],volumeNames=['old-volume'],networkIds=[network],
+                    bindMounts=[dict(source=str(old/'minio'),target='/var/lib/docker/volumes/old-minio/_data')]),
+                points={'point':dict(applicationId='app',roleImages={role:'sha256:'+str(index)*64
+                    for index,role in enumerate(native.ROLES,1)},imageArchivePin={'path':str(image)})})
+            worker=native.NativePreparation(config)
+            with patch.object(worker,'identity'),patch.object(native,'control_clients'),patch.object(native,'inside',return_value=True),\
+                 patch.object(native,'mount_paths',return_value=[]),patch.object(native,'validate_cleanup_paths',return_value=[old]):
+                preview=worker.plan(dict(applicationId='app',recoveryPointRef='point'))
+            summary='\n'.join(preview['cleanupSummary'])
+            for identity in (str(old),container,'old-volume',network,'spug-old.service',
+                str(old/'minio')+' -> /var/lib/docker/volumes/old-minio/_data'):
+                with self.subTest(identity=identity):self.assertIn(identity,summary)
+            self.assertNotIn('1 containers',summary)
+            self.assertNotIn('1 volumes',summary)
+            self.assertNotIn('1 networks',summary)
+
     def test_reinitializing_owned_container_does_not_remove_its_preserved_bind(self):
         calls=[];identity='a'*64
         with tempfile.TemporaryDirectory() as folder:

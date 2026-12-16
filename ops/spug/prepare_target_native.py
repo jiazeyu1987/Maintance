@@ -414,10 +414,19 @@ class NativePreparation:
         require(inside(sys.executable, c['toolRoot']) and inside(__file__, c['toolRoot']),
                 'PREPARE_RUNNER_NOT_PRESERVED')
         public = dict(host=HOST, applicationId=request['applicationId'], recoveryPointRef=request['recoveryPointRef'],
-            cleanupSummary=[str(p) for p in paths] + [str(len(selected['containerIds'])) + ' containers',
-                str(len(selected['volumeNames'])) + ' volumes', str(len(selected['networkIds'])) + ' networks'],
+            cleanupSummary=[],
             preserveSummary=[c['toolRoot'], c['stateRoot'], *c['archiveRoots']], stages=list(STAGES))
-        public['cleanupSummary'] += ['local bind: '+b['source']+' -> '+b['target'] for b in c['cleanup'].get('bindMounts',[])]
+        cleanup_groups=(
+            ('目录', sorted(str(path) for path in paths)),
+            ('服务', sorted(selected['serviceNames'])),
+            ('容器 ID', sorted(selected['containerIds'])),
+            ('卷名', sorted(selected['volumeNames'])),
+            ('网络 ID', sorted(selected['networkIds'])),
+            ('本地绑定挂载', sorted(b['source']+' -> '+b['target'] for b in c['cleanup'].get('bindMounts',[]))),
+        )
+        for label,items in cleanup_groups:
+            public['cleanupSummary'].append(f'{label}（{len(items)}）:')
+            public['cleanupSummary'].extend(items or ['（无）'])
         public['planDigest'] = digest(dict(configuration=c, cleanup=selected,
             request={k: request[k] for k in ('applicationId', 'recoveryPointRef')}))
         return public
