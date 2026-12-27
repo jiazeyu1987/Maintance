@@ -5,3 +5,23 @@ pre{white-space:pre-wrap;word-break:break-word}.flow{display:flex}.flow .step{fl
 
 .migration-plan{margin:14px 0;border:1px solid var(--line);border-radius:6px;padding:12px 14px}.migration-plan summary{cursor:pointer;font-weight:600}.migration-plan-table{overflow-x:auto;margin-top:10px}.migration-plan table{min-width:620px}.migration-plan summary:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
 .database-scroll{overflow-x:auto;max-width:100%}.database-scroll table{min-width:660px}.database-scroll .mono{overflow-wrap:anywhere}.database-scroll td{vertical-align:top}.migration-plan .badge{font-weight:400}
+#app .reviewbox,#app .notice,#app .errorbox,#app .kv{overflow-wrap:anywhere}
+#app .actions{flex-wrap:wrap}
+@media(max-width:760px){
+ body:has(#application){overflow-wrap:anywhere}
+ body:has(#application) aside{position:static;width:auto;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+ body:has(#application) .logo,body:has(#application) .application-picker{margin:0;padding:0}
+ body:has(#application) .asidecap,body:has(#application) .asfoot{display:none}
+ #nav{grid-column:1/-1;display:flex;overflow-x:auto;gap:4px}
+ #nav a{flex:none;gap:5px;padding:8px}
+ body:has(#application) header,#app{margin-left:0;padding:12px}
+ #app .heading,#app .cardhead,#app .eventtop,#app .toolbar,#app .arrowbox,#app .bottomnote{flex-wrap:wrap;gap:8px}
+ #app .pad,#app .cardhead{padding:14px}
+ #app .flow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}
+ #app .step:after{display:none}
+ #app .step span,#app .badge,#app button,#app .button,#app .checks span,#app th{white-space:normal}
+ #app .kv,#app .actions{gap:8px}
+ #app .kv>*{min-width:0}
+ #app th,#app td{padding:9px 6px}
+ #app .card{overflow-x:auto}
+}

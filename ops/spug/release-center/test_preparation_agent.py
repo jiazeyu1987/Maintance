@@ -99,19 +99,62 @@ def validate_origin_identity(origin, *, require_version=True):
             and database[2] and database[3] in ('0','1','2'), 'Database instance identity missing or invalid')
 
 
+def terminal_history(profile):
+    """Validate a finished reservation for archival only. Never relax an active binding."""
+    from operation_journal import read_test_preparation
+    try:
+        previous = read_test_preparation(common(profile))
+    except ValueError as error:
+        from intruoyi_runtime import RuntimeBlocked
+        raise RuntimeBlocked(str(error)) from error
+    require(previous and previous['status'] in ('released', 'aborted'),
+            'Existing preparation must be reconciled; never overwrite')
+    historical = profile
+    if previous['profileSha256'] != profile_digest(profile):
+        # These two online-only settings were introduced after offline preparations.
+        # The full earlier profile must still match byte-for-byte by digest.
+        historical = {k:v for k,v in profile.items() if k not in ('onlineWindowScope', 'onlineCheckpointCommits')}
+    value, root = load(historical, previous['preparation'])
+    require(value == previous and root.is_dir() and not os.path.lexists(str(root/'reservation-final.private.json')),
+            'Terminal preparation history missing or already archived')
+    return value, root
+
+
+def verify_unstarted(profile, payload):
+    """Under the common operation lock, prove the previous reservation was never displaced."""
+    from datetime import datetime, timezone
+    binding = payload['preparation']
+    validate(profile, binding)
+    job = binding['buildJobId']
+    require(payload.get('originalJobId') == payload.get('originalBuildJobId') == job,
+            'Original build cancellation required')
+    op = payload['preparationOperationId']
+    record = inspect_operation(profile, op, job)
+    expected = dict(profile=profile, action='prepare-test-build', preparation=binding,
+                    workflowJobId=job, operationId=op)
+    require(record.get('status') == 'failed' and record.get('worker') == 'stopped'
+            and record.get('action') == expected['action'] and record.get('binding') == sha(expected)
+            and record.get('errorType') == 'RuntimeBlocked' and record.get('finishedAt'),
+            'Stopped failed preparation with exact payload required')
+    previous, _ = terminal_history(profile)
+    start = datetime.strptime(record['startedAt'], '%Y-%m-%dT%H:%M:%S.%f+00:00').replace(tzinfo=timezone.utc)
+    root = common(profile)
+    stamp = (root/'.test-build-preparation.json').lstat()
+    require(previous['preparation']['buildJobId'] != job and previous['preparation']['releaseTag'] != binding['releaseTag']
+            and max(stamp.st_ctime, stamp.st_mtime) < start.timestamp()
+            and not os.path.lexists(str(root/'.test-build-preparations'/job)),
+            'Prior reservation must predate the failed operation without later preparation effects')
+    return previous['preparation']
+
+
 def prepare(profile,payload,api):
     binding=payload['preparation'];validate(profile,binding)
     require(payload.get('workflowJobId')==binding['buildJobId']
             and re.fullmatch(r'OP-[a-f0-9]{20}',payload.get('operationId','')), 'Journalled preparation owner required')
     reservation=common(profile)/'.test-build-preparation.json'
     if reservation.exists():
-        require(reservation.is_file() and not reservation.is_symlink(),'Unsafe preparation reservation')
-        previous=json.loads(reservation.read_text('utf-8'))
-        require(previous.get('status') in ('released','aborted'),'Existing preparation must be reconciled; never overwrite')
-        previous,previous_root=load(profile,previous['preparation'])
-        archived=previous_root/'reservation-final.private.json'
-        require(not archived.exists(),'Preparation history already archived')
-        os.rename(reservation,archived)
+        previous,previous_root=terminal_history(profile)
+        os.rename(reservation,previous_root/'reservation-final.private.json')
     # Only this strictly read-only section can return a no-target-effects
     # receipt. The journal persists it; callers must not infer it from absence.
     try:
@@ -313,7 +356,26 @@ def abort_container_identity(current, old, step, name):
 
 
 def abort(profile,payload,api):
-    binding=payload['preparation'];value,root=load(profile,binding)
+    binding = payload['preparation']
+    if payload.get('preparationOperationId'):
+        from operation_journal import read_test_preparation
+        current = read_test_preparation(common(profile))
+        if current and current['preparation'] != binding:
+            prior = verify_unstarted(profile, payload)
+            api['check_fence'](profile)
+            require(all(api['remote'].inspect(n)['State']['Running'] for n in names(profile)),
+                    'Original registered services must be running')
+            require(api['remote'].sql(profile, "SELECT COUNT(*) FROM infra_release_migration WHERE release_tag='"
+                                      +binding['releaseTag']+"';") == '0', 'Unexpected migration effects')
+            after = api['observe'](profile)
+            validate_origin_identity(after)
+            require(after.get('backendHealth', {}).get('status') == 'UP' and after.get('frontendHttpStatus') == 200
+                    and after.get('maintenance') is False
+                    and after.get('readOnly') == dict(read_only=False, super_read_only=False),
+                    'Open writable original test service required')
+            return dict(preparation=binding, status='aborted', observation=after, noTargetEffects=True,
+                        previousPreparation=prior, preparationOperationId=payload['preparationOperationId'])
+    value,root=load(profile,binding)
     deployment_owner=value.get('deploymentJobId') or value.get('cancelledDeploymentJobId')
     original_job=deployment_owner or binding['buildJobId']
     require(payload.get('originalJobId')==original_job or (not deployment_owner and
@@ -419,9 +481,12 @@ def bind(profile,manifest,root,api):
                                  operationId=progress['operationId']),api)
     value,_=load(profile,binding)
     moves=[]
+    verified={}
     for path in paths:
+        verified[path.name]=sealed_file_identity(path)
         digest=file_sha(path)
-        require(digest==expected_hashes[path],'Prepared recovery artifact changed before binding')
+        require(digest==expected_hashes[path] and verified[path.name]==sealed_file_identity(path),
+                'Prepared recovery artifact changed before binding')
         moves.append(dict(name=path.name,sha256=digest))
     plan=dict(schemaVersion='TestPreparationBindingPlan/v1',preparation=binding,deploymentJobId=progress['jobId'],
               targetRoot=str(root),moves=moves,recovery=recovery)
@@ -430,11 +495,18 @@ def bind(profile,manifest,root,api):
     api['private_json'](plan_path,plan)
     value.update(status='deploying',bindingPhase='moving',bindingStartedAt=now(),bindingPlanSha256=file_sha(plan_path));save(profile,value)
     # The durable plan permits an explicit cancellation to reverse any prefix.
+    bound={}
     for path in paths:
+        require(verified[path.name]==sealed_file_identity(path),'Verified preparation changed before move')
         os.rename(path,root/path.name)
+        identity=sealed_file_identity(root/path.name)
+        require(dict(verified[path.name],ctimeNs=identity['ctimeNs'])==identity,
+                'Verified preparation changed during move')
+        bound[path.name]=identity
     api['private_json'](root/'recovery-record.private.json',recovery)
     api['private_json'](source/'deployment-binding.private.json',dict(deploymentJobId=progress['jobId'],
-        recordSha256=value['recordSha256'],recoveryRecordSha256=file_sha(root/'recovery-record.private.json'),root=str(root)))
+        recordSha256=value['recordSha256'],recoveryRecordSha256=file_sha(root/'recovery-record.private.json'),
+        root=str(root),sealedArtifactIdentities=bound))
     value['bindingPhase']='bound';value['fenceReleaseIntent']=True;save(profile,value)
     api['remote'].sql(profile,'SET GLOBAL super_read_only=OFF; SET GLOBAL read_only=OFF;')
     api['check_fence'](profile)

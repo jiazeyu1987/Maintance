@@ -9,6 +9,7 @@ import re
 import secrets
 import shutil
 import subprocess
+import sys
 import tarfile
 import threading
 import time
@@ -136,7 +137,8 @@ class Executor:
             return json.loads(json.dumps(dict(self.state, deploymentBlocks=deployment_blocks(self.state), application=dict(id=self.c['applicationId'], name=self.c['displayName'], repo=self.c['repo'], ports=self.c['ports']))))
 
     def check_deployment_order(self, action, package, environments=None):
-        reason = deployment_block(action, package, self.state['environments'] if environments is None else environments)
+        reason = deployment_block(action, package, self.state['environments'] if environments is None else environments,
+                                  require_production_recovery=False)
         require(reason is None, reason)
 
     def commits(self):
@@ -182,7 +184,7 @@ class Executor:
                 return existing[0]
             require(not any(j['status'] == 'running' or (j['status'] == 'interrupted' and not j.get('resolution')) for j in self.state['jobs']) or
                     (action == 'resolve-task' and not any(j['status'] == 'running' for j in self.state['jobs'])), 'Running/interrupted task blocks execution; inspect original task')
-            tag = payload.get('releaseTag')
+            tag = None if action == 'build-release' else payload.get('releaseTag')
             if action not in ('build-release', 'resolve-task'):
                 # Full archive validation runs in execute before any side effect.
                 # Do not hold the HTTP/state lock while hashing gigabyte images.
@@ -228,6 +230,17 @@ class Executor:
                 require(payload.get('decision') in ('retry', 'abandon'), 'Explicit retry or abandon decision required')
                 require(isinstance(payload.get('note'), str) and len(payload['note'].strip()) >= 5, 'Technical investigation note required')
             job = dict(id='JOB-' + secrets.token_hex(5), requestId=request_id, action=action, payload=payload, releaseTag=tag, actor=actor, status='running', createdAt=stamp(), logs=[])
+            if action == 'build-release' and actor == 'runtime-control-service':
+                job['releaseExecutionContract'] = SERVICE_CONTRACT_VERSION
+            if action == 'publish-test':
+                job['target'] = 'test'
+                if all(key in payload for key in ('expectedBuildJobId', 'expectedExternalPackageSha256',
+                                                   'expectedExternalManifestSha256')):
+                    job['externalPackageBinding'] = dict(
+                        buildJobId=payload['expectedBuildJobId'],
+                        packageSha256=payload['expectedExternalPackageSha256'],
+                        manifestSha256=payload['expectedExternalManifestSha256'],
+                        releaseTag=tag)
             self.state['jobs'].insert(0, job)
             self.save()
             self.worker = threading.Thread(target=self.execute, args=(job,), daemon=True)
@@ -351,6 +364,13 @@ class Executor:
             self.log(job, 'Succeeded; all required checks passed')
         except Exception as exc:
             job.update(status='interrupted' if getattr(exc,'remoteStatusUnknown',False) else 'failed', error=str(exc).replace(self.password, '[REDACTED]'))
+            if (job.get('releaseExecutionContract') == SERVICE_CONTRACT_VERSION
+                    and job['action'] == 'build-release' and job['status'] == 'failed'
+                    and job['payload'].get('prepareTest') is True and not job.get('effectsStarted')
+                    and 'testPreparation' not in job and 'testPreparationBinding' not in job
+                    and not job.get('remoteOperations')):
+                # Preparation persists its binding before the first target operation.
+                job['testPreparation'] = dict(status='not-started', noTargetEffects=True)
             if (p and env and job['action'] not in ('reject-acceptance', 'verify-restore-drill')
                     and job['payload'].get('purpose') != 'restore-drill' and not job.get('technicalVerification')):
                 kind = 'preparation' if job['action'] == 'prepare-rehearsal' else ('acceptance' if job['action'].startswith('accept-') or job['action'] in ('mark-tested', 'function-passed') else 'deployment')
@@ -976,12 +996,61 @@ class Executor:
         self.log(job, 'Isolated rehearsal restored from ' + source_env + ' DB and its original application images; passed origin evidence retained')
 
 
+def executor_service_capabilities(executor):
+    """Report only service contracts implemented by this running executor."""
+    capabilities = dict(sourceSyncConfigured=False, requestLookup=False,
+                        reservedTagAllocation=False, externalPublishBinding=False,
+                        prepareTest=False, parallelTestPreparation=False)
+    from request_lookup import lookup_request
+    capabilities['requestLookup'] = callable(lookup_request)
+
+    config = getattr(executor, 'c', {})
+    if config.get('applicationId') != 'intruoyi' or config.get('runtimeKind') != 'remote-intruoyi':
+        return capabilities
+
+    cls = type(executor)
+    exact_runtime_contract = (cls.__module__ in ('intruoyi_executor', '__main__')
+                              and getattr(sys.modules.get(cls.__module__), 'IntRuoyiExecutor', None) is cls
+                              and getattr(cls, 'SERVICE_RUNTIME_CONTROL_CONTRACT', None)
+                              == 'SpugRuntimeControl/v1')
+    has_remote_build = (exact_runtime_contract and callable(getattr(cls, 'build', None))
+                        and getattr(cls, 'build') is not Executor.build
+                        and callable(getattr(cls, 'submit', None)) and getattr(cls, 'submit') is not Executor.submit
+                        and callable(getattr(cls, 'execute_bound', None)))
+    try:
+        from intruoyi_release_contract import REMOTE_PATTERN, allocate_release_tag
+        from intruoyi_external_release import validate_expected_test_publish
+        from parallel_test_build import build_with_preparation
+        capabilities['reservedTagAllocation'] = has_remote_build and callable(allocate_release_tag)
+        capabilities['externalPublishBinding'] = has_remote_build and callable(validate_expected_test_publish)
+        has_preparation = (has_remote_build and callable(build_with_preparation)
+                           and callable(getattr(cls, 'check_test_preparation_admission', None))
+                           and callable(getattr(cls, 'test_preparation_owner', None)))
+        capabilities['prepareTest'] = has_preparation
+        capabilities['parallelTestPreparation'] = has_preparation
+        remote = config.get('sourceRemote')
+        if has_remote_build and isinstance(remote, str) and REMOTE_PATTERN.fullmatch(remote):
+            try:
+                capabilities['sourceSyncConfigured'] = bool(executor.run(
+                    ['git', '-C', config['repo'], 'remote', 'get-url', remote], timeout=5).strip())
+            except Exception:
+                capabilities['sourceSyncConfigured'] = False
+    except ImportError as exc:
+        raise RuntimeError('Release service contract dependencies are incomplete') from exc
+    return capabilities
+
+
+SERVICE_CONTRACT_VERSION = 'SpugRuntimeControl/v1'
+
+
 def create_server(executor, config):
     from package_catalog import CatalogCache
     key = config['bridgeKey']
     catalog = CatalogCache(executor)
-    identity = dict(schemaVersion='ReleaseExecutorIdentity/v1',
-                    application=dict(id=executor.c['applicationId'], repo=executor.c['repo']))
+    capabilities = executor_service_capabilities(executor)
+    identity = dict(schemaVersion='ReleaseExecutorIdentity/v1', contractVersion=SERVICE_CONTRACT_VERSION,
+                    application=dict(id=executor.c['applicationId'], repo=executor.c['repo']),
+                    capabilities=capabilities)
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -1012,6 +1081,11 @@ def create_server(executor, config):
                         rows = [job for job in executor.state['jobs'] if job['id'] == detail[1]]
                         require(len(rows) == 1, 'Task detail not found')
                         return self.reply(200, rows[0])
+                request = re.fullmatch(r'/requests/([a-zA-Z0-9-]{8,80})', self.path)
+                if self.command == 'GET' and request:
+                    from request_lookup import lookup_request
+                    with executor.lock:
+                        return self.reply(200, lookup_request(executor.state['jobs'], request[1]))
                 if self.command == 'GET' and self.path in ('/package-catalog', '/package-catalog?refresh=1'):
                     return self.reply(200, catalog.get(force=self.path.endswith('?refresh=1')))
                 presence = re.fullmatch(r'/package-catalog/verify/([a-f0-9]{64})(\?refresh=1)?', self.path)

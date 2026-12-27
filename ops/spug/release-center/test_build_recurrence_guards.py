@@ -180,7 +180,7 @@ class ArtifactGuardTest(unittest.TestCase):
                     Path(command[-1]).write_bytes((root/'packages'/job['releaseTag']/'build-context/backend/release-info.json').read_bytes())
                 return b''
             executor = SimpleNamespace(c=config,root=root,run=run,save=lambda:None,lock=threading.RLock(),
-                step=lambda job,name:steps.append(name),state={'packages':[],
+                step=lambda job,name:steps.append(name),state={'jobs':[job],'packages':[],
                     'environments':{e:{'baselineStatus':'registered','ledgerRecords':[]} for e in ('test','prod','backup')}})
             with patch.object(builder,'validate_source_contract',return_value={'commit':'a'*40}), \
                  patch.object(builder,'verify_login',return_value={'gxpAuditMode':'DEVELOPMENT_DISABLED'}), \
@@ -227,6 +227,15 @@ class DirectDiagnosticTest(unittest.TestCase):
             result = checks.workflow(executor, {'id':'check', 'payload':{'operation':'build-release'}}, None)
         self.assertEqual(result['registeredTargets'], ['test','prod','backup'])
 
+    def bind_recovery(self, fixture):
+        # Use the current proof fixture so admission exercises the real verification code.
+        from test_technical_verification import TechnicalVerificationTest
+        fixture.package.update(packageSha256='c'*64, manifestSha256='d'*64)
+        fixture.e.state['environments']['test']['releaseTag'] = fixture.package['releaseTag']
+        TechnicalVerificationTest.seed_production_recovery(
+            SimpleNamespace(executor=fixture.e, package=fixture.package, tag=fixture.package['releaseTag']))
+        fixture.obs['fingerprint'] = fixture.e.state['environments']['prod']['fingerprint']
+
     def test_direct_production_precheck_accepts_tested_stage_but_requires_test_proof(self):
         from test_release_precheck import PrecheckTest
         from test_direct_release import POLICY
@@ -236,6 +245,9 @@ class DirectDiagnosticTest(unittest.TestCase):
         fixture.package['stage'] = 'tested'
         executor.technical_passed = Mock(return_value=True)
         job = fixture.job('promote-prod')
+        with self.assertRaisesRegex(ValueError, 'PRODUCTION_RECOVERY_REQUIRED'):
+            checks.workflow(executor, job, fixture.package)
+        self.bind_recovery(fixture)
         with patch.object(checks, 'passed_rehearsal', create=True, side_effect=AssertionError('cancelled rehearsal')):
             checks.workflow(executor, job, fixture.package)
         executor.technical_passed.assert_called_once_with(fixture.package, 'test')
@@ -255,6 +267,8 @@ class DirectDiagnosticTest(unittest.TestCase):
             executor.check_deployment_order = Mock()
             executor.direct_validation_basis = Mock(return_value={'status':'bound'})
             job = fixture.job(operation)
+            if target == 'prod':
+                self.bind_recovery(fixture)
             if target == 'backup':
                 fixture.obs.update(releaseTag=fixture.package['releaseTag'],
                     images={r:fixture.manifest['images'][r]['id'] for r in ('backend','frontend')})

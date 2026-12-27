@@ -130,22 +130,72 @@ class AcceptanceIngressTests(unittest.TestCase):
         with socket.socket() as allocator:
             allocator.bind(('127.0.0.1',0))
             port = allocator.getsockname()[1]
+        result = self.local_probe(port=port)
+        self.assertTrue(result['reachable'])
+        with socket.socket() as client:
+            self.assertNotEqual(client.connect_ex(('127.0.0.1',port)),0)
+
+    def local_probe(self, transform=lambda s: s, port=None):
+        if port is None:
+            with socket.socket() as allocator:
+                allocator.bind(('127.0.0.1', 0))
+                port = allocator.getsockname()[1]
         runtime = SimpleNamespace(profile=lambda env:dict(host='127.0.0.1',python=sys.executable,
             acceptanceUrl='http://127.0.0.1:'+str(port),entryUrl='http://127.0.0.1:1'),ssh_options=lambda:[])
         real_popen = subprocess.Popen
         commands = []
         def local_transport(command, **kwargs):
-            # Replace only SSH transport; execute the production HTTP server and
-            # request path unchanged in a separate real Python process.
+            # Substitute the SSH transport, keeping a real process and TCP socket.
             parts = shlex.split(command[-1])
             commands.append(parts)
-            return real_popen([sys.executable,'-u','-c',parts[-2],parts[-1]],**kwargs)
+            return real_popen([sys.executable,'-u','-c',transform(parts[-2]),parts[-1]],**kwargs)
         with patch('acceptance_probe.subprocess.Popen',side_effect=local_transport):
             result = acceptance_probe.check(runtime,'backup')
-        self.assertTrue(result['reachable'])
         self.assertEqual(len(commands),1)
-        with socket.socket() as client:
-            self.assertNotEqual(client.connect_ex(('127.0.0.1',port)),0)
+        return result
+
+    def test_slow_listener_does_not_consume_an_expired_request(self):
+        # The socket is listening but the server cannot handle requests yet.
+        import http.client
+        with tempfile.TemporaryDirectory() as folder:
+            ready = Path(folder) / 'listening'
+            def delayed(script):
+                setup = 'server=Server((host,port),Handler)'
+                return script.replace(setup, setup + '\ntime.sleep(1.8)\n' +
+                                      f'from pathlib import Path; Path({str(ready)!r}).touch()')
+            connect = http.client.HTTPConnection.connect
+            def checked_connect(connection):
+                self.assertTrue(ready.exists(), 'HTTP sent before listener was ready')
+                return connect(connection)
+            with patch.object(http.client.HTTPConnection, 'connect', checked_connect):
+                self.assertTrue(self.local_probe(delayed)['reachable'])
+
+    def test_occupied_port_gets_no_probe_traffic(self):
+        with socket.socket() as listener:
+            if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+                listener.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            listener.bind(('127.0.0.1', 0))
+            listener.listen()
+            with self.assertRaisesRegex(ValueError, 'listener'):
+                self.local_probe(port=listener.getsockname()[1])
+            listener.settimeout(0.2)
+            with self.assertRaises(socket.timeout):
+                listener.accept()
+
+    def test_wrong_http_nonce_and_unsuccessful_exit_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'identity mismatch'):
+            self.local_probe(lambda s: s.replace('write(token.encode())', 'write(b"wrong")'))
+        with self.assertRaisesRegex(ValueError, 'ingress'):
+            self.local_probe(lambda s: s.replace('0 if server.verified else 2', '2'))
+
+    def test_listener_startup_is_bounded(self):
+        with patch.object(acceptance_probe, 'LISTENER_START_TIMEOUT', 0.25):
+            with self.assertRaisesRegex(ValueError, 'listener.*timeout'):
+                self.local_probe(lambda s: 'import time; time.sleep(1.2)\n' + s)
+
+    def test_readiness_must_belong_to_this_process(self):
+        with self.assertRaisesRegex(ValueError, 'listener'):
+            self.local_probe(lambda s: s.replace("'READY '+token", "'READY '+('0'*48)"))
 
     def test_unreachable_ingress_never_calls_preflight_or_deploy(self):
         runtime = Runtime({'targets':{}})

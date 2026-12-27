@@ -14,6 +14,16 @@ function harness(){
  return {dispatch:(name,target)=>listeners.get(name).callback({target}),listener:name=>listeners.get(name),set:snapshot=>{context.inputSnapshot=snapshot;vm.runInContext("state=inputSnapshot;applicationId=state.application.id;applications=[{id:applicationId,name:state.application.name,status:'ready',scope:'scope fixture'}];selected=state.packages[0]?.releaseTag||'';",context);},render:page=>{vm.runInContext(`page=${page};render();`,context);return element('app').innerHTML;},evaluate:expression=>vm.runInContext(expression,context)};
 }
 const candidate={releaseTag:'candidate',gitCommit:'a'.repeat(40),packageSha256:'package-hash',manifestSha256:'manifest-hash',stage:'function-passed',baseline:false,rehearsals:[]};
+const recoveryProof=(tag=candidate.releaseTag,packageSha256=candidate.packageSha256,manifestSha256=candidate.manifestSha256)=>({
+ version:'ProductionRecoveryProof/v1',status:'PASSED',releaseTag:tag,packageSha256,manifestSha256,
+ sourceFingerprint:'source-fingerprint',targetFingerprint:'isolated-target-fingerprint',targetConfigRef:'isolated-target',
+ backup:{state:'SUCCEEDED',backupKind:'FULL',recoveryPointRef:'point-123',chainDigest:'chain-digest',
+  archiveReadback:{status:'PASSED',allMembersVerified:true}},
+ cleanup:{confirmed:true,planDigest:'cleanup-digest',confirmedDigest:'cleanup-digest'},
+ restore:{state:'SUCCEEDED',recoveryPointRef:'point-123',targetFingerprint:'isolated-target-fingerprint'},
+ checks:{database:'PASSED',objects:'PASSED',versionConfig:'PASSED',backendHealth:'UP',frontendHttpStatus:200,keyBusinessPages:'PASSED'},
+ expiresAt:'2099-12-16T08:00:00Z'
+});
 const remote={deploymentBlocks:{candidate:{}},application:{id:'intruoyi',name:'IntRuoyi',runtimeKind:'remote-intruoyi',repo:'E:/IntRuoyi',targets:{test:{label:'实际测试服 .58',url:'http://test.example.invalid'},prod:{label:'实际正式服 .57',url:'http://prod.example.invalid',acceptanceUrl:'http://accept.example.invalid/private'},backup:{label:'实际备用服 .59',url:'http://backup.example.invalid'},rehearsal:{label:'独立验证机',url:'http://verify.example.invalid'}},capabilities:{initializeBaseline:false,auditBaseline:false,registerTargets:true,buildRelease:true,prepareRehearsal:false},capabilityReasons:{prepareRehearsal:'尚未配置真实隔离目标'},packageStoragePath:'E:/ReleasePackages',nasPath:'//nas/releases'},packages:[candidate],jobs:[],environments:{test:{releaseTag:'baseline-test',baselineStatus:'registered',maintenance:false,observedAt:'2026-10-21T20:00:00+08:00',backendHealth:'UP',frontendHttpStatus:200,migrationCount:3,imageIds:{backend:'sha256:backend',frontend:'sha256:frontend'},schemaSha256:'schema-hash',fingerprint:'fingerprint'},prod:{releaseTag:'baseline-prod',baselineStatus:'registered',maintenance:true},backup:{error:'SSH read refused',maintenanceUnknown:true}}};
 const h=harness();h.set(remote);
 assert.match(h.evaluate(`buildCloseout({buildWorktreeCleanup:{status:'pending'}})`),/清理中/);
@@ -27,14 +37,102 @@ assert.match(resourceReport,/恢复点引用/);assert.match(resourceReport,/clea
 assert.match(resourceReport,/retry-release-cleanup/);assert.match(resourceReport,/容器/);
 const direct=harness();direct.set(JSON.parse(JSON.stringify({...remote,application:{...remote.application,
  releaseWorkflow:{version:'direct-three-server-v1',productionRecovery:'external'}},packages:[{...candidate,stage:'tested'}]})));
-assert(!/data-action="promote-prod" disabled/.test(direct.render(5)),'Direct workflow promotes the tested original package without rehearsal');
+assert(/data-action="promote-prod" disabled/.test(direct.render(5)),'Production promotion stays blocked until the bound recovery proof exists');
+assert(direct.render(5).includes('晋级前正式服保护点与隔离恢复演练'));
+assert(!direct.render(5).includes('data-action="production-recovery"'),'No working recovery controls without a configured backend');
+direct.evaluate(`state.environments.prod.fingerprint='source';state.environments.prod.maintenance=false;
+ state.environments.test.releaseTag=selected;
+ state.application.productionRecoverySelection={mode:'skip-validation',releaseTag:selected,packageSha256:pkg().packageSha256,
+ manifestSha256:pkg().manifestSha256,sourceFingerprint:'source',sourceReleaseTag:'baseline-prod',normalBackupRef:'backup-12345'}`);
+assert(!/data-action="promote-prod" disabled/.test(direct.render(5)), 'Bound optional checks permit promotion');
+assert.match(direct.render(5),/本次不执行备份完整性验证和隔离恢复演练/);
+assert.match(direct.render(5),/backup-12345/);
+direct.evaluate("state.environments.prod.fingerprint='changed'");
+assert(/data-action="promote-prod" disabled/.test(direct.render(5)));
+direct.evaluate("delete state.application.productionRecoverySelection;state.environments.prod={releaseTag:'baseline-prod',baselineStatus:'registered',maintenance:true};state.environments.test.releaseTag='baseline-test'");
+const protection=harness();
+protection.set(JSON.parse(JSON.stringify({...remote,application:{...remote.application,capabilities:{productionRecovery:true},
+ releaseWorkflow:{version:'direct-three-server-v1',productionRecovery:'external'}},packages:[{...candidate,stage:'tested'}]})));
+assert(protection.render(5).includes('data-backup-kind="FULL"'));
+assert(protection.render(5).includes('data-backup-kind="INCREMENTAL"'));
+assert(!protection.render(4).includes('data-action="production-recovery"'));
+protection.evaluate("state.deploymentBlocks.candidate={'promote-prod':'STALE_RELEASE：候选包已落后'}");
+assert(!protection.render(5).includes('data-step="start"'),'Do not create a production backup for a stale release');
+protection.evaluate("state.deploymentBlocks.candidate={'promote-prod':'PRODUCTION_RECOVERY_REQUIRED：缺少保护点'}");
+assert(protection.render(5).includes('data-step="start"'),'A missing proof is the reason for starting this workflow');
+protection.evaluate("pkg().stage='test-deployed'");
+assert(!protection.render(5).includes('data-step="start"'),'An untested candidate cannot start a backup');
+const preview={planDigest:'a'.repeat(64),objects:[{kind:'volume',name:'test-vol',bytes:42},{kind:'container',name:'<wo&rk>'}],
+ retained:['指纹归档','<NAS>'],expiresAt:'2099-01-01T00:00:00Z'};
+const workflow={workflowId:'workflow123',releaseTag:'candidate',packageSha256:candidate.packageSha256,manifestSha256:candidate.manifestSha256,
+ sourceConfigRef:'prod1',targetConfigRef:'target1',state:'AWAITING_CONFIRMATION',backupKind:'FULL',backupOperationId:'backup1',preview};
+protection.evaluate(`pkg().stage='tested';pkg().productionRecoveryWorkflow=${JSON.stringify(workflow)}`);
+const awaiting=protection.render(5);
+for(const expected of ['workflow123','prod1','target1','backup1','test-vol','42','&lt;wo&amp;rk&gt;','指纹归档','&lt;NAS&gt;',preview.planDigest,preview.expiresAt,'data-step="confirm"','data-step="refresh"'])
+ assert(awaiting.includes(expected),`Missing protection field ${expected}`);
+assert(!awaiting.includes('data-step="start"')&&!awaiting.includes('<wo&rk>'));
+protection.evaluate("state.jobs.push({id:'JOB-lost',releaseTag:'candidate',action:'production-recovery',workflowId:'workflow123',status:'interrupted'})");
+assert(protection.render(5).includes('data-step="refresh"'),'An interrupted workflow must remain queryable');
+assert(!protection.render(5).includes('data-step="confirm"'));
+protection.evaluate("state.jobs.at(-1).workflowId='other'");
+assert(!protection.render(5).includes('data-step="refresh"'));
+protection.evaluate("state.jobs.pop()");
+protection.evaluate("state.deploymentBlocks.candidate={'promote-prod':'RELEASE_ALREADY_DEPLOYED：已上线'}");
+assert(!protection.render(5).includes('data-step="confirm"'),'A deployed version cannot dispatch new cleanup');
+assert(protection.render(5).includes('data-step="refresh"'));
+protection.evaluate("state.deploymentBlocks.candidate={}");
+protection.evaluate("pkg().productionRecoveryWorkflow.preview.objects=[]");
+assert(protection.render(5).includes('目标为空')&&protection.render(5).includes('data-step="confirm"'));
+for(const change of ['preview.expiresAt="2000-01-01T00:00:00Z"','preview.objects=[{}]','preview.retained=[]','preview.planDigest="short"','targetConfigRef=""','state="UNKNOWN"','state="FAILED"','state="BACKUP_RUNNING"','state="OTHER"','manifestSha256="other"']){
+ protection.evaluate(`pkg().productionRecoveryWorkflow=${JSON.stringify(workflow)};pkg().productionRecoveryWorkflow.${change}`);
+ assert(!protection.render(5).includes('data-step="confirm"'),change);
+ assert(!protection.render(5).includes('data-step="start"'),change);
+}
+protection.evaluate(`pkg().productionRecoveryWorkflow=${JSON.stringify(workflow)};pkg().productionRecovery=${JSON.stringify(recoveryProof())}`);
+assert(/data-action="promote-prod" disabled/.test(protection.render(5)),'Active recovery invalidates older proof');
+protection.evaluate("pkg().productionRecoveryWorkflow.state='PASSED';delete pkg().productionRecovery");
+assert(/data-action="promote-prod" disabled/.test(protection.render(5)),'PASSED state cannot replace the proof');
+assert(!protection.render(5).includes('data-step="refresh"'),'A passed workflow has no refresh command');
+protection.evaluate(`pkg().productionRecovery=${JSON.stringify(recoveryProof())};pkg().productionRecovery.expiresAt='2000-01-01T00:00:00Z'`);
+assert(/data-action="promote-prod" disabled/.test(protection.render(5)),'Expired proof cannot open promotion');
+assert(protection.render(5).includes('data-step="start"'),'A new backup can replace an expired proof');
+protection.evaluate("pkg().productionRecoveryWorkflow.state='UNKNOWN';pkg().productionRecoveryWorkflow.errorCode='<untrusted>'");
+protection.evaluate("delete pkg().productionRecovery;pkg().productionRecoveryWorkflow.admissionRejected=true");
+assert(!protection.render(5).includes('data-step="start"'));
+protection.evaluate("pkg().productionRecoveryWorkflow.state='FAILED'");
+assert(protection.render(5).includes('data-step="start"'));
+protection.evaluate("pkg().productionRecoveryWorkflow.state='UNKNOWN'");
+assert(protection.render(5).includes('&lt;untrusted&gt;'));
+assert(protection.render(5).includes('data-step="refresh"'));
+protection.evaluate("delete pkg().productionRecoveryWorkflow;state.packages.push({...pkg(),releaseTag:'other',productionRecoveryWorkflow:{state:'VERIFYING'}})");
+assert(!protection.render(5).includes('data-step="start"'),'Only one package owns the recovery lease at a time');
+assert(protection.render(5).includes('other'));
+protection.evaluate("state.packages.pop();state.application.capabilities.productionRecovery=false;state.application.capabilityReasons={productionRecovery:'missing <configuration>'}");
+assert(protection.render(5).includes('missing &lt;configuration&gt;'));
+assert(!protection.render(5).includes('data-action="production-recovery"'));
+console.log('Recovery actions require a tested package, configured service and current isolated target preview');
 assert(!direct.evaluate('flow(3)').includes('隔离升级验证'),'Direct workflow has four main steps');
 assert(direct.render(3).includes('进入正式服发布'),'Test page leads directly to production');
-assert(direct.render(5).includes('独立备份与恢复'),'Production recovery responsibility is explicit');
+assert(direct.render(5).includes('正式服保护点与隔离恢复演练'),'Promotion order names the independent recovery rehearsal first');
 assert(!direct.evaluate('technicalResults(pkg())').includes('独立验证机'),'Optional rehearsal is not a mandatory target result');
 assert(direct.render(4).includes('可选'),'Retained rehearsal management is explicitly optional');
 direct.evaluate("state.packages[0].stage='rehearsal-passed'");
-assert(!/data-action="promote-prod" disabled/.test(direct.render(5)),'A retained optional rehearsal does not block the direct policy');
+assert(/data-action="promote-prod" disabled/.test(direct.render(5)),'A retained optional upgrade rehearsal cannot replace the recovery proof');
+direct.evaluate(`state.packages[0].productionRecovery=${JSON.stringify(recoveryProof())}`);
+assert(/data-action="promote-prod" disabled/.test(direct.render(5)),'A standalone proof cannot bypass the workflow');
+function closeWorkflow(page) {
+ page.evaluate(`pkg().productionRecoveryWorkflow={...${JSON.stringify(workflow)},state:'PASSED'};pkg().productionRecovery.workflowId=pkg().productionRecoveryWorkflow.workflowId`);
+}
+closeWorkflow(direct);
+assert(!/data-action="promote-prod" disabled/.test(direct.render(5)),'A bound server proof and clear server ordering decision enable promotion');
+assert(direct.render(5).includes('NAS 清单 / 独立读回'));
+assert(direct.render(5).includes('数据库'));
+assert(direct.render(5).includes('正式来源指纹'));
+assert(direct.render(5).includes('恢复链摘要'));
+direct.evaluate("state.packages[0].productionRecovery.cleanup.planDigest='<img src=x onerror=alert(1)>'");
+const unsafeProof=direct.render(5);
+assert(unsafeProof.includes('&lt;img src=x onerror=alert(1)&gt;'));
+assert(!unsafeProof.includes('<img src=x onerror=alert(1)>'));
 direct.evaluate("state.application.capabilities.releaseRecovery=true;state.jobs=[{id:'external-prod',action:'promote-prod',target:'prod',releaseTag:'candidate',status:'failed',effectsStarted:true,workflowPolicy:{recoveryMode:'external'},originState:{releaseTag:'old'}}];state.packages[0].outcomes={prod:{deployment:{jobId:'external-prod',status:'failed'}}}");
 const externalRecovery=direct.evaluate('recoveryPanel()');
 assert(externalRecovery.includes('独立备份与恢复'));
@@ -124,6 +222,9 @@ gate.evaluate("state.packages[0].activeRehearsal='prod-check';state.packages[0].
 assert(!/data-action="accept-rehearsal" disabled/.test(gate.render(4)));
 assert(!gate.render(4).includes('data-action="mark-tested"'));
 gate.evaluate("state.packages[0].stage='rehearsal-passed'");
+assert(/data-action="promote-prod" disabled/.test(gate.render(5)));
+gate.evaluate(`state.packages[0].productionRecovery=${JSON.stringify(recoveryProof())}`);
+closeWorkflow(gate);
 assert(!/data-action="promote-prod" disabled/.test(gate.render(5)));
 assert(/data-action="promote-backup" disabled/.test(gate.render(6)));
 gate.evaluate("state.packages[0].stage='prod-accepted'");
@@ -230,6 +331,19 @@ assert(!tail.render(7).includes('<option value="retry"'),'No backup continuation
 console.log('Test-only same-package tail continuation and failed-child recovery remain separate from functional acceptance');
 
 // Formal technical checks remain separate from explicit business acceptance.
+const externalLogin=harness();
+externalLogin.set(JSON.parse(JSON.stringify({...remote,jobs:[],packages:[{...candidate,stage:'test-deployed'}]})));
+externalLogin.evaluate(`
+ const ext={id:'JOB-1234567890',target:'test',action:'publish-test',status:'failed',releaseTag:pkg().releaseTag,
+  payload:{},logs:[],currentStep:'technical-login',externalPackageBinding:{packageSha256:pkg().packageSha256,manifestSha256:pkg().manifestSha256,releaseTag:pkg().releaseTag},
+  technicalVerification:{env:'test',jobId:'JOB-1234567890',status:'failed',packageSha256:pkg().packageSha256,releaseTag:pkg().releaseTag}};
+ state.jobs=[ext];pkg().outcomes={test:{deployment:{status:'succeeded',jobId:ext.id}}};
+`);
+assert(externalLogin.render(3).includes('data-action="verify-test"'),'An external login failure requires a non-promoting recheck');
+assert(!externalLogin.render(3).includes('data-action="mark-tested"'));
+externalLogin.evaluate("state.jobs[0].externalPackageBinding.manifestSha256='different'");
+assert(/data-action="verify-test" disabled/.test(externalLogin.render(3)),'Stale binding must remain blocked');
+
 const technical=harness();technical.set(JSON.parse(JSON.stringify({...remote,jobs:[],packages:[{...candidate,stage:'test-deployed'}]})));
 for(const page of [3,4,5,6]){
  const html=technical.render(page);
@@ -302,6 +416,42 @@ console.log('Remote three-check evidence, exact failure retry scope, immutable b
 
 // Exercise the existing click handler without a note textarea or network requests.
 (async()=>{
+ const click=harness();
+ click.set(JSON.parse(JSON.stringify({...remote,jobs:[],application:{...remote.application,capabilities:{productionRecovery:true},
+  releaseWorkflow:{version:'direct-three-server-v1'}},packages:[{...candidate,stage:'tested'}]})));
+ click.render(5);
+ click.evaluate("globalThis.sent=[];globalThis.prompts=[];globalThis.approve=true;globalThis.confirm=message=>{prompts.push(message);return approve;};api=async(path,payload)=>{sent.push({path,payload});return {}};refresh=async()=>{};");
+ const send=async fields=>{
+  const button={disabled:false,dataset:{action:'production-recovery',releaseTag:'candidate',...fields}};
+  await click.listener('click').callback({target:{closest:()=>button}});
+ };
+ const expected=payload=>({path:'actions/production-recovery',payload:{applicationId:'intruoyi',requestId:'',releaseTag:'candidate',...payload}});
+ const sent=()=>JSON.parse(click.evaluate("JSON.stringify(sent)"));
+ await send({step:'start',backupKind:'other'});
+ await send({step:'start',backupKind:'INCREMENTAL'});
+ await send({step:'start',backupKind:'FULL'});
+ assert.deepEqual(sent(),[expected({step:'start',backupKind:'INCREMENTAL'}),expected({step:'start',backupKind:'FULL'})]);
+ click.evaluate(`pkg().productionRecoveryWorkflow=${JSON.stringify(workflow)};approve=false`);
+ const confirmation={step:'confirm',workflowId:workflow.workflowId,planDigest:preview.planDigest};
+ await send(confirmation);
+ assert.equal(sent().length,2,'Cancellation never submits the destructive step');
+ const prompt=click.evaluate('prompts.at(-1)');
+ for(const value of [preview.planDigest,workflow.targetConfigRef,'test-vol','<wo&rk>'])assert(prompt.includes(value));
+ click.evaluate('approve=true');
+ await send({...confirmation,planDigest:'b'.repeat(64)});
+ await send({...confirmation,workflowId:'other'});
+ await send({...confirmation,releaseTag:'other'});
+ await send({step:'start',backupKind:'FULL'});
+ click.evaluate("confirm=()=>{pkg().productionRecoveryWorkflow.preview.expiresAt='2000-01-01T00:00:00Z';return true}");
+ await send(confirmation);
+ click.evaluate(`pkg().productionRecoveryWorkflow=${JSON.stringify(workflow)};confirm=()=>true`);
+ assert.equal(sent().length,2,'Reject stale confirmation and duplicate start');
+ await send({step:'refresh',workflowId:workflow.workflowId});
+ await send(confirmation);
+ assert.deepEqual(sent().slice(2),[expected({step:'refresh',workflowId:workflow.workflowId}),expected(confirmation)]);
+ console.log('Production recovery actions use exact payloads and require explicit current-plan confirmation');
+})().catch(exc=>{console.error(exc);process.exitCode=1;});
+(async()=>{
  const click=harness();click.set(JSON.parse(JSON.stringify({...remote,jobs:[],packages:[{...candidate,stage:'test-deployed'}]})));
  click.evaluate("globalThis.sent=[];api=async(path,payload)=>{sent.push({path,payload});return {}};refresh=async()=>{};");
  const button={disabled:false,dataset:{action:'mark-tested'}};
@@ -354,8 +504,16 @@ console.log('Captured-transfer continuation requires completed matching source w
 const stale=harness();stale.set(JSON.parse(JSON.stringify({...remote,jobs:[],packages:[{...candidate,stage:'rehearsal-passed'}],deploymentBlocks:{candidate:{'promote-prod':'STALE_RELEASE: current production is newer'}}})));
 assert(/data-action="promote-prod" disabled/.test(stale.render(5)));
 assert(stale.render(5).includes('STALE_RELEASE: current production is newer'));
+stale.evaluate("state.deploymentBlocks.candidate={'promote-prod':'PRODUCTION_RECOVERY_REQUIRED: NAS archive and bound restore proof are required'}");
+assert(/data-action="promote-prod" disabled/.test(stale.render(5)),'Production promotion requires recovery evidence from the server');
+assert(stale.render(5).includes('PRODUCTION_RECOVERY_REQUIRED: NAS archive and bound restore proof are required'));
 stale.evaluate("state.deploymentBlocks.candidate={}");
+assert(/data-action="promote-prod" disabled/.test(stale.render(5)),'An empty server block map cannot replace the bound package proof');
+stale.evaluate(`state.packages[0].productionRecovery=${JSON.stringify(recoveryProof())}`);
+closeWorkflow(stale);
 assert(!/data-action="promote-prod" disabled/.test(stale.render(5)));
+stale.evaluate("state.packages[0].productionRecovery.releaseTag='other'");
+assert(/data-action="promote-prod" disabled/.test(stale.render(5)),'A proof for another release tag cannot authorize this package');
 stale.evaluate("delete state.deploymentBlocks");
 assert(/data-action="promote-prod" disabled/.test(stale.render(5)),'Missing ordering decision must block normal publish');
 console.log('Stale candidate buttons disabled with server-provided reasons; unknown ordering blocks');

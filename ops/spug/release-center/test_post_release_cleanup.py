@@ -17,7 +17,7 @@ JOB = 'JOB-0123456789'
 
 
 class CleanupTests(unittest.TestCase):
-    def test_only_final_successful_acceptance_triggers_cleanup(self):
+    def test_final_acceptance_and_unverified_publish_are_distinct(self):
         e = Mock()
         e.state = dict(packages=[dict(releaseTag=CURRENT, stage='completed')], frontendPatches=[])
         for action, status in [('publish-test','succeeded'), ('accept-prod','succeeded'),
@@ -118,7 +118,7 @@ class CleanupTests(unittest.TestCase):
     def test_full_executor_calls_cleanup_only_after_execution_has_returned(self):
         from intruoyi_executor import IntRuoyiExecutor
         e=object.__new__(IntRuoyiExecutor);e.runtime=Mock();e.password='secret'
-        e.log=Mock(); e.save=Mock();e.state=dict(packages=[dict(releaseTag=CURRENT,stage='completed')])
+        e.lock=threading.RLock(); e.log=Mock(); e.save=Mock();e.state=dict(jobs=[],packages=[dict(releaseTag=CURRENT,stage='completed')])
         job=dict(id=JOB,action='accept-backup',status='running',releaseTag=CURRENT)
         e.execute_bound=Mock(side_effect=lambda j:j.update(status='succeeded'))
         with patch.object(cleanup,'perform',return_value=dict(status='succeeded')) as perform:
@@ -162,7 +162,7 @@ class CleanupTests(unittest.TestCase):
     def test_explicit_cleanup_retry_does_not_reopen_or_redeploy(self):
         from intruoyi_executor import IntRuoyiExecutor
         e=object.__new__(IntRuoyiExecutor);e.runtime=Mock();e.password='secret';e.save=Mock();e.log=Mock()
-        e.state=dict(packages=[dict(releaseTag=CURRENT,stage='completed')])
+        e.lock=threading.RLock(); e.state=dict(jobs=[],packages=[dict(releaseTag=CURRENT,stage='completed')])
         job=dict(id=JOB,action='retry-release-cleanup',cleanupAction='accept-backup',status='running',releaseTag=CURRENT)
         with patch.object(cleanup,'perform',return_value=dict(status='succeeded')) as perform:
             e.execute(job)

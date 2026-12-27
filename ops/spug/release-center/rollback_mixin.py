@@ -62,7 +62,20 @@ class RollbackMixin:
             self.step(job, 'capture-rollback-config')
             job['rollbackSnapshot'] = self.rollback_remote('capture', tag=package['releaseTag'], origin=origin)
             self.save()
-        return super().deploy(env, package, manifest, job)
+        if job.get('payload',{}).get('online') is True:
+            require(env=='test' and job['action']=='publish-test','在线发布仅限测试服')
+            import online
+            return online.run(self,job)
+        paired = job.get('payload', {}).get('blueGreen') is True
+        if paired:
+            require(env == 'test' and job['action'] == 'publish-test', '蓝绿仅允许测试服发布')
+            import live_pair
+            live_pair.pre_publish(self, job, manifest)
+        result = super().deploy(env, package, manifest, job)
+        if paired:
+            job['pairProof'] = self.state['environments']['test']['pairProof']
+            self.save()
+        return result
 
     def submit(self, action, payload, actor):
         if action not in ('rollback-preview', 'rollback-prod'):

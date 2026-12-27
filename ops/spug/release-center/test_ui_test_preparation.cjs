@@ -11,16 +11,28 @@ run("state={application:{id:'intruoyi',runtimeKind:'remote-intruoyi',capabilitie
 const field=run('testPreparationOption()');
 assert.match(field,/构建时提前停写并备份测试服/);
 assert.match(field,/保持停写/);
-assert(!/\bchecked\b/.test(field),'Early stop must require an explicit selection');
+const preparationChecked=()=>/id="prepare-test"[^>]*\bchecked\b/.test(run('testPreparationOption()'));
+assert(preparationChecked(),'Test preparation must default on for the supported release page');
+assert.match(field,/默认勾选/);
+assert.match(field,/取消勾选/);
 assert.match(field,/构建时提前检查正式服起点/);
 assert.match(field,/只读差异预警/);
 assert(!/id="early-prod-origin-check" checked/.test(field),'Origin check must default off');
-listeners.get('change')({target:{id:'prepare-test',checked:true,dataset:{}}});
+function choosePreparation(checked){
+ const box=element('prepare-test');
+ Object.assign(box,{id:'prepare-test',checked,dataset:{}});
+ listeners.get('change')({target:box});
+}
+listeners.get('change')({target:{id:'commit',value:'a'.repeat(40),dataset:{}}});
+assert(preparationChecked(),'Selecting a commit retains the default');
+choosePreparation(false);
 listeners.get('change')({target:{id:'early-prod-origin-check',checked:true,dataset:{}}});
-assert.match(run('testPreparationOption()'),/\bchecked\b/,'Polling must preserve the current explicit selection');
+assert(!preparationChecked(),'Polling must preserve the opt-out');
+assert.match(run('testPreparationOption()'),/id="early-prod-origin-check" checked/);
 listeners.get('change')({target:{id:'commit',value:'b'.repeat(40),dataset:{}}});
-assert(!/\bchecked\b/.test(run('testPreparationOption()')),'A new source must require a new explicit selection');
-listeners.get('change')({target:{id:'early-prod-origin-check',checked:true,dataset:{}}});
+assert(!preparationChecked()&&!element('prepare-test').checked,'Changing source must not undo an opt-out');
+assert.doesNotMatch(run('testPreparationOption()'),/id="early-prod-origin-check" checked/);
+choosePreparation(true);
 run('state.application.capabilities.parallelTestPreparation=false');
 assert.doesNotMatch(run('testPreparationOption()'),/id="prepare-test"/);
 run('state.application.capabilities.earlyProdOriginCheck=false');
@@ -45,7 +57,7 @@ assert.match(notStarted,/只读预检未通过/);
 assert.match(notStarted,/未停止测试服，无需恢复/);
 assert(!notStarted.includes('data-action="abort-test-preparation"'));
 assert(!notStarted.includes('保持停写'));
-async function click(action,checked=false,originCheck=false){
+async function click(action,checked=preparationChecked(),originCheck=false){
  element('commit').value='a'.repeat(40);element('prepare-test').checked=checked;element('early-prod-origin-check').checked=originCheck;
  context.sent=[];run('api=async (url,payload)=>sent.push({url,payload});refresh=async()=>{};');
  const button={disabled:false,dataset:{action,jobId:'JOB-0123456789'},closest:()=>({querySelector:()=>({value:'用户核对后取消准备'})})};
@@ -54,10 +66,22 @@ async function click(action,checked=false,originCheck=false){
  return context.sent;
 }
 (async()=>{
- let sent=await click('build-release');assert(!('prepareTest' in sent[0].payload));
- sent=await click('build-release',true);assert.equal(sent[0].payload.prepareTest,true);
+ let sent=await click('build-release');assert.equal(sent[0].payload.prepareTest,true);
+ assert(!('earlyProdOriginCheck' in sent[0].payload));
+ choosePreparation(false);
+ sent=await click('build-release');assert(!('prepareTest' in sent[0].payload));
+ assert(preparationChecked(),'After submission the next build must default to parallel preparation');
+ run('state.application.capabilities.parallelTestPreparation=false');
+ sent=await click('build-release',true);assert(!('prepareTest' in sent[0].payload));
+ run("state.application.capabilities.parallelTestPreparation=true;state.application.runtimeKind='demo'");
+ assert.equal(run('testPreparationOption()'),'');
+ sent=await click('build-release',true);assert(!('prepareTest' in sent[0].payload));
+ run("state.application.runtimeKind='remote-intruoyi'");
  sent=await click('build-release',false,true);assert.equal(sent[0].payload.earlyProdOriginCheck,true);assert(!('prepareTest' in sent[0].payload));
  sent=await click('build-release',true,true);assert.equal(sent[0].payload.prepareTest,true);assert.equal(sent[0].payload.earlyProdOriginCheck,true);
  sent=await click('abort-test-preparation');assert.equal(sent[0].payload.jobId,'JOB-0123456789');assert.equal(sent[0].payload.releaseTag,'tag');assert.equal(sent[0].payload.note,'用户核对后取消准备');
- console.log('PASS: explicit opt-in, split status, escaped diagnostics and bound cancellation UI contracts');
+ choosePreparation(false);
+ run("applications=[{id:'intruoyi',status:'ready'}];const previous=state;render=()=>{};selectApplication('intruoyi');state=previous");
+ assert(preparationChecked(),'New application selection must reset the preparation choice');
+ console.log('PASS: default parallel preparation, opt-out, isolated capabilities, status and bound cancellation');
 })().catch(e=>{console.error(e);process.exitCode=1;});

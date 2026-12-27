@@ -8,6 +8,21 @@ from test_release_identity import real_executor
 
 
 class UiStateTests(unittest.TestCase):
+    def test_preparation_origin_does_not_grow_list_by_snapshot_size(self):
+        origin = dict(releaseTag='before', schema={'tables': ['evidence'] * 10000})
+        result = dict(origin=origin, status='prepared', recordSha256='abc')
+        preparation = dict(result=result, status='deployed', binding={'buildJobId': 'JOB-a'},
+                           deploymentJobId='JOB-b', error='visible')
+        state = dict(jobs=[dict(id='JOB-a', action='build-release', testPreparation=preparation)])
+        before = copy.deepcopy(state)
+        job = project(state)['jobs'][0]
+        self.assertEqual(job['testPreparation'], dict(preparation, result=dict(
+            result, origin={'releaseTag': 'before'}, originDetailsAvailable=True)))
+        self.assertEqual(job['detailPath'], 'jobs/JOB-a')
+        self.assertEqual(state, before)
+        self.assertLess(len(json.dumps(job)), 1024)
+
+
     def test_projection_preserves_decisions_and_history_without_internal_snapshots(self):
         evidence = {'schema': ['column'] * 10000}
         job = dict(id='JOB-a', status='failed', action='check-prerequisites',

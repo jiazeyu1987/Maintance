@@ -15,6 +15,14 @@ def project(state):
             job['originState'] = pick(job['originState'], ('releaseTag',))
         if isinstance(job.get('interruptionInspection'), dict):
             job['interruptionInspection'] = pick(job['interruptionInspection'], ('disposition', 'detail', 'observedAt'))
+        preparation = job.get('testPreparation')
+        if isinstance(preparation, dict):
+            receipt = preparation.get('result')
+            if isinstance(receipt, dict) and isinstance(receipt.get('origin'), dict):
+                # The full origin remains available through the job detail endpoint.
+                summary = dict(receipt, origin=pick(receipt['origin'], ('releaseTag',)),
+                               originDetailsAvailable=True)
+                job['testPreparation'] = dict(preparation, result=summary)
         plan = job.get('migrationPlan')
         if isinstance(plan, dict) and isinstance(plan.get('items'), list):
             job['migrationPlan'] = dict(pick(plan, ('targetEnvironment', 'publishScope')),

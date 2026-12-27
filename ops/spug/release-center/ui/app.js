@@ -31,7 +31,7 @@ const technicallyReconciled=j=>{
  return technicalRecords(p).some(record=>record?.jobId===j.reconciledBy&&record.env===(j.target||j.env||j.payload?.target)&&record.releaseTag===p.releaseTag&&record.packageSha256===p.packageSha256&&record.status==='passed'&&['version','upgrade','login'].every(key=>record.checks?.[key]?.status==='passed'));
 };
 const historicalBusinessFailure=j=>remoteApplication()&&j.action==='reject-acceptance'&&j.status==='failed'&&!j.effectsStarted&&!['prod','backup'].includes(j.target);
-const technicalAction=id=>remoteApplication()&&['mark-tested','accept-rehearsal','verify-prod','verify-backup'].includes(id);
+const technicalAction=id=>remoteApplication()&&['mark-tested','verify-test','accept-rehearsal','verify-prod','verify-backup'].includes(id);
 const technicalRecheckAllowed=(j,id)=>{
  if(!technicalAction(id)||j.status!=='failed')return false;
  const env=targetForAction(id),p=pkg(),proof=j.technicalVerification;
@@ -41,13 +41,155 @@ const technicalRecheckAllowed=(j,id)=>{
 const blockingFailure=(j,id)=>unresolved(j)&&!technicalRecheckAllowed(j,id);
 const capability=key=>state?.application.capabilities?.[key];
 const actionCapabilities={'verify-restore-drill':'independentRestoreDrill','initialize-baseline':'initializeBaseline','audit-baseline':'auditBaseline','register-targets':'registerTargets','restore-metadata':'restoreMetadata','build-release':'buildRelease','prepare-rehearsal':'prepareRehearsal','upgrade-rehearsal':'prepareRehearsal','accept-rehearsal':'prepareRehearsal'};
+actionCapabilities['production-recovery']='productionRecovery';
 const capabilityAllowed=id=>{const key=actionCapabilities[id];return !key||(!remoteApplication()?capability(key)!==false:capability(key)===true);};
-const deploymentBlock=id=>!['publish-test','promote-prod','promote-backup'].includes(id)||!pkg()?null:state.deploymentBlocks?.[selected]===undefined?'发布顺序信息尚未读取，暂不能发布。':state.deploymentBlocks[selected][id]||null;
+const deploymentBlock=id=>{
+ if(id==='verify-test'){
+  const p=pkg(),j=pendingTestLogin(),binding=j?.externalPackageBinding;
+  if(!j||p.stage!=='test-deployed'||j.currentStep!=='technical-login'||!technicalRecheckAllowed(j,id)||
+    !binding.packageSha256||!binding.manifestSha256||binding.packageSha256!==p.packageSha256||
+    binding.manifestSha256!==p.manifestSha256||binding.releaseTag!==p.releaseTag)
+   return '原发布任务或包摘要不匹配，不能复核。';
+ }
+ if(!['publish-test','promote-prod','promote-backup'].includes(id)||!pkg())return null;
+ const blocks=state.deploymentBlocks?.[selected];
+ if(blocks===undefined)return '发布顺序信息尚未读取，暂不能发布。';
+ if(blocks[id])return blocks[id];
+ if(id==='promote-prod'&&remoteApplication()&&!optionalRecovery()&&!productionRecoveryMatches())return 'PRODUCTION_RECOVERY_REQUIRED：恢复演练未通过，或当前包的恢复证明缺失、过期或不匹配。';
+ return null;
+};
 const action=(label,id,enabled=true)=>{const blocked=deploymentBlock(id);return `<button class="primary" data-action="${id}" ${!enabled||blocked||!capabilityAllowed(id)||busy||(state&&state.jobs.some(j=>blockingFailure(j,id)&&j.releaseTag===selected)&&!['build-release','reset-rehearsal','audit-baseline','register-targets','restore-metadata'].includes(id))?'disabled':''}>${label}</button>${blocked?`<div class="notice warn" data-deployment-block="${id}">${esc(blocked)}</div>`:''}`;};
 const pkg=()=>state.packages.find(x=>x.releaseTag===selected);
+const recoveryText=value=>typeof value==='string'&&!!value.trim();
+const recoveryBound=(p,item)=>['releaseTag','packageSha256','manifestSha256'].every(key=>recoveryText(p?.[key])&&p[key]===item?.[key]);
+function optionalRecovery(){
+ const choice=state.application.productionRecoverySelection,prod=state.environments?.prod,p=pkg();
+ return directWorkflow()&&state.application.releaseWorkflow.productionRecovery==='external'&&choice?.mode==='skip-validation'&&
+  recoveryBound(p,choice)&&p.stage==='tested'&&!p.productionRecoveryWorkflow&&!p.productionRecovery&&
+  state.environments?.test?.releaseTag===p.releaseTag&&prod?.maintenance===false&&!prod.maintenanceUnknown&&
+  choice.sourceFingerprint===prod.fingerprint&&choice.sourceReleaseTag===prod.releaseTag&&recoveryText(choice.normalBackupRef);
+}
+const productionRecoveryMatches=()=>{
+ const p=pkg(),proof=p?.productionRecovery,w=p?.productionRecoveryWorkflow;
+ return proof?.version==='ProductionRecoveryProof/v1'&&proof.status==='PASSED'&&recoveryBound(p,proof)&&Date.parse(proof.expiresAt)>Date.now()&&
+  recoveryBound(p,w)&&w.state==='PASSED'&&recoveryText(w.workflowId)&&proof.workflowId===w.workflowId;
+};
+const recoveryStates={
+ STARTING:'正在创建工作流',BACKUP_RUNNING:'正在备份正式服',READBACK_RUNNING:'正在从 NAS 读回完整备份链',
+ PREVIEWING:'正在核对隔离目标',CONFIRMING:'正在复核已确认的清理清单',CLOSING:'正在复核原始操作记录',
+ AWAITING_CONFIRMATION:'请核对清理清单',CLEANUP_RUNNING:'正在准备隔离目标',RESTORE_RUNNING:'正在隔离恢复',
+ VERIFYING:'正在核验数据与业务页面',PASSED:'演练已通过',FAILED:'演练失败',UNKNOWN:'结果未知，请核查原任务'
+};
+let recoverySubmitting=false;
+const rejectedBeforeReservation=w=>w?.state==='FAILED'&&w.admissionRejected===true;
+function recoveryControls(p){
+ const w=p.productionRecoveryWorkflow,preview=w?.preview;
+ const tested=!p.baseline&&!p.portableLocalOmission&&!p.artifactsPruned&&!p.abandoned&&['rehearsal-passed','tested'].includes(p.stage);
+ const holder=state.packages.find(other=>other!==p&&other.productionRecoveryWorkflow&&other.productionRecoveryWorkflow.state!=='PASSED'&&!rejectedBeforeReservation(other.productionRecoveryWorkflow));
+ const bound=recoveryBound(p,w)&&recoveryText(w.workflowId);
+ const freshPreview=preview&&/^[a-f0-9]{64}$/.test(preview.planDigest)&&Date.parse(preview.expiresAt)>Date.now()&&
+  Array.isArray(preview.objects)&&preview.objects.every(o=>recoveryText(o?.kind)&&recoveryText(o.name)&&
+   (o.bytes==null||(Number.isSafeInteger(o.bytes)&&o.bytes>=0)))&&
+  Array.isArray(preview.retained)&&preview.retained.length>0&&preview.retained.every(recoveryText);
+ const order=state.deploymentBlocks?.[p.releaseTag],block=order?.['promote-prod'];
+ const eligible=order&&(!block||/^PRODUCTION_RECOVERY_REQUIRED[：:]/.test(block));
+ const ready=tested&&eligible&&!holder&&!busy&&!recoverySubmitting&&
+  !state.jobs.some(j=>j.releaseTag===selected&&blockingFailure(j,'production-recovery'));
+ const expired=Date.parse(p.productionRecovery?.expiresAt)<=Date.now();
+ const syncBlocked=state.jobs.some(j=>j.status==='running'||(j.status==='interrupted'&&unresolved(j)&&
+  !(j.action==='production-recovery'&&j.workflowId===w?.workflowId&&j.releaseTag===p.releaseTag)));
+ return {
+  start:ready&&(!w||(bound&&(rejectedBeforeReservation(w)||(w.state==='PASSED'&&expired))))&&(!p.productionRecovery||expired),
+  refresh:bound&&w.state!=='PASSED'&&!rejectedBeforeReservation(w)&&!syncBlocked&&!recoverySubmitting,
+  confirm:ready&&bound&&w.state==='AWAITING_CONFIRMATION'&&recoveryText(w.sourceConfigRef)&&
+   recoveryText(w.targetConfigRef)&&w.sourceConfigRef!==w.targetConfigRef&&freshPreview,
+  bound,tested,holder
+ };
+}
+function recoveryWorkflow(p){
+ const w=p.productionRecoveryWorkflow,allowed=recoveryControls(p);
+ const button=(step,text,fields='',style='')=>`<button class="${style}" data-action="production-recovery" data-step="${step}" data-release-tag="${esc(p.releaseTag)}" ${fields}>${text}</button>`;
+ let html='';
+ if(w){
+  if(!allowed.bound)return '<div class="errorbox">工作流与当前版本、包或清单不符。请核对原始记录。</div>';
+  const label=Object.hasOwn(recoveryStates,w.state)?recoveryStates[w.state]:'状态未识别，请核查原任务';
+  html+=`<h3>${esc(label)}</h3>${kv('工作流',esc(w.workflowId))}${kv('正式来源 / 隔离目标',esc(w.sourceConfigRef)+' → '+esc(w.targetConfigRef))}${kv('备份类型 / 操作号',esc(w.backupKind)+' · '+esc(w.backupOperationId||'待分配'))}${kv('恢复操作号',esc(w.restoreOperationId||'待分配'))}`;
+  if(w.errorCode)html+=`<div class="errorbox">${esc(w.errorCode)}</div>`;
+ }
+ if(!capabilityAllowed('production-recovery'))return html+notice(esc(state.application.capabilityReasons?.productionRecovery||'正式恢复工作流尚未配置，请核对服务端配置。'));
+ if(recoverySubmitting)return html+notice('正在提交，请等待服务端响应。');
+ if(allowed.holder)html+=notice(`版本 ${esc(allowed.holder.releaseTag)} 的恢复演练尚未通过。请切换到该版本核对工作流。`);
+ if(allowed.start){
+  html+=`<p>请选择本次保护点的类型。增量备份须有可用的全量基线和连续父链，服务端会在启动前检查。</p><div class="actions">${button('start','全量备份','data-backup-kind="FULL"')}${button('start','增量备份','data-backup-kind="INCREMENTAL"')}</div>`;
+ }else if(!w&&!allowed.tested){
+  html+=notice('请选择已完成测试、尚未晋级的候选包。');
+ }
+ if(allowed.refresh){
+  const field=`data-workflow-id="${esc(w.workflowId)}"`;
+  if(w.state==='AWAITING_CONFIRMATION'){
+   if(allowed.confirm){
+    const {planDigest,objects,retained,expiresAt}=w.preview;
+    html+=`<div class="reviewbox"><h3>仅清理隔离目标 ${esc(w.targetConfigRef)}</h3>
+     ${objects.length?table(['类型','清理对象','字节数'],objects.map(o=>[esc(o.kind),esc(o.name),esc(o.bytes??'未提供')])):'<p>目标为空，无需删除对象。</p>'}
+     <h3>保留项</h3><ul>${retained.map(name=>`<li>${esc(name)}</li>`).join('')}</ul>
+     ${kv('清理计划 SHA256',`<span class="mono">${esc(planDigest)}</span>`)}${kv('确认截止时间',esc(expiresAt))}
+     <p>确认后将按清单准备目标并恢复本次备份。禁止清理 NAS、归档、共享挂载及归属不明的对象。</p>
+     ${button('confirm','核对清单并确认恢复',field+` data-plan-digest="${esc(planDigest)}"`,'danger')}</div>`;
+   }else html+=notice('清理预览已过期、信息不完整或当前有任务阻断。请刷新并核查原工作流。');
+  }
+  html+=`<p class="sub">刷新进度可读取原任务结果，清理预览过期后可重新获取清单。刷新不会批准清理或重派任务。</p>${button('refresh','刷新演练进度',field)}`;
+ }
+ return html;
+}
+function recoveryRequest(data){
+ const p=pkg(),w=p?.productionRecoveryWorkflow,{step,backupKind,workflowId,planDigest}=data;
+ if(page!==5||!remoteApplication()||!p||p.releaseTag!==data.releaseTag||!['start','refresh','confirm'].includes(step)||!recoveryControls(p)[step])
+  throw Error('正式演练操作已失效，请刷新并核对版本与任务。');
+ if(step==='start'){
+  if(!['FULL','INCREMENTAL'].includes(backupKind))throw Error('请明确选择全量或增量备份。');
+  return confirm(`为版本 ${p.releaseTag} 启动正式服${backupKind==='FULL'?'全量':'增量'}备份并校验 NAS？清理隔离目标前还需单独确认。`)?{step,backupKind}:null;
+ }
+ if(w.workflowId!==workflowId)throw Error('工作流已变化，请刷新后重新核对。');
+ if(step==='refresh')return {step,workflowId};
+ if(w.preview.planDigest!==planDigest)throw Error('清理计划已变化，请重新核对清单。');
+ const objects=w.preview.objects.map(o=>o.kind+' · '+o.name).join('\n');
+ if(!confirm(`版本 ${p.releaseTag}\n隔离目标 ${w.targetConfigRef}\n清理计划 SHA256 ${planDigest}\n清理对象共 ${w.preview.objects.length} 项\n${objects}\n确认只清理以上对象，并在该隔离目标恢复本次备份？`))return null;
+ if(pkg()!==p||p.productionRecoveryWorkflow!==w||w.preview?.planDigest!==planDigest||!recoveryControls(p).confirm)
+  throw Error('清理预览已过期或发生变化，请刷新后重新核对。');
+ return {step,workflowId,planDigest};
+}
+function productionRecoveryPanel(){
+ if(!remoteApplication()||!pkg())return '';
+ if(optionalRecovery())return card('晋级前可选检查',notice('本次不执行备份完整性验证和隔离恢复演练。保留常规备份和上线验收。')+
+  kv('常规备份记录',esc(state.application.productionRecoverySelection.normalBackupRef)));
+ const p=pkg(),proof=p.productionRecovery,backup=proof?.backup||{},archive=backup.archiveReadback||{},cleanup=proof?.cleanup||{},restore=proof?.restore||{},checks=proof?.checks||{};
+ const block=deploymentBlock('promote-prod'),bound=productionRecoveryMatches(),passed=bound&&!block;
+ const result=value=>value===true||value==='PASSED'||value==='SUCCEEDED'?'通过':value==='FAILED'?'失败':'未记录';
+ const hash=value=>typeof value==='string'?`<span class="mono" title="${esc(value)}">${esc(value.slice(0,16))}${value.length>16?'…':''}</span>`:'未记录';
+ const rows=[
+  ['发布包绑定',bound?'releaseTag / package / manifest 已匹配':'缺少或不匹配'],
+  ['正式来源指纹',hash(proof?.sourceFingerprint)],
+  ['正式服保护点',`${esc(backup.backupKind||'未记录')} · ${esc(backup.recoveryPointRef||'未记录')}`],
+  ['FULL 基线 / 增量父链',`${esc(backup.baseFullRef||'未记录或本点为 FULL')} / ${esc(backup.parentChainRef||'无')}`],
+  ['恢复链摘要',hash(proof?.chainDigest)],
+  ['NAS 清单 / 独立读回',`${hash(backup.manifestDigest)} · ${esc(result(archive.status))} · 全链成员 ${esc(archive.allMembersVerified===true?'已核对':'未核对')} · ${esc(archive.checkedAt||'未记录')}`],
+  ['隔离目标身份',`${esc(proof?.targetConfigRef||'未记录')} · ${hash(proof?.targetFingerprint)}`],
+  ['隔离目标清理',`${esc(result(cleanup.confirmed===true&&cleanup.planDigest===cleanup.previewDigest&&cleanup.planDigest===cleanup.confirmedDigest?'PASSED':'UNKNOWN'))} · 摘要 ${hash(cleanup.planDigest)} · ${esc(cleanup.confirmedAt||'未确认时间')}`],
+  ['隔离恢复',`${esc(result(restore.state))} · ${esc(restore.recoveryPointRef||'未记录')} · ${esc(restore.completedAt||'未记录')}`],
+  ['数据库 / 对象 / 版本配置',`${esc(result(checks.database))} / ${esc(result(checks.objects))} / ${esc(result(checks.versionConfig))}`],
+  ['健康 / 关键页面',`${esc(checks.backendHealth==='UP'?'UP':'未记录')} / ${esc(checks.frontendHttpStatus===200?'HTTP 200':'未记录')} / ${esc(result(checks.keyBusinessPages))}`],
+  ['检查时间 / 有效期',`${esc(checks.checkedAt||'未记录')} / ${esc(proof?.expiresAt||'未记录')}`]
+ ].map(([label,value])=>[esc(label),value]);
+ return card('晋级前正式服保护点与隔离恢复演练',`<div class="pad">${notice(esc(block||'服务端已接受当前发布包绑定的恢复演练证明。'))}<p>当前操作包固定为 <span class="mono">${esc(p.releaseTag)}</span>。</p>${recoveryWorkflow(p)}${table(['证据项','服务端记录'],rows)}<div class="reviewbox">${passed?'服务端晋级门禁已放行当前包。':'演练完成后，仍须由服务端校验本次恢复证明。'}</div></div>`);
+}
 const testDeploymentAction=(stage,p)=>{const retry=remoteApplication()&&state.testRetries?.[selected];const button=action(retry?'按原包重试测试发布':'发布到测试服','publish-test',stage==='built'&&!p?.baseline);return retry?button.replace('data-action="publish-test"',`data-action="publish-test" data-retry-of="${esc(retry)}"`)+notice('已核对并恢复原起点；本次新尝试保留原任务 '+esc(retry)+' 的恢复资料和失败记录。'):button;};
 const running=()=>state.jobs.some(j=>j.status==='running'||(j.status==='interrupted'&&unresolved(j)));
-const testAcceptance=()=>remoteApplication()?'mark-tested':'function-passed';
+const pendingTestLogin=()=>{
+ const original=pkg()?.outcomes?.test?.deployment?.jobId;
+ return state.jobs.find(j=>j.id===original&&j.action==='publish-test'&&j.target==='test'&&
+  j.releaseTag===selected&&j.externalPackageBinding&&j.status==='failed'&&!technicallyReconciled(j));
+};
+const testAcceptance=()=>remoteApplication()?(pendingTestLogin()?'verify-test':'mark-tested'):'function-passed';
 const rehearsalAcceptance=()=>remoteApplication()?'accept-rehearsal':'mark-tested';
 const activeRehearsal=()=>pkg()?.rehearsals?.find(r=>r.id===pkg().activeRehearsal);
 const sourceKey=()=>`releaseCenterRehearsalSource:${selected}`;
@@ -59,6 +201,7 @@ const preparationPhase=j=>j.continuationRemotePhase||j.remotePhase;
 const preparationTailRoot=j=>{if(!remoteApplication())return null;if(j.action==='resolve-task'&&(j.target!=='rehearsal'||j.sourceEnv!=='prod'||j.payload?.decision!=='retry'))return null;const root=j.action==='resolve-task'&&j.originalPreparationJobId?state.jobs.find(x=>x.id===j.originalPreparationJobId):j;return root&&unresolved(root)&&root.action==='prepare-rehearsal'&&root.target==='rehearsal'&&root.sourceEnv==='prod'&&root.effectsStarted&&root.remoteStatusRequired&&((preparationPhase(root)==='restore-starting'&&root.remoteProgress?.status==='failed')||(preparationPhase(root)==='capture-complete'&&root.remoteProgress?.status==='succeeded'&&root.remoteProgress?.phase==='capture-complete'))&&!root.remoteStatusError&&root.remoteProgress.jobId===root.id&&root.releaseTag===j.releaseTag?root:null;};
 const restoredDeployment=j=>remoteApplication()&&j.effectsStarted&&['publish-test','upgrade-rehearsal','promote-prod','promote-backup'].includes(j.action);
 const actionTarget={ 'publish-test':'test','function-passed':'test','prepare-rehearsal':'rehearsal','upgrade-rehearsal':'rehearsal','mark-tested':'test','accept-rehearsal':'rehearsal','promote-prod':'prod','accept-prod':'prod','promote-backup':'backup','accept-backup':'backup','verify-prod':'prod','verify-backup':'backup'};
+actionTarget['verify-test']='test';
 const targetForAction=id=>id==='mark-tested'&&!remoteApplication()?'rehearsal':actionTarget[id];
 const targetName=env=>remoteApplication()?(state.application.targets?.[env]?.label||{test:'测试服',prod:'正式服',backup:'备用服',rehearsal:'隔离验证'}[env]||env||'未指定'):({test:'测试服',prod:'演示正式服',backup:'演示备用服',rehearsal:'隔离验证'}[env]||env||'未指定');
 const targetAddress=env=>remoteApplication()?(state.application.targets?.[env]?.url||'未配置运行入口'):`127.0.0.1:${state.application.ports?.[env]}`;
@@ -200,12 +343,16 @@ function buildPipelineResult(j){
  const labels={pending:'等待开始',running:'运行中',passed:'分支完成',failed:'失败',cancelled:'已取消'};
  return `<section class="reviewbox"><h3>前后端构建进度</h3>${['backend','frontend'].map(role=>{const r=branches[role]||{};return `<div>${kv(role==='backend'?'后端构建':'前端构建',esc(labels[r.status]||'状态未知，请核对'))}${r.stage?kv('阶段',esc(r.stage)):''}${r.waitingFor==='image-slot'?`<p class="sub">等待镜像构建名额</p>`:''}${r.startedAt?kv('开始时间',esc(r.startedAt)):''}${r.finishedAt?kv('结束时间',esc(r.finishedAt)):''}${r.error?`<div class="errorbox">${esc(r.error)}</div>`:''}</div>`;}).join('')}<p class="sub">两分支完成后还需统一校验和封包，任务结果见完整执行记录。</p></section>`;
 }
-let prepareTestSelected=false;
-let earlyProdOriginCheckSelected=false;
+let prepareTestSelected,earlyProdOriginCheckSelected;
+function resetBuildOptions(){
+ prepareTestSelected=!(applicationId==='intruoyi' && new URLSearchParams(location.search).get('online')==='1');
+ earlyProdOriginCheckSelected=false;
+}
+resetBuildOptions();
 function testPreparationOption(){
  if(!remoteApplication())return '';
  let html='';
- if(capability('parallelTestPreparation'))html+=`<div class="field"><label><input type="checkbox" id="prepare-test" ${prepareTestSelected?'checked':''}> 构建时提前停写并备份测试服</label><small>仅在本次主动勾选时启用。备份后测试服保持停写，直到发布或核对后取消准备；普通构建不停止测试服。</small></div>`;
+ if(capability('parallelTestPreparation'))html+=`<div class="field"><label><input type="checkbox" id="prepare-test" ${prepareTestSelected?'checked':''}> 构建时提前停写并备份测试服</label><small>默认勾选，构建和备份并行。测试服将保持停写，直到发布或核对后取消准备。只需本地构建时，请取消勾选。</small></div>`;
  if(capability('earlyProdOriginCheck'))html+=`<div class="field"><label><input type="checkbox" id="early-prod-origin-check" ${earlyProdOriginCheckSelected?'checked':''}> 构建时提前检查正式服起点</label><small>仅执行只读差异预警；不能代替正式发布阶段的实时检查，默认关闭。</small></div>`;
  return html;
 }
@@ -295,7 +442,7 @@ function taskResolution(){
  const pending=state.jobs.filter(j=>unresolved(j)&&!historicalBusinessFailure(j)),executing=state.jobs.some(j=>j.status==='running');
  return card('失败与中断任务技术处理',pending.length?`<div class="pad">${notice('先核对失败步骤与真实影响，再按原任务的处理范围执行。未知或部分迁移不能直接续接或放弃；技术处理结果以实际检查证据为准。')}${pending.map(j=>{const key='releaseCenterResolution:'+j.id,tail=testTailRoot(j),preparationTail=preparationTailRoot(j),nasBuild=nasBuildRoot(j);return `<section class="reviewbox" data-resolution="${esc(j.id)}"><h3>${esc(j.id)} · ${esc(j.action)} ${badge(statusText(j.status),'red')}</h3>${kv('原固定包',esc(j.releaseTag||'构建未封包'))}${kv('失败步骤',esc(pretty(j.currentStep||'请查原任务日志')))}${nasBuild?notice('校验原提交对应的完整封包后重新上传 NAS；保留版本号、包摘要及失败记录，不重新编译或部署三服。'):''}${preparationTail?notice(preparationPhase(preparationTail)==='capture-complete'?'继续原任务 '+esc(preparationTail.id)+' 已完成快照的传输与恢复；核对原包和正式起点，复用摘要一致的数据块，不再次停正式服采集。成功后仅登记隔离基线，候选升级仍需单独执行。':'核对原准备任务 '+esc(preparationTail.id)+' 的实际恢复进度：资源尚未创建则继续原副本首次恢复；已创建则仅核对完整恢复证据并继续启动尾段，禁止重复导入。全程不重新采集正式服。成功后仅登记隔离基线，候选升级仍需单独执行。'):''}${tail?notice('仅继续原测试任务 '+esc(tail.id)+' 的同包部署收尾；不重跑 SQL、不重新备份，发布成功以三项技术检查为准。开放阶段失败须先核对实际启动结果；只有原候选健康且身份一致才可继续，其他情况停止处理。'):''}<p class="dangertext">${esc(j.error||'进程中断，真实效果需核对')}</p><div class="field"><label>技术处理决定</label><select class="input" data-resolution-decision="${esc(j.id)}">${!remoteApplication()||tail||preparationTail||nasBuild?`<option value="retry" ${appSession.getItem('releaseCenterDecision:'+j.id)!=='abandon'?'selected':''}>${nasBuild?'校验原包并重新上传 NAS':preparationTail?(preparationPhase(preparationTail)==='capture-complete'?'继续已捕获副本的传输与恢复':'核对恢复进度并继续原副本'):tail?'继续同包测试部署收尾':'核对后允许返回原阶段续接'}</option>`:''}<option value="abandon" ${appSession.getItem('releaseCenterDecision:'+j.id)==='abandon'?'selected':''}>${remoteApplication()&&j.action==='prepare-rehearsal'&&!j.effectsStarted&&!j.remoteStatusRequired?'核对前置失败并结束本次任务，保留失败记录':(['prepare-rehearsal','upgrade-rehearsal'].includes(j.action)||preparationTail)?'核对源服与远端停止证据，清除本次隔离环境并保留失败记录':restoredDeployment(j)||tail?'已恢复原起点，核对后放弃原任务':'核对后放弃原任务'}</option></select></div><div class="field"><label>原因、核对与处置依据（至少5字）</label><textarea class="input" rows="3" data-draft-key="${esc(key)}" data-resolution-note="${esc(j.id)}">${esc(appSession.getItem(key)||'')}</textarea></div><button class="primary" data-action="resolve-task" data-job-id="${esc(j.id)}" ${executing||(remoteApplication()&&j.effectsStarted&&j.action!=='restore-metadata'&&!restoredDeployment(j)&&!tail&&!preparationTail&&!(j.action==='prepare-rehearsal'&&j.remoteProgress?.status!=='running'))?'disabled':''}>执行技术核对并记录决定</button></section>`;}).join('')}</div>`:'<div class="pad sub">当前没有未处理的失败或中断任务。</div>');
 }
-function accept(label,id,enabled){if(remoteApplication()&&!['accept-prod','accept-backup'].includes(id))return notice('部署后自动执行三项技术检查。')+action('重新执行三项技术检查',id,enabled);const draftKey='releaseCenterNote:'+JSON.stringify([selected,pkg()?.stage||'',page,page===4?pkg()?.activeRehearsal:'']);const draft=appSession.getItem(draftKey)||'';const failed=state.jobs.some(j=>unresolved(j)&&j.releaseTag===selected);return `<div class="field"><label for="accept-note">业务验收结果</label><textarea id="accept-note" data-draft-key="${esc(draftKey)}" class="input" rows="3" placeholder="填写已实际检查的功能与数据结果（至少5字）">${esc(draft)}</textarea></div>${remoteApplication()?action('重新执行三项技术检查',id==='accept-prod'?'verify-prod':'verify-backup',enabled):''}${action(label,id,enabled)} <button class="danger" data-action="reject-acceptance" ${!enabled||busy||failed?'disabled':''}>记录验收失败并停止</button>`;}
+function accept(label,id,enabled){if(id==='verify-test')return notice('仅复核本次测试部署的版本、迁移和登录，保留原始记录，不授予晋级资格。')+action('复核原包的三项技术检查',id,enabled);if(remoteApplication()&&!['accept-prod','accept-backup'].includes(id))return notice('部署后自动执行三项技术检查。')+action('重新执行三项技术检查',id,enabled);const draftKey='releaseCenterNote:'+JSON.stringify([selected,pkg()?.stage||'',page,page===4?pkg()?.activeRehearsal:'']);const draft=appSession.getItem(draftKey)||'';const failed=state.jobs.some(j=>unresolved(j)&&j.releaseTag===selected);return `<div class="field"><label for="accept-note">业务验收结果</label><textarea id="accept-note" data-draft-key="${esc(draftKey)}" class="input" rows="3" placeholder="填写已实际检查的功能与数据结果（至少5字）">${esc(draft)}</textarea></div>${remoteApplication()?action('重新执行三项技术检查',id==='accept-prod'?'verify-prod':'verify-backup',enabled):''}${action(label,id,enabled)} <button class="danger" data-action="reject-acceptance" ${!enabled||busy||failed?'disabled':''}>记录验收失败并停止</button>`;}
 function recoveryPanel(){
  if(capability('releaseRecovery')!==true||!pkg())return '';
  const p=pkg(),executing=state.jobs.some(j=>j.status==='running');
@@ -380,9 +527,10 @@ function render(){
  document.getElementById('application').innerHTML='<option value="">请选择应用</option>'+applications.map(x=>`<option value="${esc(x.id)}" ${x.id===applicationId?'selected':''}>${esc(x.name)}${x.status==='pending'?' · 待接入':''}</option>`).join('');
  document.getElementById('application').disabled=!applications.length;
  document.getElementById('application-scope').textContent=remoteApplication()?'IntRuoyi · 远程三服发布':current?.scope||'请明确选择已登记的应用';
- document.getElementById('nav').innerHTML=pageNames.map((n,i)=>i===9&&!capability('artifactRetention')?'':`<a class="nav ${i===page?'active':''}" href="${esc(appUrl(i))}"><i>${icons[i]}</i>${n}</a>`).join('')+(capability('frontendPatch')?'<a class="nav" href="frontend-patch.html"><i>▧</i>前端补丁</a>':'');document.getElementById('nav').innerHTML+=(capability('backendPatch')?'<a class="nav" href="backend-patch.html"><i>▣</i>后端补丁</a>':'');document.getElementById('crumb').textContent=(current?current.name+' / ':'')+pageNames[page];document.title=(current?current.name+' · ':'')+pageNames[page]+' · 发布中心';
+ document.getElementById('nav').innerHTML=pageNames.map((n,i)=>i===9&&!capability('artifactRetention')?'':`<a class="nav ${i===page?'active':''}" href="${esc(appUrl(i))}"><i>${icons[i]}</i>${n}</a>`).join('')+(capability('frontendPatch')?'<a class="nav" href="frontend-patch.html"><i>▧</i>前端补丁</a>':'');document.getElementById('nav').innerHTML+=(capability('backendPatch')?'<a class="nav" href="backend-patch.html"><i>▣</i>后端补丁</a>':'')+(capability('smartTest')?'<a class="nav" href="smart-test.html"><i>⇄</i>智能增量发布</a>':'');document.getElementById('crumb').textContent=(current?current.name+' / ':'')+pageNames[page];document.title=(current?current.name+' · ':'')+pageNames[page]+' · 发布中心';
  if(current?.status==='pending'){document.getElementById('app').innerHTML=head(pageNames[page],esc(current.name)+' · 发布接入待完成')+card('应用接入状态',`<div class="pad">${kv('当前应用',esc(current.name))}${kv('源码目录',esc(current.repo))}${kv('接入状态',badge('待接入','orange'))}<div class="notice warn">此应用尚未接入本发布中心，不能读取其三服版本或执行构建、发布。不会使用其他应用的数据代替。</div><ul>${current.blockers.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="sub">切换应用仅改变当前操作对象；正在运行的应用和原发布任务保持原状。</p></div>`);return;}
  if(!state){document.getElementById('app').innerHTML=`<div class="errorbox">${esc(connectionError||error||'读取中…')}</div><a class="button" href="/">返回 Spug 登录</a>`;return;}
+ if(capability('blueGreen'))document.getElementById('nav').innerHTML+='<a class="nav" href="blue-green.html"><i>⇆</i>蓝绿演练</a>';
  busy=running();let p=pkg(),stage=p?.stage,html=head(pageNames[page],state.application.name+' · 同一完整程序包贯穿测试、验证与两服发布',link('刷新状态',page));
  html+=`<div class="card pad"><label for="package">当前发布包　</label><select id="package" class="input"><option value="">请选择已构建发布包</option>${state.packages.map(x=>`<option value="${esc(x.releaseTag)}" ${x.releaseTag===selected?'selected':''}>${esc(x.releaseTag)} · ${esc(x.stage)}${x.baseline?' · 初始基线':''}</option>`).join('')}</select></div>`;
  if(error)html+=`<div role="alert" class="errorbox">${esc(error)}</div>`;
@@ -395,7 +543,8 @@ function render(){
  if(page===3){html+=flow(1)+`<div class="grid two"><div>${card('固定测试发布包',detail())}${logs()}</div><div>${card(remoteApplication()?'测试部署与技术检查':'测试部署与功能验收',`<div class="pad">${testDeploymentAction(stage,p)}${remoteApplication()?`<div class="sidenote">${directWorkflow()?'固定原包直接部署测试服，三项技术检查通过后进入正式服发布。':'固定原包直接部署到测试服，三项技术检查通过后进入正式基线隔离验证。'}</div>`:''}${envlink('test')}<div class="sidenote">部署读取原包、校验迁移历史，检查镜像、后端 UP、前端200与版本。</div>${accept(remoteApplication()?'当前测试版本验收通过':'功能测试通过',testAcceptance(),remoteApplication()?['test-deployed','tested'].includes(stage):stage==='test-deployed')}${directWorkflow()?link('进入正式服发布',5):link('进入隔离升级验证',4)}</div>`)}</div></div>`;}
  if(page===4){const active=activeRehearsal(),source=rehearsalSource(),canPrepare=!!p&&!p.baseline&&!state.environments.rehearsal&&(remoteApplication()?['tested','rehearsal-passed'].includes(stage):((source==='prod'&&['function-passed','tested'].includes(stage))||(source==='backup'&&stage==='prod-accepted')));html+=(directWorkflow()?'':flow(2))+notice(directWorkflow()?'本页为可选演练管理，不是三服发布前置。现有演练及历史保留；主流程从测试服直接进入正式服。':remoteApplication()?'测试服三项技术检查通过后，从正式服当前真实基线建立隔离副本；同包升级并通过三项技术检查后才允许正式发布。隔离验证不切换正式流量。':'从明确选择的演示正式或备用起点建立独立副本。每次演练绑定起点与原包；既有正式验收结果独立保留。')+`<div class="grid two"><div>${card('验证起点与目标',`<div class="pad">${remoteApplication()?kv('本次演练起点',esc(targetName('prod'))):`<div class="field"><label for="rehearsal-source">本次演练起点</label><select id="rehearsal-source" class="input"><option value="">请明确选择起点</option><option value="prod" ${source==='prod'?'selected':''}>${esc(targetName('prod'))}</option><option value="backup" ${source==='backup'?'selected':''}>${esc(targetName('backup'))}</option></select></div>`}${kv('所选起点当前版本',esc(source?state.environments[source]?.releaseTag||'尚未登记':'未选择'))}${kv('候选原包',esc(p?.releaseTag||'未选择'))}${kv('当前演练编号',esc(active?.id||'尚未准备'))}${kv('当前演练来源',esc(active?targetName(active.source):'—'))}${kv('当前演练状态',active?(remoteApplication()&&active.status==='passed'?technicalBadge(technicalEvidence(p,'rehearsal',active.technical).status):badge(statusText(active.status),'orange')):'尚未准备')}${kv('绑定起点指纹',`<span class="mono">${esc(active?.originFingerprint||'准备后记录')}</span>`)}${envlink('rehearsal')}</div>`)}${rehearsalHistory()}</div><div>${card('升级验证操作',`<div class="pad"><div class="field"><label>① 建立所选起点的隔离副本</label>${action(remoteApplication()?'准备正式基线验证环境':'准备所选起点验证环境','prepare-rehearsal',canPrepare)} ${action('清除独立验证环境（保留证据）','reset-rehearsal',!!p&&!!state.environments.rehearsal)}<small>重新准备前先清除独立验证环境，历史证据保留。正式起点发生变化时必须重新演练并验收。</small></div><div class="field"><label>② 使用原候选包执行升级</label>${action('执行升级验证','upgrade-rehearsal',active?.status==='ready'&&(!remoteApplication()||active.source==='prod'))}</div>${accept('正式起点升级演练验收通过',rehearsalAcceptance(),(remoteApplication()?['upgraded','passed'].includes(active?.status)&&active.source==='prod':active?.status==='upgraded'))}<div class="reviewbox">${remoteApplication()?'技术检查绑定当前演练、正式基线与固定包；各环境独立记录，不替代其它环境检查。':'验收绑定当前演练编号、正式起点与包身份。测试验收、演练验收及正式验收分别记录。'}</div></div>`)}</div></div>`+stageResults()+logs();}
  if(page===4)html+=restoreDrillPanel();
- if(page===5||page===6){const prod=page===5,env=prod?'prod':'backup';html+=flow(prod?3:4)+notice(directWorkflow()?(prod?'正式服使用测试服三项技术检查通过的同一原包；核对当前起点及迁移计划，升级后保持维护，验收通过再开放。'+(state.application.releaseWorkflow.productionRecovery==='external'?'正式服使用独立备份与恢复，发布链路不重复全量备份；失败时保持关闭，按独立机制恢复。':'发布前捕获本目标恢复点。'):'备用服直接使用正式已验收开放的同一原包，核对已验证起点及升级后结构，执行自身迁移和三项技术检查。'):remoteApplication()?(prod?'正式服发布必须使用本包已通过的正式基线隔离验证；原地升级通过技术检查后保持维护，人工业务验收通过才开放入口。':'备用服直接发布正式已通过业务验收的同一原包，核对起点与正式演练基线兼容并执行自身数据检查；升级后自动执行三项技术检查。'):'在演示目标原地升级，先暂停写入并生成数据库恢复点；部署后等待人工验收开放。')+`<div class="grid two"><div>${card('本次固定发布包',detail())}${logs()}</div><div>${card(remoteApplication()?esc(targetName(env))+'发布与技术检查':prod?'正式演示发布与验收':'备用演示发布与验收',`<div class="pad">${kv('目标',esc(targetAddress(env))+(remoteApplication()?'':' · 独立演示'))}${action(prod?'开始发布正式服':'开始发布备用服',prod?'promote-prod':'promote-backup',(prod&&directWorkflow()?['tested','rehearsal-passed'].includes(stage):stage===(prod?(remoteApplication()&&!directWorkflow()?'rehearsal-passed':'tested'):'prod-accepted')))}${envlink(env)}<div class="sidenote">${remoteApplication()?'技术检查通过后保持维护；请检查实际业务，明确验收后再开放。':'运行检查通过后依然保持维护状态，人工确认业务后开放写入。'}</div>${accept(prod?'正式验收通过并开放业务':'备用验收通过并完成发布',prod?'accept-prod':'accept-backup',(remoteApplication()?(prod?['prod-deployed','prod-accepted']:['backup-deployed','completed']).includes(stage):stage===(prod?'prod-deployed':'backup-deployed')))}</div>`)}</div></div>`;}
+ if(page===5)html+=productionRecoveryPanel();
+ if(page===5||page===6){const prod=page===5,env=prod?'prod':'backup';html+=flow(prod?3:4)+notice(directWorkflow()?(prod?'正式服使用测试服三项技术检查通过的同一原包；核对当前起点及迁移计划，升级后保持维护，验收通过再开放。'+(state.application.releaseWorkflow.productionRecovery==='external'?'正式服晋级前必须通过同一版本的正式保护点与隔离恢复演练；':'发布前捕获本目标恢复点。'):'备用服直接使用正式已验收开放的同一原包，核对已验证起点及升级后结构，执行自身迁移和三项技术检查。'):remoteApplication()?(prod?'正式服发布必须使用当前包绑定的正式保护点、NAS 读回、隔离恢复和业务检查证明；原地升级通过技术检查后保持维护，人工业务验收通过才开放入口。':'备用服直接发布正式已通过业务验收的同一原包，核对起点与正式演练基线兼容并执行自身数据检查；升级后自动执行三项技术检查。'):'在演示目标原地升级，先暂停写入并生成数据库恢复点；部署后等待人工验收开放。')+`<div class="grid two"><div>${card('本次固定发布包',detail())}${logs()}</div><div>${card(remoteApplication()?esc(targetName(env))+'发布与技术检查':prod?'正式演示发布与验收':'备用演示发布与验收',`<div class="pad">${kv('目标',esc(targetAddress(env))+(remoteApplication()?'':' · 独立演示'))}${action(prod?'开始发布正式服':'开始发布备用服',prod?'promote-prod':'promote-backup',(prod&&directWorkflow()?['tested','rehearsal-passed'].includes(stage):stage===(prod?(remoteApplication()&&!directWorkflow()?'rehearsal-passed':'tested'):'prod-accepted')))}${envlink(env)}<div class="sidenote">${remoteApplication()?'技术检查通过后保持维护；请检查实际业务，明确验收后再开放。':'运行检查通过后依然保持维护状态，人工确认业务后开放写入。'}</div>${accept(prod?'正式验收通过并开放业务':'备用验收通过并完成发布',prod?'accept-prod':'accept-backup',(remoteApplication()?(prod?['prod-deployed','prod-accepted']:['backup-deployed','completed']).includes(stage):stage===(prod?'prod-deployed':'backup-deployed')))}</div>`)}</div></div>`;}
  if(page===7){html+=taskResolution()+card('所有持久任务',table(['任务 / 操作','固定版本','原执行状态 / 技术处理','失败或当前步骤','操作人 / 创建时间'],state.jobs.map(j=>[esc(j.id)+'<small>'+esc(j.action)+'</small>',esc(j.releaseTag||'尚未封包'),badge(statusText(j.status),j.status==='failed'?'red':j.status==='succeeded'?'green':'orange')+(j.resolution?'<small>已记录技术处理：'+esc(j.resolution.decision)+'</small>':''),esc(j.currentStep||'—'),esc(j.actor)+'<small>'+esc(j.createdAt)+'</small>'])))+stageResults()+logs(true);}
  if(page===8&&!remoteApplication()){html+=notice('只初始化本应用的空白演示资源。已存在未知容器或数据库结构时立即停止，不登记默认成功。')+`<div class="grid two"><div>${card('已登记环境',table(['目标','当前版本','运行入口'],Object.entries(state.environments).map(([env,e])=>[esc(env),esc(e.releaseTag),envlink(env)])))}${card('隔离与迁移规则',`<div class="pad">${kv('数据库镜像','mysql:8.0.39')}${kv('迁移表','release_migration_history')}${kv('历史迁移','仅跳过 succeeded 且校验和匹配项')}<div class="reviewbox">未知迁移、失败迁移和校验和变化立即失败；原任务不会盲目重试。</div></div>`)}</div><div>${card('首次初始化演示基线',`<div class="pad"><p>选择第一版基线程序包，在独立测试、演示正式和演示备用环境建立真实数据库与程序。</p>${detail()}${action('初始化三服演示基线','initialize-baseline',!!p&&Object.keys(state.environments).length===0)}<div class="sidenote">此操作仅用于首次建立真实起点，不自动通过后续业务验收。</div>${action('清除已登记隔离验证环境（保留证据）','reset-rehearsal',!!p&&!!state.environments.rehearsal)}</div>`)}</div></div>`;}
  if(page===8&&remoteApplication())html+=remoteBaselines()+logs(true);
@@ -420,7 +569,7 @@ document.addEventListener('change',event=>{
  if(control.dataset.artifactGroup){const job=artifactScan(),group=artifactGroups(job?.result).find(g=>g.key===control.dataset.artifactGroup);if(!job||!group)return;const ids=group.items.filter(r=>!r.reasons.length).map(r=>r.id),selectedIds=new Set(artifactSelection(job));for(const id of ids){if(control.checked)selectedIds.add(id);else selectedIds.delete(id);}appSession.setItem('artifact-selection:'+job.id,JSON.stringify([...selectedIds]));render();return;}
  if(control.id==='application'){selectApplication(control.value);return;}
  if(control.id==='package'){selected=control.value;packageChoiceMade=true;appLocal.setItem('releaseCenterPackage',selected);render();}
- else if(control.id==='commit'){chosenCommit=control.value;prepareTestSelected=false;earlyProdOriginCheckSelected=false;const option=document.getElementById('prepare-test');if(option)option.checked=false;const originOption=document.getElementById('early-prod-origin-check');if(originOption)originOption.checked=false;appLocal.setItem('releaseCenterCommit',chosenCommit);}
+ else if(control.id==='commit'){chosenCommit=control.value;earlyProdOriginCheckSelected=false;const originOption=document.getElementById('early-prod-origin-check');if(originOption)originOption.checked=false;appLocal.setItem('releaseCenterCommit',chosenCommit);}
  else if(control.id==='prepare-test'){prepareTestSelected=control.checked===true;}
  else if(control.id==='early-prod-origin-check'){earlyProdOriginCheckSelected=control.checked===true;}
  else if(control.id==='rehearsal-source'){appSession.setItem(sourceKey(),control.value);render();}
@@ -437,8 +586,10 @@ document.addEventListener('change',event=>{
  const databaseButton=event.target.closest('[data-read-databases]');if(databaseButton?.dataset.readDatabases!==undefined&&!databaseButton.disabled&&state){await readDatabaseVersions();return;}
  const button=event.target.closest('[data-action]');if(!button||button.disabled||!state)return;button.disabled=true;
  const originApplication=applicationId,originEpoch=selectionEpoch;
+ let sendingRecovery=false;
  try{
   const id=button.dataset.action,payload={requestId:crypto.randomUUID(),applicationId:originApplication};
+  if(id==='verify-test'&&deploymentBlock(id))throw Error(deploymentBlock(id));
   if(!capabilityAllowed(id))throw Error('此操作当前未接入或未准备：'+(state.application.capabilityReasons?.[actionCapabilities[id]]||id));
   if(id==='scan-artifacts')payload.keepLatest=Number(document.getElementById('artifact-keep').value);
   else if(id==='retry-release-cleanup')payload.jobId=button.dataset.jobId;
@@ -455,6 +606,13 @@ document.addEventListener('change',event=>{
    if(payload.operation==='build-release')payload.commit=document.getElementById('commit').value;
    else{payload.releaseTag=selected;if(payload.operation==='promote-backup'&&state.backupRetries?.[selected])payload.retryOf=state.backupRetries[selected];}
   }else if(id==='build-release'){payload.commit=document.getElementById('commit').value;if(remoteApplication()&&capability('parallelTestPreparation')&&document.getElementById('prepare-test')?.checked)payload.prepareTest=true;if(remoteApplication()&&capability('earlyProdOriginCheck')&&document.getElementById('early-prod-origin-check')?.checked)payload.earlyProdOriginCheck=true;}else if(!['register-targets','restore-metadata'].includes(id))payload.releaseTag=selected;
+  if(id==='production-recovery'){
+   const request=recoveryRequest(button.dataset);
+   if(!request){button.disabled=false;return;}
+   Object.assign(payload,request);
+   sendingRecovery=recoverySubmitting=true;
+   render();
+  }
   if(id==='prepare-rehearsal'){payload.source=rehearsalSource();if(!payload.source)throw Error('请明确选择演练起点');if(button.dataset.purpose==='restore-drill')payload.purpose='restore-drill';}
   if(['promote-backup','publish-test'].includes(id)&&button.dataset.retryOf)payload.retryOf=button.dataset.retryOf;
   if(['inspect-interruption','reconcile-interruption'].includes(id)){
@@ -476,11 +634,12 @@ document.addEventListener('change',event=>{
    payload.note=remoteApplication()&&!['accept-prod','accept-backup','reject-acceptance'].includes(id)?'执行三项技术检查：版本镜像、迁移启动、真实登录进入页面':document.getElementById('accept-note').value;
   }
   if('note' in payload&&payload.note.trim().length<5)throw Error('请填写至少5字的真实核对或验收依据');
-  await api('actions/'+id,payload,originApplication);if(originEpoch!==selectionEpoch)return;if(id==='build-release'){prepareTestSelected=false;earlyProdOriginCheckSelected=false;}error='';await refresh();
+  await api('actions/'+id,payload,originApplication);if(originEpoch!==selectionEpoch)return;if(id==='build-release')resetBuildOptions();error='';await refresh();
  }catch(exc){if(originEpoch===selectionEpoch){error=exc.message;render();}}
+ finally{if(sendingRecovery){recoverySubmitting=false;render();}}
 });
 function selectApplication(identity){
- prepareTestSelected=false;earlyProdOriginCheckSelected=false;
+ resetBuildOptions();
  if(identity==='fenbeitong'&&applications.some(x=>x.id===identity&&x.status==='ready')){location.href='fenbeitong.html?app=fenbeitong&page=0';return;}
  applicationId=identity;selectionEpoch++;state=null;commits=[];busy=false;error='';connectionError='';liveVersions=null;versionsLoading=false;versionsError='';versionsAttempted=false;databaseVersions=null;databaseLoading=false;databaseError='';
  selected=appLocal.getItem('releaseCenterPackage')||'';chosenCommit=appLocal.getItem('releaseCenterCommit')||'';packageChoiceMade=appLocal.getItem('releaseCenterPackage')!==null;

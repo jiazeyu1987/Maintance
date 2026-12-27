@@ -1,5 +1,6 @@
 """Preparation startup-tail contracts, with remote transport isolated from unit tests."""
 import copy
+import threading
 import unittest
 from unittest.mock import Mock
 
@@ -10,6 +11,7 @@ from intruoyi_runtime import RuntimeBlocked
 class PreparationTailAdapterTests(unittest.TestCase):
     def setUp(self):
         self.executor = object.__new__(IntRuoyiExecutor)
+        self.executor.lock = threading.RLock()
         self.tag = '2026-10-23-16-51-17'
         self.original = dict(id='JOB-9310b279dd', action='prepare-rehearsal', target='rehearsal', sourceEnv='prod',
                              releaseTag=self.tag, status='failed', effectsStarted=True, remoteStatusRequired=True,

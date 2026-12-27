@@ -140,14 +140,21 @@ def verify_unchanged(before,after):
     need(before.get('frontendMetadata')==after.get('frontendMetadata'),'前端版本发生变化')
 
 
+def probe_address(profile,info,a):
+    if 'smart_address' in a:
+        return a['smart_address'](profile,info)
+    addresses=[n['IPAddress'] for n in info['NetworkSettings']['Networks'].values() if n.get('IPAddress')]
+    need(len(addresses)==1,'后端地址不明确')
+    return addresses[0]
+
+
 def wait_backend(profile,a,tag,maintenance):
     deadline=time.monotonic()+a['startup_timeout'](profile)
     while time.monotonic()<deadline:
         try:
             info=a['remote'].inspect(profile['backend'])
-            addresses=[n['IPAddress'] for n in info['NetworkSettings']['Networks'].values() if n.get('IPAddress')]
-            need(len(addresses)==1,'后端地址不明确')
-            url='http://'+addresses[0]+':48081/actuator/'
+            address=probe_address(profile,info,a)
+            url='http://'+address+':48081/actuator/'
             with urlopen(url+'health',timeout=5) as response:
                 need(response.status==200 and json.load(response).get('status')=='UP','后端健康检查未通过')
             with urlopen(url+'release',timeout=5) as response:runtime=json.load(response)

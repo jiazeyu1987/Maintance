@@ -1,5 +1,6 @@
 """Isolated adapter contracts; these tests do not connect to deployed servers."""
 import unittest
+import threading
 import subprocess
 from unittest.mock import Mock, patch
 
@@ -35,6 +36,7 @@ class TestTailAdapterTests(unittest.TestCase):
         self.result = dict(self.observation, frontendHttpStatus=200, maintenance=False,
                            readOnly=dict(read_only=False,super_read_only=False), resumeReceipt=self.receipt)
         self.executor = object.__new__(IntRuoyiExecutor)
+        self.executor.lock = threading.RLock()
         self.executor.state = dict(jobs=[self.job,self.original], packages=[self.package],
                                     environments=dict(test=dict(maintenanceUnknown=True)))
         self.executor.package = Mock(return_value=(self.package,self.manifest))

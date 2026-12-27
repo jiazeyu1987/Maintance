@@ -548,6 +548,13 @@ def acceptance_spec(profile, stopped_origin=False, prepared_backend=None):
         public_port = 80
     elif frontend['HostConfig']['NetworkMode'] == 'host':
         public_port = entry_port
+        labels = frontend.get('Config',{}).get('Labels') or {}
+        if 'intruoyi.online.port' in labels:
+            public_port = int(labels['intruoyi.online.port'])
+            require(profile['environment']=='test' and profile['host']=='172.30.30.58'
+                    and public_port in range(39101,39108)
+                    and 'listen 127.0.0.1:'+str(public_port)+';' in nginx,
+                    'Invalid TEST private application listener')
     else:
         mappings = {int(port.split('/')[0]) for port, bindings in (frontend['HostConfig'].get('PortBindings') or {}).items()
                     if re.fullmatch(r'[0-9]+/tcp',port) and any(
@@ -1149,7 +1156,7 @@ def clone_config(original, image, maintenance=None):
             # explicitly assigned addresses remain in IPAMConfig.
             if entry.get('IPAMConfig') is not None:
                 endpoint['IPAMConfig'] = copy.deepcopy(entry['IPAMConfig'])
-            elif entry.get('IPAddress'):
+            elif entry.get('IPAddress') and name == config['HostConfig'].get('NetworkMode',name):
                 endpoint['IPAMConfig'] = {'IPv4Address': entry['IPAddress']}
             if entry.get('Aliases'):
                 endpoint['Aliases'] = entry['Aliases']
@@ -1263,13 +1270,69 @@ def preserve_stopped_networks(stopped, before):
     return result
 
 
-def replace(profile, root, role, image, tag, maintenance=None, snapshot_suffix='initial', before_stop=None):
+def online_site(profile, root, original, config, tag):
+    """Bind a new immutable site file, retaining the previous site's rollback mount."""
+    labels = config.get('Labels') or {}
+    if profile.get('environment') != 'test' or 'intruoyi.online.port' not in labels:
+        return
+    old = labels['intruoyi.online.tag']
+    port = int(labels['intruoyi.online.port'])
+    require(re.fullmatch(r'\d{4}(-\d{2}){5}', old) and port in range(39101,39108)
+            and labels['intruoyi.online.role'] == 'frontend', 'Invalid private TEST listener')
+    source, = [m for m in original['Mounts'] if m['Destination']=='/etc/nginx/conf.d/default.conf']
+    path = Path(source['Source'])
+    require(path.is_file() and not path.is_symlink() and path.resolve() == path
+            and Path(profile.get('operationLockRoot',profile['stagingRoot'])) in path.parents and source['RW'] is False
+            and config['HostConfig']['Binds'] == [str(path)+':/etc/nginx/conf.d/default.conf:ro'],
+            'Private site mount changed')
+    site = path.read_text('utf-8')
+    header = 'add_header X-Intruoyi-Release "'+old+'"'
+    require(site.count(header) == 1 and 'listen 127.0.0.1:'+str(port)+';' in site, 'Private site identity changed')
+    target = root/'private-site.conf'
+    with target.open('x',encoding='utf-8') as stream:
+        os.chmod(str(target),0o600)
+        stream.write(site.replace(header, 'add_header X-Intruoyi-Release "'+tag+'"'))
+    config['HostConfig']['Binds'] = [str(target)+':/etc/nginx/conf.d/default.conf:ro']
+    labels['intruoyi.online.tag'] = tag
+    return dict(source, Source=str(target))
+
+
+def align_test_gateway(profile, root, candidate):
+    if profile.get('environment') != 'test' or not (root/'private-site.conf').is_file():
+        return
+    import online
+    base = Path(profile.get('operationLockRoot',profile['stagingRoot']))/'.online-test'
+    require((base/'gateway.private.json').is_file(), 'Registered TEST gateway required')
+    front, _ = online.original(globals(),profile,base)
+    saved = json.loads((root/'frontend-before-initial.private.json').read_text())
+    labels = saved['Config']['Labels']
+    port = int(labels['intruoyi.online.port'])
+    ip = registered_backend_address(profile,remote.inspect(profile['backend']))
+    master = (base/'original.conf').read_bytes()
+    def versioned(tag):
+        return master.replace(b'include /etc/nginx/conf.d/*.conf;', online.gateway(port,ip,tag).encode())
+    old = versioned(labels['intruoyi.online.tag'])
+    new = versioned(candidate['releaseTag'])
+    current = remote.run(['docker','exec',front['Id'],'cat',online.MASTER])
+    require(current in (old,new), 'Registered TEST gateway changed')
+    if current != new:
+        online.reload_site(globals(),front,new,old,candidate['releaseTag'],profile['entryUrl'],root)
+
+
+def replace(profile, root, role, image, tag, maintenance=None, snapshot_suffix='initial', before_stop=None, detached=None):
     name = profile[role]
-    original = remote.inspect(name)
+    if detached is not None:
+        require(role == 'backend' and profile['environment']=='test' and maintenance is True
+                and snapshot_suffix=='initial' and before_stop is None, 'Invalid detached switch')
+        verify_detached_backend(detached, remote.inspect(name+'-before-'+tag))
+        original = detached
+    else:
+        original = remote.inspect(name)
     require(not original['State']['Running'], 'Original application must be stopped before replacement')
     if before_stop is not None:
         original=preserve_stopped_networks(original,before_stop)
-    private_json(root / (role + '-before-' + snapshot_suffix + '.private.json'), original)
+    if detached is None:
+        private_json(root / (role + '-before-' + snapshot_suffix + '.private.json'), original)
     config = clone_config(original, image, maintenance)
     removed_program_mounts = set()
     if role == 'backend':
@@ -1291,15 +1354,20 @@ def replace(profile, root, role, image, tag, maintenance=None, snapshot_suffix='
         remote.run(['docker', 'cp', name + ':/etc/nginx/conf.d/default.conf', str(nginx)])
         nginx.chmod(0o600)
         config['HostConfig']['Binds'] = (config['HostConfig'].get('Binds') or []) + [str(nginx) + ':/etc/nginx/conf.d/default.conf:ro']
-    retained = name + '-before-' + tag
-    docker('POST', '/containers/' + quote(name) + '/rename?name=' + quote(retained))
-    for network in original['NetworkSettings']['Networks']:
-        if network not in ('host', 'none'):
-            docker('POST', '/networks/' + quote(network) + '/disconnect', {'Container': original['Id'], 'Force': True})
+    site = online_site(profile,root,original,config,tag) if role == 'frontend' else None
+    if role == 'backend' and profile.get('environment')=='test' and 'intruoyi.online.tag' in (config.get('Labels') or {}):
+        config['Labels']['intruoyi.online.tag'] = tag
+    if detached is None:
+        retained = name + '-before-' + tag
+        docker('POST', '/containers/' + quote(name) + '/rename?name=' + quote(retained))
+        for network in original['NetworkSettings']['Networks']:
+            if network not in ('host', 'none'):
+                docker('POST', '/networks/' + quote(network) + '/disconnect', {'Container': original['Id'], 'Force': True})
     created = docker('POST', '/containers/create?name=' + quote(name), config)
     actual = remote.inspect(created['Id'])
     require(actual['Image'] == image and actual['HostConfig']['PortBindings'] == original['HostConfig']['PortBindings'], 'Replacement identity/ports differ')
-    require({json.dumps(m, sort_keys=True) for m in original['Mounts'] if m['Destination'] not in removed_program_mounts} <=
+    mounts = [site if site and m['Destination']==site['Destination'] else m for m in original['Mounts']]
+    require({json.dumps(m, sort_keys=True) for m in mounts if m['Destination'] not in removed_program_mounts} <=
             {json.dumps(m, sort_keys=True) for m in actual['Mounts']}, 'Replacement lost or changed a runtime mount')
     require(not any(m['Destination'] in removed_program_mounts for m in actual['Mounts']), 'Full release still masks the new image JAR')
     return created['Id']
@@ -1827,6 +1895,7 @@ def finish_reopen(profile, candidate):
     remote.run(['docker', 'stop', '--time', '30', profile['acceptanceFrontend']])
     try:
         verified_health = health(profile, candidate['releaseTag'], False, expected_gxp_mode=gxp_release_mode(candidate), expected_protocol=PROTOCOL)
+        align_test_gateway(profile,root,candidate)
     except Exception:
         remote.run(['docker', 'stop', '--time', '30', profile['frontend']])
         raise
@@ -1985,6 +2054,98 @@ def resume_backend_health(profile, tag):
     return state
 
 
+def verify_detached_backend(snapshot, current):
+    require(not current['NetworkSettings']['Networks'] and not current['State']['Running']
+            and not snapshot['State']['Running'] and current['Id'] == snapshot['Id']
+            and current['Image'] == snapshot['Image'] and current['RestartCount'] == snapshot['RestartCount']
+            and all(current['State'][k] == snapshot['State'][k] for k in ('StartedAt','FinishedAt'))
+            and runtime_config_snapshot(current) == dict(runtime_config_snapshot(snapshot), Networks=[]),
+            'Detached backend identity or stop boundary changed')
+
+
+def prepared_switch_observation(profile, binding, original):
+    """Read an interrupted rename without substituting a running container for the missing service."""
+    from test_preparation_agent import load, read_original
+    reservation, folder = load(profile, binding)
+    require(reservation['status'] == 'deploying' and reservation.get('bindingPhase') == 'ready'
+            and reservation.get('deploymentJobId') == original, 'Bound original deployment required')
+    tag = binding['releaseTag']
+    root = directory(profile, tag)
+    progress = json.loads((root/'deployment-progress.private.json').read_text())
+    require(progress['operationId'] == reservation['deploymentOperationId'] and progress['phase'] == 'failed'
+            and progress['jobId'] == original and progress['releaseTag'] == tag, 'Failed original deployment required')
+    from operation_journal import inspect as inspect_operation
+    operation = inspect_operation(profile, progress['operationId'], original)
+    require(operation['status'] == 'failed' and operation['action'] == 'deploy'
+            and operation['worker'] == 'stopped', 'Original deployment not stopped')
+    names = {name for row in docker('GET','/containers/json?all=true') for name in row['Names']}
+    if '/'+profile['backend'] in names:
+        return observe(profile)
+    retained = profile['backend']+'-before-'+tag
+    require('/'+retained in names and '/'+profile['frontend'] in names
+            and '/'+profile['acceptanceFrontend'] not in names
+            and not any((root/n).exists() for n in ('frontend-before-initial.private.json','deployment-pending.json',
+                 'business-opened.private.json','acceptance-nginx.conf','runtime-opening-pending.private.json'))
+            and not list(root.glob('resume-JOB-*')), 'Not at the initial backend creation boundary')
+    proof = json.loads((folder/'deployment-binding.private.json').read_text())
+    require(proof['deploymentJobId'] == original and proof['root'] == str(root)
+            and proof['recoveryRecordSha256'] == file_sha(root/'recovery-record.private.json'),
+            'Bound recovery receipt changed')
+    saved = read_original(profile, reservation, folder)
+    before = json.loads((root/'backend-before-initial.private.json').read_text())
+    verify_detached_backend(before, remote.inspect(retained))
+    source = saved[profile['backend']]
+    require(source['NetworkSettings']['Networks'] == before['NetworkSettings']['Networks'],
+            'Pre-stop networks changed')
+    for name, old in saved.items():
+        current = before if name == profile['backend'] else remote.inspect(name)
+        require(current['Id'] == old['Id'] and current['Image'] == old['Image']
+                and runtime_config_snapshot(current) == runtime_config_snapshot(old)
+                and (current['State']['Running'] if name in (profile['redis'],profile['minio']) else
+                     current['State']['StartedAt'] == old['State']['StartedAt'])
+                and current['RestartCount'] == old['RestartCount'], 'Prepared container changed: '+name)
+        if name in profile['writers']+[profile['frontend']]:
+            require(not current['State']['Running'], 'Prepared writer started')
+    require(profile['writerInventoryConfirmed'] is True and profile['backend'] in profile['writers'],
+            'Writer inventory incomplete')
+    registered_backend_address(profile, source)
+    for name, endpoint in source['NetworkSettings']['Networks'].items():
+        network = docker('GET','/networks/'+quote(name))
+        require(network['Id'] == endpoint['NetworkID'] and network['Driver'] == 'bridge'
+                and not any(x['IPv4Address'].split('/')[0] == endpoint['IPAddress']
+                            for x in network['Containers'].values()), 'Network or address ownership changed')
+    check_fence(profile)
+    obs = observe(dict(profile,backend=retained))
+    require(obs['databaseIdentity'] == reservation['origin']['databaseIdentity'],
+            'Prepared database identity changed')
+    obs['detachedBackend'] = before['Id']
+    return obs
+
+
+def check_prepared_switch(profile, payload, root, recovery, observation):
+    from intruoyi_recovery_agent import read_bound
+    manifest = payload['manifest']
+    origin = manifest['baselines']['test']
+    require(payload['preparation'] == recovery['preparation'] and payload['preparation']['gitCommit'] == manifest['gitCommit']
+            and payload['preparation']['releaseTag'] == manifest['releaseTag']
+            and recovery['packageIdentity'] == package_identity(manifest)
+            and recovery['manifestSha256'] == payload['manifestSha256']
+            and observation['images'] == origin['images'] and all(origin[k] and origin[k] == recovery['origin'][k]
+                for k in ('fingerprint','images','schemaSha256','ledgerSha256')), 'Prepared switch origin differs')
+    bound_root, bound = read_bound(profile,dict(releaseTag=manifest['releaseTag'],originalJobId=payload['originalJobId'],
+        packageSha256=payload['packageSha256'],originFingerprint=origin['fingerprint']),globals())
+    require(bound_root == root and bound == recovery, 'Prepared checkpoint changed')
+    require(remote.sql(profile, "SELECT value,type,visible+0 FROM infra_config WHERE config_key='system.gxp.audit-mode' AND deleted=b'0';")
+            == gxp_release_mode(manifest)+'\t1\t1', 'Prepared GxP mode changed')
+    require(remote.sql(profile, "SELECT COUNT(*) FROM information_schema.PROCESSLIST WHERE ID<>CONNECTION_ID() AND DB=DATABASE() AND COMMAND<>'Sleep';") == '0'
+            and remote.sql(profile, 'SELECT COUNT(*) FROM information_schema.INNODB_TRX;') == '0',
+            'Active statements or transactions prevent continuation')
+    fresh = prepared_switch_observation(profile,payload['preparation'],payload['originalJobId'])
+    require(all(fresh.get(k) and fresh[k] == observation[k] for k in
+                ('fingerprint','schemaSha256','ledgerSha256','images','detachedBackend')), 'Prepared switch state changed')
+    return json.loads((root/'backend-before-initial.private.json').read_text())
+
+
 def resume_test_deployment_tail(profile, payload):
     # Linux flock is released by the kernel even on transport/process failure.
     # It prevents two authorized retries from racing container rename/opening.
@@ -2030,7 +2191,8 @@ def resume_test_tail_locked(profile, payload, root):
             and snapshot.stat().st_size > 0
             and file_sha(snapshot) == recovery.get('sha256'), 'Complete original recovery snapshot differs')
     check_fence(profile)
-    observation = observe(profile)
+    observation = (prepared_switch_observation(profile,payload['preparation'],original_job)
+                   if payload.get('preparation') else observe(profile))
     plan = migration_plan(profile, manifest, observation)
     require(not any(item['action'] == 'APPLY' for item in plan), 'Tail resume cannot execute remaining migrations')
     original_plan = payload['originalPlan']
@@ -2043,6 +2205,9 @@ def resume_test_tail_locked(profile, payload, root):
     actual = [tuple(row.split('\t')) for row in rows.splitlines()]
     expected = [(item['migrationId'], item['sha256'], 'APPLIED') for item in applied]
     require(sorted(actual) == sorted(expected), 'Original APPLY ledger is not exactly completed by this deployment')
+    if observation.get('detachedBackend'):
+        detached = check_prepared_switch(profile,payload,root,recovery,observation)
+        return continue_program_switch(profile,payload,root,recovery,observation,detached)
     if (not applied and observation.get('images') == recovery.get('origin', {}).get('images')
             and not any((root / (role+'-before-initial.private.json')).exists() for role in ('backend','frontend'))):
         return resume_sealed_origin(profile, payload, root, recovery, observation)
@@ -2172,13 +2337,20 @@ def resume_sealed_origin(profile, payload, root, recovery, observation):
     fresh = observe(profile)
     require(all(fresh.get(k) == observation.get(k) for k in ('fingerprint','images','schemaSha256','ledgerSha256')),
             'Sealed origin changed during checkpoint verification')
+    return continue_program_switch(profile,payload,root,recovery,fresh)
+
+
+def continue_program_switch(profile,payload,root,recovery,observation,detached=None):
+    from intruoyi_rehearsal_agent import process_start_identity
+    manifest = payload['manifest']
+    tag = manifest['releaseTag']
     for role in ('backend','frontend'):
         image = manifest['images'][role]['id']
         require(remote.run(['docker','image','inspect','--format','{{.Id}}',image]).decode().strip() == image,
                 'Candidate image not loaded')
     terminal_snapshot_readiness(profile, root, manifest, recovery)
     verify_database_contract(profile, root, 'sealed-continuation', manifest)
-    require(not manifest.get('expectedSchemaSha256') or fresh['schemaSha256'] == manifest['expectedSchemaSha256'],
+    require(not manifest.get('expectedSchemaSha256') or observation['schemaSha256'] == manifest['expectedSchemaSha256'],
             'Sealed schema differs from the verified upgrade basis')
     attempt = root / ('resume-'+payload['retryJobId'])
     attempt.mkdir(mode=0o700)
@@ -2188,11 +2360,14 @@ def resume_sealed_origin(profile, payload, root, recovery, observation):
         manifestSha256=payload['manifestSha256'],originalPlanSha256=sha(payload['originalPlan']),recoverySha256=recovery['sha256'],
         schemaSha256=observation['schemaSha256'],ledgerSha256=observation['ledgerSha256'],pid=os.getpid(),
         processStart=process_start_identity(os.getpid()),status='running',phase='program-switch',
-        resumeMode='sealed-origin-program-switch',observedAt=datetime.now(timezone.utc).isoformat())
+        resumeMode='prepared-backend-create' if detached else 'sealed-origin-program-switch',observedAt=datetime.now(timezone.utc).isoformat())
     require(receipt['processStart'], 'Resume worker identity unavailable')
     resume_receipt(receipt_path,receipt)
     try:
-        replace(profile,root,'backend',manifest['images']['backend']['id'],tag,True)
+        if detached is not None:
+            replace(profile,root,'backend',manifest['images']['backend']['id'],tag,True,detached=detached)
+        else:
+            replace(profile,root,'backend',manifest['images']['backend']['id'],tag,True)
         replace(profile,root,'frontend',manifest['images']['frontend']['id'],tag)
         docker('POST','/containers/'+quote(profile['backend'])+'/start')
         acceptance_frontend(profile,root)
@@ -2313,8 +2488,79 @@ def verify_deployment_stopped(profile, payload):
     return evidence
 
 
+def verify_production_stop(profile, payload, observed):
+    """Prove original service recovery before the external acknowledgement or any migration."""
+    from operation_journal import inspect as inspect_operation
+    tag, job, proof = payload['releaseTag'], payload['jobId'], payload['productionStop']
+    root = directory(profile, tag)
+    require(profile['environment'] == 'prod' and re.fullmatch(r'JOB-[a-f0-9]{10}', job)
+            and root.parent == Path(profile['operationLockRoot']) / 'attempts' / job
+            and root.resolve() == root, 'Original production attempt directory required')
+    op = proof['operationId']
+    receipt = inspect_operation(profile, op, job)
+    progress = json.loads((root/'deployment-progress.private.json').read_text('utf8'))
+    require(receipt.get('action') == 'deploy' and receipt.get('status') == 'failed'
+            and receipt.get('worker') == 'stopped' and receipt.get('errorType') == 'RuntimeBlocked'
+            and progress.get('jobId') == job and progress.get('operationId') == op
+            and progress.get('releaseTag') == tag and progress.get('phase') == 'failed',
+            'Production stop receipt or progress differs')
+    forbidden = ('external-recovery.private.json','deployment-pending.json','business-opened.private.json',
+                 'manual-recovery-confirmed.private.json','runtime-opening-pending.private.json')
+    before = root/'application-before-stop.private.json'
+    require(not any((root/name).exists() for name in forbidden + tuple(DATABASE_SNAPSHOT_NAMES))
+            and not any(root.glob('recovery-*')) and not any(root.glob('resume-*'))
+            and list(root.glob('*-before-*.private.json')) == [before],
+            'Effects exceed production writer stop')
+    staged = json.loads((root/'stage-verified.json').read_text('utf8'))
+    manifest = json.loads((root/'manifest.json').read_text('utf8'))
+    require(manifest['releaseTag'] == tag and staged['manifestSha256'] == package_identity(manifest)
+            and staged['archive']['archiveSha256'] == proof['packageSha256']
+            and staged['archive']['manifestSha256'] == proof['manifestSha256'] == file_sha(root/'manifest.json'),
+            'Original staged production package differs')
+    require(remote.sql(profile, "SELECT COUNT(*) FROM infra_release_migration WHERE release_tag='" + tag + "';") == '0',
+            'Production migration history prevents stop-only resolution')
+    originals = json.loads(before.read_text('utf8'))
+    ids = proof['containers']
+    require(observed['fingerprint'] == payload['originFingerprint'] and observed['releaseTag'] == proof['sourceReleaseTag']
+            and set(ids) == {'backend','frontend','database'} and set(originals) == {'backend','frontend'}
+            and all(observed['components'][k]['containerId'] == ids[k] and observed['components'][k]['running']
+                    for k in ids), 'Original production identity differs')
+    def utc_time(value):
+        require(value.endswith(('Z','+00:00')), 'UTC timestamp required')
+        raw = re.sub(r'(\.\d{6})\d*$', r'\1', value.split('+')[0].rstrip('Z'))
+        return datetime.strptime(raw, '%Y-%m-%dT%H:%M:%S.%f')
+    started = {}
+    for role, old in originals.items():
+        current = remote.inspect(profile[role])
+        require(old['Id'] == ids[role] and old['State']['Running'] and current['State']['Running']
+                and all(current[k] == old[k] for k in ('Id','Image','Config','HostConfig'))
+                and utc_time(current['State']['StartedAt']) > utc_time(progress['observedAt']),
+                'Original production application restart unproven')
+        started[role] = current['State']['StartedAt']
+    return dict(recoveryKind='production-writer-stop', jobId=job, restored=True, databaseRestored=False,
+                restoredFingerprint=observed['fingerprint'], originalContainerIds=ids, restartedAt=started,
+                preStopCaptureSha256=file_sha(before), operationId=op, manifestSha256=proof['manifestSha256'],
+                packageSha256=proof['packageSha256'])
+
+
 def dispatch(payload):
     profile, action = payload['profile'], payload['action']
+    if action.startswith('epoch-'):
+        import online_acquisition
+        try:
+            return online_acquisition.dispatch(payload,globals())
+        except ValueError as error:
+            if re.fullmatch('[A-Z0-9_]{3,90}',str(error)):
+                raise RuntimeBlocked(str(error)) from None
+            raise RuntimeBlocked('EPOCH_DATA_INVALID') from None
+    if action.startswith('archive-'):
+        import online_replica
+        try:
+            return online_replica.dispatch(payload)
+        except ValueError as exc:
+            if re.fullmatch('[A-Z0-9_]{3,90}',str(exc)):
+                raise RuntimeBlocked(str(exc)) from None
+            raise
     if action in ('prepare-test-build','verify-test-preparation','abort-test-preparation'):
         import test_preparation_agent
         if action == 'prepare-test-build':
@@ -2344,6 +2590,18 @@ def dispatch(payload):
     if action == 'read-database':
         from database_versions import read_database
         return read_database(remote, profile)
+    if action in ('online-prepare','online-switch','online-check','online-cancel','online-drain','online-window'):
+        from online import execute
+        return execute(globals(),profile,payload)
+    if action in ('blue-green-switch','blue-green-check'):
+        from live_pair import execute
+        return execute(globals(),profile,payload)
+    if action == 'blue-green-drill':
+        from blue_green import execute
+        return execute(profile, payload, globals())
+    if action.startswith('smart-test-'):
+        from smart_agent import execute
+        return execute(profile,payload,dict(globals(),smart_address=registered_backend_address))
     if action.startswith('frontend-patch-'):
         from frontend_patch_agent import execute
         return execute(profile,payload,globals())
@@ -2376,6 +2634,8 @@ def dispatch(payload):
                 intruoyi_rehearsal_agent.dispatch(dict(payload,action='rehearsal-job-progress',phase='failed'),globals())
             raise
     if action == 'observe':
+        if payload.get('preparedSwitchJob'):
+            return prepared_switch_observation(profile,payload['preparation'],payload['preparedSwitchJob'])
         return observe(profile)
     if action == 'resume-test-deployment-tail':
         result = resume_test_deployment_tail(profile, payload)
@@ -2388,6 +2648,10 @@ def dispatch(payload):
     if action == 'verify-superseded-test-stop':
         return verify_superseded_test_stop(profile, payload)
     if action == 'verify-restoration':
+        if 'productionStop' in payload:
+            result = observe(profile)
+            evidence = verify_production_stop(profile, payload, result)
+            return dict(observation=result, recoveryEvidence=evidence)
         root = directory(profile, payload['releaseTag'])
         record = json.loads((root/'manual-recovery-confirmed.private.json').read_text())
         require(record.get('jobId') == payload['jobId'] and record.get('restored') is True,
@@ -2522,7 +2786,15 @@ def dispatch(payload):
     if action == 'deploy':
         deployment_progress(profile, payload, 'running')
         try:
+            if payload.get('blueGreen') is True:
+                from live_pair import check_profile, compatible, seal, capture_original, ROLES
+                check_profile(profile)
+                compatible(payload['manifest']['executionPlans']['test'])
+                mounts = capture_original({k:remote.inspect(profile[k]) for k in ROLES},
+                                          payload['manifest']['baselines']['test'])
             result = deploy(profile, payload['manifest'])
+            if payload.get('blueGreen') is True:
+                result['pairProof'] = seal(globals(),profile,payload,result,mounts)
         except Exception:
             deployment_progress(profile, payload, 'failed')
             raise

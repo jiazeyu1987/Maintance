@@ -222,6 +222,104 @@ def cleanup_root(base, entry):
     return safe_file(base, relative)
 
 
+def checkpoint_time(base, entry, mounts):
+    """Verify capture seals before counting this point or retiring any of its files."""
+    from datetime import datetime
+    from intruoyi_recovery_agent import sealed_file_identity
+    root = cleanup_root(base, entry)
+    record = safe_file(root, 'recovery-record.private.json')
+    if not record.is_file():
+        return None
+    value = json.loads(record.read_text('utf-8'))
+    if (value.get('version') != 1 or not value.get('jobId')
+            or entry['ownerJobIds'] != [value['jobId']]
+            or value.get('origin', {}).get('fingerprint') != entry['originFingerprint']):
+        return None
+    binding = entry.get('preparation')
+    if value.get('preparation') != binding:
+        return None
+    resources = value.get('resources', [])
+    if len(resources) != 2 or {v.get('role') for v in resources} != {'redis','minio'}:
+        return None
+    containers = safe_file(root, 'recovery-containers.private.json')
+    if not containers.is_file() or sha(containers) != value.get('containersSha256'):
+        return None
+    # inventory binds the manifest, both digests, owner, SQL and exact volume paths.
+    rows = inventory(root, entry['manifest'], entry['manifestSha256'], entry['packageSha256'],
+                     recovery=True, recovery_jobs=entry['ownerJobIds'])
+    if not rows or any(row.get('retainedReason') for row in rows):
+        return None
+    for row in rows:
+        path = safe_file(root, row['relative'])
+        if not same_device(base, path) or path.stat().st_nlink != 1 or mounted(path, mounts):
+            return None
+    bound = None
+    if binding:
+        receipt = safe_file(base, Path('.test-build-preparations') / binding['buildJobId']
+                            / binding['releaseTag'] / 'deployment-binding.private.json')
+        if receipt.exists():
+            proof = json.loads(receipt.read_text('utf-8'))
+            if (proof.get('deploymentJobId') != value['jobId'] or proof.get('root') != str(root)
+                    or proof.get('recoveryRecordSha256') != sha(record)):
+                return None
+            if 'sealedArtifactIdentities' in proof:
+                bound = proof['sealedArtifactIdentities']
+                if not isinstance(bound, dict):
+                    return None
+    artifacts = [(value, 'sealedDatabaseArtifactIdentity')]
+    artifacts.extend((r['artifact'], 'sealedArtifactIdentity') for r in resources)
+    for data, identity in artifacts:
+        path = Path(data['path'])
+        if not path.is_file() or not data.get('bytes') or path.stat().st_size != data['bytes']:
+            return None
+        actual = sealed_file_identity(path)
+        sealed = data.get(identity)
+        if not sealed:
+            return None
+        if binding:
+            # bind() renames sealed files on the same volume. Linux changes ctime.
+            if dict(sealed, ctimeNs=actual['ctimeNs']) != actual:
+                return None
+            if bound is not None:
+                if bound.get(path.name) != actual:
+                    return None
+            elif sha(path) != data['sha256'] or actual != sealed_file_identity(path):
+                # Older preparations lack post-rename seals. Verify the original digest.
+                return None
+        elif sealed != actual:
+            return None
+    stamp = value['capturedAt']
+    fmt = '%Y-%m-%dT%H:%M:%S' + ('.%f' if '.' in stamp else '') + '+00:00'
+    return datetime.strptime(stamp, fmt)
+
+
+def protect_test_checkpoints(base, payload, report):
+    """Inside the remote deployment lock. Never count directory names as recovery points."""
+    candidates = payload['testCheckpoints']
+    current = payload['currentReleaseTag']
+    held = set(payload['protectedTags']) | {current}
+    mounts = docker_inventory()[2]
+    complete = {}
+    for entry in candidates:
+        tag = entry['manifest']['releaseTag']
+        captured = checkpoint_time(base, entry, mounts)
+        if captured is not None:
+            require(tag not in complete, '测试恢复点版本重复')
+            complete[tag] = captured
+        else:
+            held.add(tag)
+    newest = sorted(complete, key=complete.get, reverse=True)[:3]
+    held.update(newest)
+    report['retainedTestCheckpoints'] = newest
+    if payload.get('testFilesOnly'):
+        require(current in complete, '当前测试发布缺少完整恢复点，未执行清理')
+    # Missing trustworthy history must not enable retirement by another cleanup route.
+    for entry in payload['entries'] + payload.get('resourceEntries', []):
+        if not entry.get('kind') and (len(newest) < 3 or current not in complete or entry['manifest']['releaseTag'] not in complete):
+            held.add(entry['manifest']['releaseTag'])
+    return dict(payload, protectedTags=sorted(held))
+
+
 def automatic_cleanup(profile, payload):
     """No discovery/recursive removal. Only exact, SHA-bound retired payloads.
 
@@ -232,6 +330,13 @@ def automatic_cleanup(profile, payload):
     base = Path(profile['stagingRoot'])
     require(not (base == Path('/mnt/nas') or Path('/mnt/nas') in base.parents), '禁止自动清理NAS')
     require(base.is_absolute() and base.is_dir() and base != Path('/') and len(base.parts) >= 3, '发布暂存根无效')
+    if 'testCheckpoints' in payload or payload.get('testFilesOnly'):
+        require(profile.get('environment') == 'test' and not profile.get('sourceEnvironment'),
+                '测试服回收计划不得用于其他环境')
+    if payload.get('testFilesOnly'):
+        require('resourceEntries' not in payload and payload['entries'] == payload.get('testCheckpoints')
+                and all(not e.get('kind') for e in payload['entries']),
+                '测试发布后仅允许回收已核实的完整发布文件')
     safe_file(base, '.cleanup')  # Check all base ancestors before any access.
     owner = payload.get('workflowJobId', '')
     require(re.fullmatch('JOB-[a-f0-9]{10}', owner), '清理任务号无效')
@@ -251,6 +356,9 @@ def automatic_cleanup(profile, payload):
         write(report_path, report)
     save_report()
     try:
+        if 'testCheckpoints' in payload:
+            payload = protect_test_checkpoints(base, payload, report)
+            save_report()
         if 'resourceEntries' in payload:
             import runtime_resource_cleanup as resources
             plan=resources.plan(profile,payload)

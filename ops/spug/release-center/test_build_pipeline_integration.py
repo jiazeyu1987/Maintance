@@ -27,7 +27,7 @@ class BuildPipelineIntegrationTests(unittest.TestCase):
                    localRuntimeImages={'backend': 'base-app', 'frontend': 'base-web'}, releaseWorkflow=dict(POLICY)),
             root=self.root, run=self.run_command, save=lambda: None, lock=threading.RLock(),
             step=lambda job, name: self.steps.append(name),
-            state={'packages': [], 'environments': {e: {'baselineStatus': 'registered', 'ledgerRecords': []}
+            state={'jobs': [self.job], 'packages': [], 'environments': {e: {'baselineStatus': 'registered', 'ledgerRecords': []}
                                                     for e in ('test', 'prod', 'backup')}})
         overrides = dict(validate_source_contract={'commit': 'a'*40},
                          verify_login={'gxpAuditMode': 'DEVELOPMENT_DISABLED'}, check_local_space=[],
@@ -78,6 +78,8 @@ class BuildPipelineIntegrationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'stop after images'):
             builder.build(self.executor, self.job, self.preparation)
         self.preparation.start.assert_called_once()
+        self.assertEqual(self.job['releaseTagReservation'],
+                         dict(jobId=self.job['id'], releaseTag=self.job['releaseTag']))
         self.patches['check_parallel_resources'].assert_called_once_with(self.executor, self.job)
         self.assertEqual(self.environments['backend']['MAVEN_OPTS'], '-Xmx2048m')
         self.assertEqual(self.environments['frontend']['NODE_OPTIONS'], '--max-old-space-size=4096')

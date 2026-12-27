@@ -22,6 +22,7 @@ class DirectReleaseTest(unittest.TestCase):
     setUp = fixtures.TechnicalVerificationTest.setUp
     observation = fixtures.TechnicalVerificationTest.observation
     run_action = fixtures.TechnicalVerificationTest.run_action
+    seed_production_recovery = fixtures.TechnicalVerificationTest.seed_production_recovery
 
     def configure(self):
         self.executor.c['releaseWorkflow'] = copy.deepcopy(POLICY)
@@ -32,7 +33,86 @@ class DirectReleaseTest(unittest.TestCase):
             return self.observation(maintenance=env != 'test')
         self.executor.runtime.deploy.side_effect = deployed
 
-    def test_same_tested_package_can_complete_three_targets_without_rehearsal(self):
+    def test_bound_test_publish_requires_separate_acceptance_before_promotion(self):
+        from test_spug_service_contract import ExternalPublishBindingTests
+        self.configure()
+        state, payload, binding = ExternalPublishBindingTests().fixture()
+        owner = state['jobs'][0]
+        owner.update(requestId='build-12345', actor='runtime-control-service')
+        self.tag = binding['releaseTag']
+        self.package.update(state['packages'][0])
+        self.manifest['releaseTag'] = self.tag
+        self.executor.state['jobs'].append(owner)
+        self.executor.runtime.prepared_origin.return_value = copy.deepcopy(self.executor.state['environments']['test'])
+        payload.update(applicationId='intruoyi', requestId='publish-12345')
+        with patch('executor.threading.Thread'):
+            job = self.executor.submit('publish-test', payload, 'runtime-control-service')
+        self.executor.execute(job)
+        self.assertEqual(job['status'], 'succeeded', job.get('error'))
+        self.assertEqual(job['externalPackageBinding']['buildJobId'], owner['id'])
+        self.assertEqual(job['technicalVerification']['status'], 'passed')
+        self.assertEqual(self.package['stage'], 'test-deployed')
+        self.assertNotIn('acceptances', self.package)
+        self.assertEqual([j['action'] for j in self.executor.state['jobs']], ['publish-test', 'build-release'])
+        self.assertEqual(self.executor.runtime.deploy.call_count, 1)
+        self.assertEqual(owner['testPreparation']['status'], 'deployed')
+        with self.assertRaisesRegex(ValueError, 'prerequisite'):
+            self.run_action('promote-prod')
+        accepted = self.run_action('mark-tested')
+        self.assertEqual(accepted['status'], 'succeeded', accepted.get('error'))
+        self.assertEqual(self.package['stage'], 'tested')
+
+    def select_optional_checks(self):
+        self.configure()
+        for action in ('publish-test', 'mark-tested'):
+            job = self.run_action(action)
+            self.assertEqual(job['status'], 'succeeded', job.get('error'))
+        prod = self.executor.state['environments']['prod']
+        choice = dict(mode='skip-validation', releaseTag=self.tag,
+                      packageSha256=self.package['packageSha256'], manifestSha256=self.package['manifestSha256'],
+                      sourceReleaseTag=prod['releaseTag'], sourceFingerprint=prod['fingerprint'],
+                      normalBackupRef='backup-12345')
+        self.executor.c['productionRecoverySelection'] = choice
+        return choice
+
+    def test_optional_checks_apply_to_one_verified_package_without_passing_a_drill(self):
+        import release_precheck
+        choice = self.select_optional_checks()
+        report = release_precheck.workflow(self.executor, dict(id='check', payload=dict(operation='promote-prod')), self.package)
+        self.assertEqual(report['productionRecoverySelection'], choice)
+        self.executor.c.update(targets={}, displayName='IntRuoyi', repo='repo')
+        snapshot = self.executor.snapshot()
+        self.assertEqual(snapshot['application']['productionRecoverySelection'], choice)
+        self.assertNotIn('promote-prod', snapshot['deploymentBlocks'][self.tag])
+        job = self.executor.submit('promote-prod', dict(applicationId='intruoyi', releaseTag=self.tag,
+                                   requestId='request-optional'), 'operator')
+        self.executor.execute(job)
+        self.assertEqual(job['status'], 'succeeded', job.get('error'))
+        self.assertEqual(job['productionRecoverySelection'], choice)
+        self.assertNotIn('productionRecovery', self.package)
+        self.assertNotIn('productionRecoveryWorkflow', self.package)
+
+    def test_optional_checks_cannot_be_reused_or_override_pending_recovery(self):
+        choice = self.select_optional_checks()
+        check = self.executor.check_deployment_order
+        check('promote-prod', self.package)
+        for key in choice:
+            with self.subTest(key=key), patch.dict(choice, {key: ''}):
+                with self.assertRaisesRegex(ValueError, 'PRODUCTION_RECOVERY_REQUIRED'):
+                    check('promote-prod', self.package)
+        for env, key in [('test', 'releaseTag'), ('prod', 'releaseTag'), ('prod', 'fingerprint'), ('prod', 'maintenance')]:
+            observed = copy.deepcopy(self.executor.state['environments'])
+            observed[env][key] = {'maintenance':True, 'releaseTag':'2026-10-19-00-00-00', 'fingerprint':'b'*64}[key]
+            with self.assertRaisesRegex(ValueError, 'PRODUCTION_RECOVERY_REQUIRED'):
+                check('promote-prod', self.package, observed)
+        with patch.dict(self.executor.c['releaseWorkflow'], productionRecovery='checkpoint'):
+            with self.assertRaisesRegex(ValueError, 'PRODUCTION_RECOVERY_REQUIRED'):
+                check('promote-prod', self.package)
+        self.executor.state['packages'].append(dict(productionRecoveryWorkflow=dict(state='FAILED')))
+        with self.assertRaisesRegex(ValueError, 'PRODUCTION_RECOVERY_REQUIRED'):
+            check('promote-prod', self.package)
+
+    def test_same_tested_package_can_complete_three_targets_with_external_restore_proof(self):
         self.configure()
         for action, payload in [('publish-test', {}), ('mark-tested', {}), ('promote-prod', {}),
                                 ('accept-prod', {'note':'Approved read-only release acceptance'}),

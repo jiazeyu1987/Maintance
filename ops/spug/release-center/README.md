@@ -1,5 +1,11 @@
 # 通用发布中心
 
+## 正式服晋级的可选检查
+
+直接三服流程使用已确认的外部恢复机制时，可经授权在执行器私密配置顶层设置单个 `productionRecoverySelection`。仅当 `mode` 为 `skip-validation`，`releaseTag`、`packageSha256`、`manifestSha256` 与测试通过的当前包一致，`sourceReleaseTag`、`sourceFingerprint` 匹配正式起点，且 `normalBackupRef` 已填写核对过的常规备份任务编号时生效。编号是操作人登记的引用，执行器不凭此认定备份可恢复。换包或起点变化后须重新确认。发布结束可移除该项。
+
+发布页、预检和正式任务记录本次选择，不生成恢复成功凭证。未选择时沿用完整证明校验。冲突任务、维护状态、实际起点、迁移和上线验收仍独立检查。已开始的恢复流程必须先收口。
+
 ## 后端单次启动与历史停机失败收尾
 
 新构建包声明 `intruoyi-quiescent-start-v2`，实际后端 JAR 必须包含发布启用控制、延迟调度和 Flowable 控制类。先完成维护启动、备份、迁移与原有数据库/GxP/版本核验，再向同一容器的当前 Java 进程写入绑定 releaseTag/instanceId 的本地启用请求；正常态健康通过后才开放公网前端，不再为了退出维护模式重建后端。
@@ -84,6 +90,24 @@ IntRuoyi 私密配置必须增加 `localBuildSpaceBytes`，分别明确 `worktre
 
 该目录提供配置驱动执行器、复用 Spug 原生权限的桥接服务和九页实际操作界面。界面沿用 `output/playwright/spug-release-design/index.html` 的侧栏、标题、流程条、卡片和双栏布局，所有版本、任务、状态来自真实记录。
 
+正式晋级前保护点策略在 IntRuoyi 私密配置中设置 `productionRecoveryProofMaxAgeSeconds`（正整数秒）。它限制保护点/隔离恢复证明从创建、业务检查到正式晋级的最长有效时间；未配置、非正整数、过期或检查时间超限时，发布执行器、独立预检和状态快照均阻断 `promote-prod`。示例策略可设为 `7200` 秒，并按实际备份、恢复和审批时长调整。此键属于 IntRuoyi 执行器配置，不属于演示用 `config.example.json`。
+
+### 正式服发布前的保护点和隔离演练
+
+1. 在“正式服发布”选择当前测试服已验收的原包。选择全量或增量备份，核对当前版本并确认。增量计划必须为 `READY`，执行器会在预留前重读父链。普通备份、升级演练以及旧版本的恢复报告均不能授权本次晋级。
+2. 点击“刷新演练进度”查看原工作流。提交成功只代表这次请求已受理。待独立验收端读回 NAS 全链、核实来源及恢复点后，页面列出隔离目标、清理对象、保留项、计划摘要和有效期。核对后再点“核对清单并确认恢复”。空目标也必须确认。主机、Docker 引擎、目标前缀、恢复点、清单或摘要变化均阻断清理。
+3. 目标准备完成后恢复同一保护点，再核对数据库、对象、版本与配置、后端健康、前端状态和关键业务页面。刷新取得已关闭租约的 `ProductionRecoveryProof/v1`。执行器保存验签后的证明与独立认证码，预检和正式晋级均重验当前包、来源、目标、三个子操作、时间线、有效期和认证码。
+4. 演练通过后仍需单独提交正式发布。正式业务验收通过且开放后，备用服才能对齐同一版本。这里的发布前证明与上文 `productionRecovery=external` 所控制的发布时额外快照独立。
+
+#### 部署前核对
+
+- 发布执行器的私密配置需要 `productionRecoveryProofMaxAgeSeconds` 和 `productionRecoveryBridge`。后者仅含 `origin`、`bridgeKey`、`sourceConfigRef`、`targetFingerprint`。使用实际发布给本机的 Spug 回环 HTTP 入口，形式为 `http://127.0.0.1:<端口>`。使用专用、随机的 32 字节密钥，采用 64 位小写十六进制编码。密钥不得进入页面、任务日志或 Git。
+- Spug 入口在 `/opt/intruoyi-spug/` 下按[正式晋级入口清单](../production-entry-files.json)核对同一提交的文件，另行核对 W01 验证回执、独立验收包与隔离目标原生程序。受保护的 `/etc/intruoyi-spug/production-recovery.private.json` 仅含 `applicationId`、`backupApplicationId`、`sourceConfigRef`、`targetFingerprint`、`maxAgeSeconds`、`previewSeconds`、`programSha256`、`bridgeKey`。两端的源、目标、密钥及有效期必须一致。预览秒数须为正且小于有效期。操作人需要 Spug 查看及执行权限。内部 POST 路由只接受带签名、有效时钟及随机数的执行器请求。
+- 准备配置登记相同备份应用、来源、`targetPrefix`、程序及配置 Pin。原生准备配置的 `productionPointPolicy` 固定应用、来源、来源身份摘要、五个服务镜像与版本字段、镜像包 Pin 和文件存储配置。备份点按唯一目录原件解析。独立验收程序、目标指纹算法、只读 SMB 及两阶段原件采集见 [独立验收部署说明](../production-verifier.md)。未就绪的实例禁止进行生产演练。
+- 只有明确在申请租约之前拒绝的请求允许另起工作流。超时、中断或结果未知时保留原编号和锁，刷新只查询原操作或继续可证明安全的阶段。若要求核查原件，先核对父工作流、三个子操作、租约和独立报告。禁止删锁、改状态、重新派发未知操作或将页面文字当作验收凭证。
+
+本机回归可在维护仓根目录将 `ops/spug`、`ops/spug/release-center`、`backend/src/main/resources` 和 `scripts/tests` 加入 Python 搜索路径，再运行 `python -X utf8 -B -m unittest test_production_runtime test_build_production_verifier test_production_workflow test_production_bridge test_production_preparation test_production_reservations test_production_recovery_lease test_production_verifier test_release_order test_release_precheck test_direct_release` 及 `node ops/spug/release-center/test_ui_remote.cjs`。工程回归不产生可放行版本的演练证明。
+
 ## 启动与接入
 
 1. 将 `config.example.json` 复制到仓库外私密路径，设置准确源码仓库、子目录、独立 stateDir 和随机 bridgeKey。不要提交私密配置、数据库密码、运行状态或日志。
@@ -94,6 +118,21 @@ IntRuoyi 私密配置必须增加 `localBuildSpaceBytes`，分别明确 `worktre
 6. 正常登录 Spug 后打开 `/release-center/`。桥接使用原生 `AuthenticationMiddleware`，读取 `X-Token`；读需 `schedule.schedule.view`，写需 `schedule.schedule.edit` 且来源匹配。浏览器从既有 Spug localStorage 读取登录令牌，执行器不接收浏览器令牌。
 
 执行器监听端口18110，通过私密桥接密钥授权。数据库端口不映射宿主机；演示前端端口18201～18204只绑定127.0.0.1。应用、数据库、网络、卷统一用配置 applicationId 加环境名；没有应用名称分支。所有写入仅在新建演示资源，禁止将配置指向真实 IntRuoyi 目标。
+
+## 主程序一键发布测试服
+
+此入口使用 IntRuoyi 的远程执行器。启用前需分别更新主程序、桥接和执行器，确保桥接与执行器使用同一版 `release-center` 模块。以下参数仅在受保护的服务端配置中设置。
+
+| 位置 | 配置与验证 |
+| --- | --- |
+| 主程序 `yudao.runtime-control.spug-test-release` | `bridge-url` 填受信任的 HTTPS 地址，路径止于 `/release-center/api`。客户端会附加 `/applications/intruoyi/...`。`application-id` 固定为 `intruoyi`。 |
+| 主程序与桥接 | 主程序的 `service-key` 和桥接的 `runtimeControlServiceKey` 使用同一独立随机密钥，长度 32 至 512 个字符。经服务端请求头 `X-Release-Service-Key` 传递。密钥留空或使用示例占位符时禁止受理。密钥不得进入浏览器、仓库或日志。 |
+| 主程序 `yudao.runtime-control.release-workflow` | `approved-source-selection-id` 对应已批准的源码选择。`approved-application-commit` 与 `approved-frontend-commit` 填同一个完整的 40 位 Git 提交哈希。 |
+| IntRuoyi 执行器 | 在已有私密配置中设置 `sourceRemote`，值为该仓库固定的 Git 远端名称。用执行器身份检查该远端及批准提交的可读性。`intruoyi-executor-contract.example.json` 仅列出增量字段。 |
+
+在 [运行控制台](http://localhost:8081/infra/monitors/runtime-control) 填写发布原因，点击“同步代码并发布测试服”，核对提交和停写影响后确认。若按钮不可用，先检查运维权限、上述配置以及执行器返回的同步、请求查询、版本号分配、并行准备和同包校验能力。
+
+确认后只提交一次。Spug 按批准提交构建，在并行准备期间测试服会停写。构建、准备和包及清单摘要全部核对通过后才会部署。刷新页面可查看原任务，响应未知时由后台按原请求编号续查。出现“需要人工核对原任务”时应按原任务编号核实测试服恢复证据，禁止另起任务覆盖现场。技术检查通过后结束于 `TEST_DEPLOYED`，业务验收和正式、备份环境晋级均为独立操作。
 
 ## 实际发布路径
 
@@ -260,7 +299,7 @@ IntRuoyi 的构建、测试发布、正式发布、备用发布页提供独立�
 
 ## 发布产物清理
 
-IntRuoyi 发布中心 → 产物清理（`page=9`）：选择保留最近版本数（默认3、至少2），扫描后展开明细，勾选可清理的位置/版本，输入“确认清理”再执行。扫描不删除产物；第一版不安排自动清理。
+IntRuoyi 发布中心 → 产物清理（`page=9`）：选择保留最近版本数（默认3、至少2），扫描后展开明细，勾选可清理的位置/版本，输入“确认清理”再执行。扫描不删除产物。发布成功后的自动清理范围见下文。
 
 额外保留真实三服和验证环境当前版本、正式上一稳定版本、基线、未完成发布及未解决故障所依赖的版本。任何容器（包括停止容器）引用的镜像都保留。未知归属、缺清单或摘要不一致的目录明确列为保留；旧恢复记录缺少版本/任务绑定时保留该版本，不自动补造归属。
 
@@ -276,13 +315,17 @@ IntRuoyi 发布总览提供“刷新三服版本与数据库”：一次点击�
 迁移比较按最新记录核对编号和脚本摘要，`APPLIED` 与 `SKIPPED_ALREADY_APPLIED` 均视为已完成；未成功状态和同编号历史摘要冲突单独报告。每个目标连续读取两遍并复核数据库容器身份；发生变化须重新采集。结构/迁移一致不代表业务数据一致，也不代替发布验证。差异按三组服务器配对显示，每类最多展示 50 项并明确总数。
 # 发布完成后自动清理旧载荷
 
+完整包的测试服发布（`publish-test`）成功后，执行器核对同一任务、版本及包摘要的版本检查、升级检查和登录验收。全部通过且运行版本与登记一致时，只检查测试服发布暂存目录。按备份实际采集时间保留最近三个完整恢复点，每份须有可核实的数据库、Redis、MinIO 和容器快照。当前版本、演练、有效回滚预览和未核销任务等引用的版本额外保留。残缺或归属不明的备份不计入三个名额，也不自动删除。当前恢复点不完整时停止清理并报错。
+
+仅回收已核对归属且早于当前版本的旧发布包、镜像导出包、数据库和卷备份文件。并行备份用移动后记录的文件身份验证，旧版移动记录缺少文件身份时核对内容摘要。每个待删文件均在删除前复核 SHA256。此步骤不删除目录、运行中的数据、Docker 资源、本机原包或 NAS 文件，不访问正式服或备份服。清理有独立结果，失败可从原任务重新检查，发布验收结果保留。三服最终验收时，测试服同样保留上述恢复点。
+
 完整包在同一 releaseTag 的三服最终 `accept-backup` 成功后、前端补丁在三服最终 `frontend-patch-accept(target=backup)` 成功后，自动检查三服真实版本与开放状态，再清理各服登记暂存目录内已失效旧包的 `release.tar`、`images.tar`、有完整归属与SHA绑定的数据库/卷恢复载荷。没有旧载荷时正常记录零删除。本策略不增加演练或重复正式备份步骤。
 
 当前主版本、当前补丁及最近有效恢复点、运行演练、未结束/未解决任务及恢复起点、有效回滚预览均保护；尚未发布的新包不会按“旧包”删除。先清理由原容器快照或已核销恢复日志精确登记的已停止旧业务容器，再删无任何容器或恢复点引用的旧业务镜像标签，最后处理旧包和恢复载荷。容器不带卷删除，镜像不强制删除。元数据、清单、任务历史、凭据、独立备份链、在用业务数据和卷继续保留；NAS和本机原包不在自动清理范围。历史演练和归属不明资料记录保留原因，须另行确认退役。
 
 清理使用规范暂存根的公共操作锁，和重试子目录中的发布共享锁；逐对象重查当前版本、活动执行器、容器身份/配置/运行状态、镜像全部引用，逐文件复核挂载、链接、设备、stat和SHA256。失败数据库或退役数据副本只在原失败任务已 restored 核销、成功恢复验收与远端 opened 回执一致时回收，原回执继续保留；续接验收固定原 openingJobId。已核销副本逐文件 unlink、空目录 rmdir，不递归清空。凭据不进入计划或回执。
 
-`postReleaseCleanup` 独立显示逐服成功/失败、删除的容器/镜像/文件数、文件字节、磁盘可用变化、保留原因和错误；远端 `.cleanup/<任务号>.json` 在删除前持久保存计划和每项 pendingDeletion。磁盘变化受业务写入影响，镜像共享层不按逻辑大小重复计数。清理失败不改写成功的发布验收；任务结果提供“重新检查并清理失效资源”，固定原最终验收任务，重新采样剩余资源，不重复部署或开放业务。
+`postReleaseCleanup` 独立显示逐服成功/失败、删除的容器/镜像/文件数、文件字节、磁盘可用变化、保留原因和错误；远端 `.cleanup/<任务号>.json` 在删除前持久保存计划和每项 pendingDeletion。磁盘变化受业务写入影响，镜像共享层不按逻辑大小重复计数。清理失败不改写成功的发布验收；任务结果提供“重新检查并清理失效资源”，固定原验收任务，重新采样剩余资源，不重复部署或开放业务。
 
 本变更通过本机真实 Docker 专用容器/镜像/文件清理及 Linux 进程锁测试；三服实际删除结果须以各服真实回执为准。独立备份仍用自己的完整链保留策略，不随发布盲删，也不增加发布前全量备份。
 # 后端单 JAR 补丁

@@ -57,7 +57,7 @@ class ApplicationRegistry:
 
     def resolve(self, path, method, payload=None):
         url = urllib.parse.urlsplit(path)
-        match = re.fullmatch(r'/applications/([a-z][a-z0-9-]{2,35})/(state|ui-state|jobs/JOB-[a-zA-Z0-9-]+|commits|current-versions|database-versions|package-catalog|package-catalog/verify/[a-f0-9]{64}|actions/[a-z-]+)', url.path)
+        match = re.fullmatch(r'/applications/([a-z][a-z0-9-]{2,35})/(identity|state|ui-state|jobs/JOB-[a-zA-Z0-9-]+|requests/[a-zA-Z0-9-]{8,80}|commits|current-versions|database-versions|package-catalog|package-catalog/verify/[a-f0-9]{64}|actions/[a-z-]+)', url.path)
         if not match:
             raise RegistryError(404, '发布应用路由不存在')
         identity, route = match.groups()
@@ -66,7 +66,7 @@ class ApplicationRegistry:
         if identity not in self.apps:
             raise RegistryError(404, '未登记的应用：' + identity)
         app = self.apps[identity]
-        if (method == 'GET' and route not in ('state', 'ui-state', 'commits', 'current-versions', 'database-versions', 'package-catalog') and not route.startswith(('package-catalog/verify/', 'jobs/'))) or (method == 'POST' and not route.startswith('actions/')) or method not in ('GET', 'POST'):
+        if (method == 'GET' and route not in ('identity', 'state', 'ui-state', 'commits', 'current-versions', 'database-versions', 'package-catalog') and not route.startswith(('package-catalog/verify/', 'jobs/', 'requests/'))) or (method == 'POST' and not route.startswith('actions/')) or method not in ('GET', 'POST'):
             raise RegistryError(405, '应用操作方法不匹配')
         if app['status'] != 'ready':
             raise RegistryError(409, app['name'] + ' 尚未接入发布执行器：' + '；'.join(app['blockers']))
@@ -74,7 +74,7 @@ class ApplicationRegistry:
             raise RegistryError(409, '请求应用身份与当前路由不一致，未执行操作')
         return app, '/' + route + ('?' + url.query if url.query else '')
 
-    def request(self, app, route, method, payload, actor):
+    def request(self, app, route, method, payload, actor, identity_validator=None):
         headers = {'Content-Type': 'application/json', 'X-Release-Key': app['bridgeKey'], 'X-Release-Actor': actor}
         # Keep the existing database inspection allowance; ordinary requests must
         # finish within one 20-second budget, below nginx's 30-second boundary.
@@ -100,5 +100,9 @@ class ApplicationRegistry:
             raise RegistryError(502, 'RELEASE_EXECUTOR_IDENTITY_INVALID')
         if identity['application'].get('id') != app['id']:
             raise RegistryError(409, '执行器实际应用身份不符，未转发操作')
+        if identity_validator is not None and not identity_validator(identity):
+            raise RegistryError(409, 'RELEASE_EXECUTOR_CAPABILITY_UNAVAILABLE')
+        if route == '/identity' and method == 'GET':
+            return status, raw
         data = json.dumps(payload, ensure_ascii=False).encode('utf-8') if method == 'POST' else None
-        return send(route, data, method, limit=(128 if route == '/state' else 16) * 1024 * 1024)
+        return send(route, data, method, limit=(128 if route == '/state' else 4 if route == '/identity' else 16) * 1024 * 1024)

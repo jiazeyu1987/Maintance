@@ -1,5 +1,6 @@
 """Workflow components with explicit runtime/browser boundaries; no live acceptance implied."""
 import copy
+import datetime
 from pathlib import Path
 import sys
 import tempfile
@@ -10,6 +11,7 @@ from unittest.mock import Mock, patch
 sys.path.insert(0,str(Path(__file__).parent))
 from intruoyi_executor import IntRuoyiExecutor
 from intruoyi_login import LoginVerificationError
+from release_order import production_recovery_digest
 
 
 class TechnicalVerificationTest(unittest.TestCase):
@@ -60,7 +62,8 @@ class TechnicalVerificationTest(unittest.TestCase):
         self.temp=tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.executor=object.__new__(IntRuoyiExecutor)
-        self.executor.c={'runtimeKind':'remote-intruoyi','applicationId':'intruoyi','rehearsal':{'configured':True}}
+        self.executor.c={'runtimeKind':'remote-intruoyi','applicationId':'intruoyi','rehearsal':{'configured':True},
+                         'productionRecoveryProofMaxAgeSeconds':7200}
         self.executor.root=Path(self.temp.name)
         self.executor.password='unit-private-value'
         self.executor.lock=threading.RLock()
@@ -70,9 +73,11 @@ class TechnicalVerificationTest(unittest.TestCase):
         self.images={'backend':'sha256:'+'a'*64,'frontend':'sha256:'+'b'*64}
         self.manifest={'releaseTag':self.tag,'images':{role:{'id':value} for role,value in self.images.items()},'migrations':[]}
         self.manifest['releaseSettings']={'gxpAuditMode':'DEVELOPMENT_DISABLED'}
-        self.package={'releaseTag':self.tag,'packageSha256':'c'*64,'stage':'built','baseline':False,'rehearsals':[]}
+        self.package={'releaseTag':self.tag,'packageSha256':'c'*64,'manifestSha256':'d'*64,
+                      'stage':'built','baseline':False,'rehearsals':[]}
         self.executor.state={'packages':[self.package],'jobs':[],'environments':{
             env:dict(self.observation(),releaseTag='2026-10-22-00-00-00',fingerprint=env+'-origin') for env in ('test','prod','backup')}}
+        self.executor.state['environments']['prod']['fingerprint']='1'*64
         self.executor.package=Mock(return_value=(self.package,self.manifest))
         self.executor.manifest=Mock(return_value=(self.package,self.manifest))
         self.executor.runtime=Mock()
@@ -108,11 +113,49 @@ class TechnicalVerificationTest(unittest.TestCase):
                     maintenance=maintenance,readOnly={'read_only':False,'super_read_only':False})
 
     def run_action(self,action,**payload):
+        if action == 'promote-prod' and 'productionRecovery' not in self.package:
+            # run_action is shared by suites that bind this method without inheriting this class.
+            TechnicalVerificationTest.seed_production_recovery(self)
         with patch('executor.threading.Thread'):
             job=self.executor.submit(action,dict(applicationId='intruoyi',releaseTag=self.tag,
                 requestId='request-'+str(len(self.executor.state['jobs'])),**payload),'operator')
         self.executor.execute(job)
         return job
+
+    def seed_production_recovery(self):
+        now=datetime.datetime.now(datetime.timezone.utc)
+        stamp=lambda value:value.isoformat().replace('+00:00','Z')
+        self.executor.state['environments']['prod']['fingerprint']='1'*64
+        target=dict(fingerprint='2'*64)
+        self.executor.state['environments']['rehearsal']=target
+        point=dict(operationId='backup-operation',state='SUCCEEDED',backupKind='FULL',
+                   sourceFingerprint='1'*64,
+                   recoveryPointRef='point-ref',chainDigest='e'*64,manifestDigest='f'*64,
+                   archiveReadback=dict(status='PASSED',operationId='backup-operation',
+                                        independentAuthenticatedReadback=True,allMembersVerified=True,
+                                        chainDigest='e'*64,manifestDigest='f'*64))
+        proof=dict(version='ProductionRecoveryProof/v1',status='PASSED',
+            releaseTag=self.tag,packageSha256=self.package['packageSha256'],manifestSha256=self.package['manifestSha256'],
+            sourceFingerprint=self.executor.state['environments']['prod']['fingerprint'],
+            targetFingerprint=target['fingerprint'],targetConfigRef='isolated-target-ref',chainDigest='e'*64,
+            createdAt=stamp(now-datetime.timedelta(minutes=5)),expiresAt=stamp(now+datetime.timedelta(hours=1)),
+            backup=point,cleanup=dict(confirmed=True,protectedResourcesPreserved=True,nasAndArchiveExcluded=True,
+                                      sharedMountsExcluded=True,unknownOwnershipExcluded=True,
+                                      targetConfigRef='isolated-target-ref',planDigest='a'*64,
+                                      previewDigest='a'*64,confirmedDigest='a'*64,
+                                      confirmedAt=stamp(now-datetime.timedelta(minutes=2,seconds=30))),
+            restore=dict(operationId='restore-operation',state='SUCCEEDED',recoveryPointRef='point-ref',
+                         chainDigest='e'*64,targetConfigRef='isolated-target-ref',targetFingerprint='2'*64,
+                         completedAt=stamp(now-datetime.timedelta(minutes=2))),
+            checks=dict(database='PASSED',objects='PASSED',versionConfig='PASSED',backendHealth='UP',
+                        frontendHttpStatus=200,keyBusinessPages='PASSED',checkedAt=stamp(now-datetime.timedelta(minutes=1)),reportDigest='b'*64,
+                        sourceFingerprint='1'*64,targetFingerprint='2'*64))
+        point['completedAt']=stamp(now-datetime.timedelta(minutes=4))
+        point['archiveReadback']['checkedAt']=stamp(now-datetime.timedelta(minutes=3))
+        proof['evidenceDigest']=production_recovery_digest(proof)
+        self.package['productionRecovery']=proof
+        from test_release_order import bind_workflow
+        bind_workflow(self.package,self.executor.c)
 
     def seed_technical(self,env):
         job={'id':'proof-'+env,'requestId':'proof-'+env,'action':'accepted-proof','status':'succeeded','target':env,'releaseTag':self.tag}
@@ -126,7 +169,8 @@ class TechnicalVerificationTest(unittest.TestCase):
     def seed_rehearsal(self):
         proof=self.seed_technical('rehearsal')
         record=dict(id='prod-copy',source='prod',status='passed',packageSha256=self.package['packageSha256'],
-                    originFingerprint='prod-origin',upgradedSchemaSha256='schema',technical=proof)
+                    originFingerprint=self.executor.state['environments']['prod']['fingerprint'],
+                    upgradedSchemaSha256='schema',technical=proof)
         self.package['rehearsals']=[record]
         self.package['activeRehearsal']=record['id']
         self.package['stage']='rehearsal-passed'

@@ -13,6 +13,7 @@ import tempfile
 import time
 
 from executor import digest, require, stamp
+from intruoyi_release_contract import allocate_release_tag
 from intruoyi_runtime import bind_reviewed_session_profile, validate_migration_handler, rehearsal_profile, release_workflow
 from nas_connection import connect_nas
 from intruoyi_login import verify_login
@@ -302,10 +303,8 @@ def build(executor, job, preparation=None, early_prod_check=None):
     executor.save()
     executor.step(job, 'authenticate-package-storage')
     connect_nas(c.get('nasPath', ''), c.get('nasCredentialsFile'))
-    tag = stamp()
+    tag = allocate_release_tag(executor, job)
     folder = executor.root/'packages'/tag
-    require(not folder.exists(), 'Release timestamp already reserved')
-    folder.mkdir(parents=True)
     worktree = Path(c['buildWorktreeRoot'])/tag
     job.update(releaseTag=tag, buildDirectory=str(folder), buildWorktree=str(worktree))
     executor.save()

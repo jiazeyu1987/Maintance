@@ -72,14 +72,18 @@ class BackendPatchMixin:
                 require(p['accepted'].get(previous) and self.state['backendPatchEnvironments'].get(previous,{}).get('backendPatchTag')==p['releaseTag'],
                         '请先验收前一服当前同一后端补丁')
 
+    def full_build_backend_commit(self,tag):
+        package,_=self.backend_package(tag)
+        return package['gitCommit']
+
     def submit(self,action,payload,actor):
         if action not in ACTIONS:
             if action=='build-release':
                 active={e.get('backendPatchTag') for e in self.state.get('backendPatchEnvironments',{}).values()}-{None}
                 active.update(e.get('backendPatchTag') for e in self.state.get('environments',{}).values() if e.get('backendPatchTag'))
                 for tag in active:
-                    p,_=self.backend_package(tag)
-                    self.run(['git','-C',self.c['repo'],'merge-base','--is-ancestor',p['gitCommit'],payload.get('commit','')])
+                    commit=self.full_build_backend_commit(tag)
+                    self.run(['git','-C',self.c['repo'],'merge-base','--is-ancestor',commit,payload.get('commit','')])
             return super().submit(action,payload,actor)
         with self.lock:
             self.ensure_persistence()

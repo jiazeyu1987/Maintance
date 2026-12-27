@@ -1,5 +1,6 @@
 """Exercise the normal executor entry before deployment, without remote side effects."""
 import copy
+import threading
 from types import MethodType
 import unittest
 from unittest.mock import Mock, patch
@@ -13,13 +14,13 @@ class StoppedOriginEntryTests(unittest.TestCase):
     def setUp(self):
         self.tag = '2026-11-19-23-41-45'
         self.old_tag = '2026-11-19-15-03-12'
-        self.origin = dict(releaseTag='2026-11-18-15-49-02', fingerprint='before-migrations',
+        self.origin = dict(releaseTag='2026-11-18-15-49-02', fingerprint='1'*64, maintenance=False,
                            images=dict(backend='b', frontend='f'), schemaSha256='old-schema',
                            ledgerSha256='old-ledger', ledgerRecords=[], runtimeConfigSha256='config',
                            databaseIdentity='database', components={
                                role:dict(containerId=role, imageId=role, running=True)
                                for role in ('backend', 'frontend', 'database')})
-        self.observed = dict(copy.deepcopy(self.origin), releaseTag=None, fingerprint='after-migrations',
+        self.observed = dict(copy.deepcopy(self.origin), releaseTag=None, fingerprint='2'*64,
                              schemaSha256='verified-schema', ledgerSha256='applied-ledger',
                              ledgerRecords=[dict(migrationId='m1', sha256='a'*64, status='APPLIED')])
         for role in ('backend', 'frontend'):
@@ -38,11 +39,18 @@ class StoppedOriginEntryTests(unittest.TestCase):
         self.plan = dict(status='passed', items=[dict(migrationId='m1', sha256='a'*64,
                                                      action='SKIP_ALREADY_APPLIED')])
         self.executor = object.__new__(IntRuoyiExecutor)
+        self.executor.lock = threading.RLock()
         self.executor.c = dict(runtimeKind='remote-intruoyi', releaseWorkflow=dict(
             version='direct-three-server-v1', productionRecovery='external',
             externalRecoveryConfirmed=True, note='unit contract'))
         self.executor.password = 'unit-secret'
-        self.executor.state = dict(jobs=[self.original], environments=dict(prod=copy.deepcopy(self.origin)))
+        self.executor.state = dict(packages=[self.package], jobs=[self.original], environments=dict(prod=copy.deepcopy(self.origin)))
+        self.package.update(packageSha256='a'*64, manifestSha256='b'*64)
+        self.executor.state['environments']['test'] = dict(releaseTag=self.tag)
+        self.executor.c['productionRecoverySelection'] = dict(
+            mode='skip-validation', releaseTag=self.tag, packageSha256='a'*64, manifestSha256='b'*64,
+            sourceReleaseTag=self.origin['releaseTag'], sourceFingerprint=self.origin['fingerprint'],
+            normalBackupRef='unit-backup')
         self.executor.save = Mock()
         self.executor.log = Mock()
         self.executor.package = Mock(return_value=(self.package, self.manifest))
@@ -81,10 +89,13 @@ class StoppedOriginEntryTests(unittest.TestCase):
         self.executor.deploy.assert_called_once()
         self.assertEqual(job['stoppedOriginRecovery']['originalJobId'], self.original['id'])
         self.assertEqual(job['originState']['schemaSha256'], 'verified-schema')
-        self.assertEqual(job['originFingerprint'], 'after-migrations')
+        self.assertEqual(job['originFingerprint'], '2'*64)
         self.assertEqual(self.executor.state['environments'], before)
 
     def test_normal_entry_and_concrete_deploy_share_the_same_checked_origin(self):
+        # The registered physical origin and recovery selection must already match the applied ledger.
+        self.executor.state['environments']['prod'] = dict(copy.deepcopy(self.observed), releaseTag=self.origin['releaseTag'])
+        self.executor.c['productionRecoverySelection']['sourceFingerprint'] = self.observed['fingerprint']
         before = copy.deepcopy(self.executor.state['environments'])
         self.executor.deploy = MethodType(_IntRuoyiExecutor.deploy, self.executor)
         self.executor.direct_validation_basis = Mock(return_value=dict(

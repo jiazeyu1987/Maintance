@@ -49,6 +49,22 @@ class PreparationAdmissionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.e.test_preparation_owner(bad)
 
+    def test_cancellation_uses_unique_original_operation_only(self):
+        self.owner.update(status='failed', remoteOperations=[
+            dict(env='test', action='prepare-test-build', operationId='OP-'+'1'*20)])
+        self.owner['testPreparation']['status'] = 'recovery-required'
+        self.e.runtime = Mock()
+        self.e.runtime.call.side_effect = ValueError('unconfirmed')
+        job = dict(id='JOB-2222222222', testPreparationBinding=self.binding)
+        with self.assertRaisesRegex(ValueError, 'unconfirmed'):
+            self.e.abort_test_preparation(job)
+        self.assertEqual(self.e.runtime.call.call_args.kwargs['preparationOperationId'], 'OP-'+'1'*20)
+        self.owner['remoteOperations'].append(dict(env='test', action='prepare-test-build', operationId='OP-'+'2'*20))
+        with self.assertRaisesRegex(ValueError, 'Ambiguous'):
+            self.e.abort_test_preparation(job)
+        self.assertEqual(self.e.runtime.call.call_count, 1)
+        self.assertEqual(self.owner['testPreparation']['status'], 'recovery-required')
+
     def test_abort_validates_receipt_before_releasing_owner(self):
         self.e.runtime=SimpleNamespace(call=lambda *a,**kw: dict(status='aborted',preparation={},observation={}))
         job=dict(id='JOB-2222222222',payload=dict(jobId=self.owner['id']),testPreparationBinding=self.binding)

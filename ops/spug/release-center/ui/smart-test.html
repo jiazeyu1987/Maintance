@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>智能增量发布 · IntRuoyi 测试服</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside>
+    <div class="logo">spug<small>OPS</small></div>
+    <div class="application-picker"><label for="application">当前应用</label>
+      <select id="application" disabled><option>IntRuoyi</option></select>
+    </div>
+    <div class="asidecap">RELEASE / 发布管理</div>
+    <nav id="nav" aria-label="发布方式">
+      <a class="nav" href="./?app=intruoyi&amp;page=0">完整发布</a>
+      <a class="nav active" aria-current="page" href="smart-test.html">智能增量发布</a>
+      <a class="nav" href="frontend-patch.html">前端补丁</a>
+      <a class="nav" href="backend-patch.html">后端补丁</a>
+      <a class="nav" href="/home">返回 Spug 首页</a>
+    </nav>
+    <div class="asfoot"><strong>IntRuoyi 测试服</strong>仅跟踪远端 int_main</div>
+  </aside>
+  <header>
+    <div class="crumb">工作台　/　发布中心　/　<b>智能增量发布</b></div>
+    <div><span class="demo">仅测试服</span></div>
+  </header>
+  <main id="app">正在读取测试服发布记录…</main>
+  <script src="smart-test.js"></script>
+</body>
+</html>

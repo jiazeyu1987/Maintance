@@ -1,4 +1,5 @@
 """Prove executor-to-acceptance ingress before stopping registered writers."""
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
 import json
 import secrets
 import shlex
@@ -8,6 +9,8 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlsplit
 
+
+LISTENER_START_TIMEOUT = 25
 
 PROBE_SERVER = r'''
 import json,sys,time
@@ -30,10 +33,26 @@ server.timeout=0.5
 server.verified=False
 deadline=time.monotonic()+15
 try:
+ sys.stdout.buffer.write(('READY '+token+'\n').encode('ascii'))
+ sys.stdout.buffer.flush()
  while not server.verified and time.monotonic()<deadline: server.handle_request()
 finally: server.server_close()
 sys.exit(0 if server.verified else 2)
 '''
+
+
+def wait_for_listener(process, token):
+    # HTTPServer can spend seconds resolving its host during server_bind.
+    # Do not queue HTTP requests that expire before it can serve them.
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        line = pool.submit(process.stdout.readline, 80)
+        try:
+            signal = line.result(timeout=LISTENER_START_TIMEOUT)
+        except FutureTimeout:
+            process.kill()  # Release the blocking pipe read before joining its thread.
+            raise ValueError('Acceptance listener startup timeout') from None
+    if signal != ('READY ' + token + '\n').encode('ascii'):
+        raise ValueError('Acceptance listener did not confirm startup; check SSH and port ownership')
 
 
 def check(runtime, env):
@@ -62,6 +81,7 @@ def check(runtime, env):
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     verified = False
     try:
+        wait_for_listener(process, token)
         deadline = time.monotonic()+12
         while time.monotonic() < deadline and process.poll() is None:
             try:
@@ -71,11 +91,12 @@ def check(runtime, env):
                 verified = True
                 break
             except (urllib.error.URLError, TimeoutError):
-                time.sleep(0.25)  # Wait only for this bounded probe's startup/network response.
+                time.sleep(0.25)
         process.communicate(timeout=25)
     finally:
         if process.poll() is None:
             process.kill()
+        if not process.stdout.closed or not process.stderr.closed:
             process.communicate(timeout=5)
     if not verified or process.returncode != 0:
         raise ValueError('Acceptance ingress unreachable or occupied: '+profile['acceptanceUrl']+

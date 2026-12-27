@@ -229,6 +229,9 @@ class PreparationLifecycle(PreparationContracts):
         self.api['private_json'](root/'stage-verified.json',dict(manifestSha256=package_identity(manifest),
             archive=dict(archiveSha256='package-sha',manifestSha256='manifest-sha')))
         record=subject.bind(self.profile,manifest,root,self.api)
+        receipt=json.loads((source/'deployment-binding.private.json').read_text('utf8'))
+        self.assertEqual(receipt['sealedArtifactIdentities']['recovery.sql.gz'],
+                         subject.sealed_file_identity(root/'recovery.sql.gz'))
         self.assertEqual(record['jobId'],'JOB-bbbbbbbbbb')
         self.assertEqual(record['packageSha256'],'package-sha')
         self.assertTrue((root/'recovery.sql.gz').is_file())

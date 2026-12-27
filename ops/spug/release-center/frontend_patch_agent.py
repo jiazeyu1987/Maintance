@@ -18,6 +18,14 @@ def write(path,value):
     os.replace(temporary,path)
 
 
+def probe_address(profile,info,a):
+    if 'smart_address' in a:
+        return a['smart_address'](profile,info)
+    addresses=[n['IPAddress'] for n in info['NetworkSettings']['Networks'].values() if n.get('IPAddress')]
+    a['require'](len(addresses)==1,'后端健康检查地址不明确')
+    return addresses[0]
+
+
 def observation(profile,a):
     remote=a['remote']
     components={}
@@ -26,9 +34,8 @@ def observation(profile,a):
         a['require'](value['State']['Running'],role+' 容器未运行')
         components[role]=dict(containerId=value['Id'],imageId=value['Image'],startedAt=value['State']['StartedAt'])
         if role=='backend':
-            addresses=[entry['IPAddress'] for entry in value['NetworkSettings']['Networks'].values() if entry.get('IPAddress')]
-            a['require'](len(addresses)==1,'后端健康检查地址不明确')
-            with urlopen('http://'+addresses[0]+':48081/actuator/health',timeout=10) as response:
+            address=probe_address(profile,value,a)
+            with urlopen('http://'+address+':48081/actuator/health',timeout=10) as response:
                 a['require'](response.status==200 and json.load(response).get('status')=='UP','后端健康检查未通过')
     metadata=json.loads(remote.run(['docker','exec',profile['frontend'],'cat','/usr/share/nginx/html/release-info.json']))
     a['require'](isinstance(metadata.get('releaseTag'),str),'前端缺少版本信息')

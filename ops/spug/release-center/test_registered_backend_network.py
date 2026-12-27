@@ -41,7 +41,9 @@ class RegisteredNetworkTest(unittest.TestCase):
             urls.append(url)
             if url.endswith('/release-info.json'):value={'releaseTag':'tag'}
             elif url.endswith('/health'):value={'status':'UP'}
-            else:value={'status':'available','releaseTag':'tag','maintenance':True,'schedulingDisabled':True,'consumersDisabled':True}
+            else:value={'status':'available','releaseTag':'tag','maintenance':True,'schedulingDisabled':True,
+                        'consumersDisabled':True,'protocol':agent.PROTOCOL,'startupReady':True,
+                        'activationState':'closed','flowableDisabled':True}
             result=io.BytesIO(json.dumps(value).encode());result.status=200;return result
         with patch.object(agent.remote,'inspect',return_value=backend),patch.object(agent,'urlopen',side_effect=response):
             agent.health(profile,'tag',True)

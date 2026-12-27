@@ -370,8 +370,22 @@ class RecoveryWorkflowTest(unittest.TestCase):
         self.assertNotIn('resolution', original)
         result['testPreparationRelease'] = dict(preparation=binding, status='released',
             originalJobId=original['id'], recoveryJobId=result['receipt']['jobId'])
+        original['externalPackageBinding'] = dict(buildJobId=binding['buildJobId'],
+            releaseTag=self.tag, packageSha256=self.package['packageSha256'], manifestSha256='b'*64)
+        snapshots = []
+        self.executor.save.side_effect = lambda: snapshots.append(copy.deepcopy(original))
+        result['observation']['fingerprint'] = 'mismatch'
+        mismatch = self.run_action('accept-recovery', jobId=original['id'], note='Reject changed baseline')
+        self.assertEqual(mismatch['status'], 'failed')
+        self.assertEqual(owner['testPreparation']['status'], 'prepared')
+        self.assertNotIn('resolution', original)
+        result['observation']['fingerprint'] = original['originState']['fingerprint']
         accepted = self.run_action('accept-recovery', jobId=original['id'], note='Confirm exact released reservation')
         self.assertEqual(accepted['status'], 'succeeded', accepted.get('error'))
+        self.assertTrue(any('resolution' in row for row in snapshots))
+        for row in snapshots:
+            if 'resolution' in row:
+                self.assertEqual(row['testEnvironmentRecovery']['recoveryJobId'], accepted['id'])
         self.assertEqual(owner['testPreparation']['status'], 'recovered')
         self.assertEqual(owner['testPreparation']['recoveryAcceptanceJobId'], accepted['id'])
         self.executor.check_test_preparation_admission('build-release', {})

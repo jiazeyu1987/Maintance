@@ -1,0 +1,128 @@
+{
+  "capture": {
+    "id": "JOB-8b475e47a4",
+    "action": "online-acquire",
+    "createdAt": "2026-12-25-11-01-07",
+    "finishedAt": "2026-12-25-11-36-53",
+    "status": "succeeded"
+  },
+  "windowMs": 16641,
+  "captureMs": 2136187,
+  "source": {
+    "health": "UP",
+    "frontend": 200,
+    "services": 5,
+    "releaseTag": "2026-12-25-02-33-39",
+    "maintenance": false
+  },
+  "originalStatus": "UNSEALED",
+  "preview": {
+    "id": "JOB-e5d36c0e2b",
+    "action": "data-preview",
+    "createdAt": "2026-12-25-21-15-06",
+    "finishedAt": "2026-12-25-21-24-26",
+    "status": "succeeded"
+  },
+  "manifest": {
+    "scope": "TEST58_DATA_ONLY",
+    "kind": "REHEARSAL",
+    "target": "ISOLATED59",
+    "source": "TEST58",
+    "backupKind": "FULL",
+    "captureJobId": "JOB-8b475e47a4",
+    "previewJobId": "JOB-e5d36c0e2b",
+    "releaseTag": "2026-12-25-02-33-39",
+    "captureDigest": "73265fc239a4d88df3ac97901e9ae3eca0b10eb9a22476f31d01872cd42a18e0",
+    "sourceFingerprint": "04973ebebb75a2c541302c30fcc7ae5c6fa590320d6c75ad30e1c0aaf9f762a5",
+    "images": {
+      "database": "sha256:f5da8fc4b539c8ff9005b316b41b09d99b6ef6cdf55b5abbfcfd40dd3547f845",
+      "redis": "sha256:487efc0616382465781b8fdc3d6d1db449e6fd80ae23bf48432a2da6b6929908",
+      "minio": "sha256:c4260bcf2c25b683e4f6e6ed6474f12c5c28dc8e375bfe0ecea7a5d3fbecbc04"
+    },
+    "buckets": [
+      "edhr-protected-storage",
+      "edhr-protected-storage-20260601",
+      "yudao"
+    ],
+    "manifestDigest": "0ef8b277a02eedfec6352e731bb28f87d41402d12a4e55a37c116f34f0e499ed",
+    "chainDigest": "018d38d55db23ccae34e3e95d6c572617bb3132bc9e0e30ddbea9db29cc3144c",
+    "issuedAt": 1798205064,
+    "expiresAt": 1798206864,
+    "tables": 936,
+    "keys": 60,
+    "versions": 6077,
+    "targetFingerprint": "5cd00b9f2add3c279196cb32e5ddea444cb0b40058ed9fcd2589250bf3a05776",
+    "freeBytes": 235379740672,
+    "requiredBytes": 161447256912,
+    "schemaDigest": "7ae2b0417023df0c8662e50d43873389d9351d83432162f0e4d2f755041085cb",
+    "dccDigest": "08646b4a793181aa9989b2762a6413426d8c1cba59e7cbf4f1825563eb4aeb21",
+    "insertDigest": "ca3acf6892b5893766f0c40e3ac7f9c0a73333a5db998c92541afbe0cc5743d2",
+    "tablesWithData": 451,
+    "candidateId": "3caf7fd5adca3014dacc7457704cd4832a7c630645610f09ba7e675a267dd93e"
+  },
+  "restore": {
+    "id": "JOB-a1a0b51cd8",
+    "action": "data-restore",
+    "createdAt": "2026-12-25-21-25-31",
+    "finishedAt": "2026-12-25-22-50-44",
+    "status": "succeeded"
+  },
+  "result": {
+    "job": "JOB-a1a0b51cd8",
+    "captureJobId": "JOB-8b475e47a4",
+    "previewJobId": "JOB-e5d36c0e2b",
+    "isolated": true,
+    "state": "DATA_VERIFIED",
+    "recoveryPointIssued": false,
+    "keys": 60,
+    "scope": "TEST58_DATA_ONLY",
+    "releaseTag": "2026-12-25-02-33-39",
+    "elapsedMs": 5026646,
+    "timings": {
+      "mysql": 5020143,
+      "redis": 2665,
+      "minio": 727778
+    },
+    "targetFingerprint": "5cd00b9f2add3c279196cb32e5ddea444cb0b40058ed9fcd2589250bf3a05776",
+    "chainDigest": "018d38d55db23ccae34e3e95d6c572617bb3132bc9e0e30ddbea9db29cc3144c",
+    "sourceFingerprint": "04973ebebb75a2c541302c30fcc7ae5c6fa590320d6c75ad30e1c0aaf9f762a5",
+    "manifestDigest": "0ef8b277a02eedfec6352e731bb28f87d41402d12a4e55a37c116f34f0e499ed",
+    "candidateId": "3caf7fd5adca3014dacc7457704cd4832a7c630645610f09ba7e675a267dd93e",
+    "rows": 39819768,
+    "tables": 936,
+    "rowCountsSha256": "3306fea352145d6b67f7aa5731bfdc1ff47bb903a72874578a3853bbab7d297c",
+    "versions": 6077,
+    "mappingSha256": "69e4f979bf4c3e66b4a1615ef620b71349c6ff6ec366d91c15f3de1ae73e398f"
+  },
+  "steps": {
+    "cache": {
+      "start": "2026-12-25T13:26:57.455305+00:00",
+      "elapsedMs": 2665,
+      "finishedAt": "2026-12-25T13:27:00.120038+00:00",
+      "result": 60
+    },
+    "objects": {
+      "start": "2026-12-25T13:27:00.149530+00:00",
+      "elapsedMs": 727778,
+      "finishedAt": "2026-12-25T13:39:07.927588+00:00",
+      "result": {
+        "mappingSha256": "69e4f979bf4c3e66b4a1615ef620b71349c6ff6ec366d91c15f3de1ae73e398f",
+        "versions": 6077
+      }
+    },
+    "sql": {
+      "start": "2026-12-25T13:27:00.149184+00:00",
+      "elapsedMs": 5020143,
+      "finishedAt": "2026-12-25T14:50:40.292468+00:00",
+      "result": {
+        "rowCountsSha256": "3306fea352145d6b67f7aa5731bfdc1ff47bb903a72874578a3853bbab7d297c",
+        "rows": 39819768,
+        "tables": 936
+      }
+    }
+  },
+  "checkedAt": "2026-12-25T22:52:40.664010+08:00",
+  "existingContainersUnchanged": 6,
+  "isolated": 3,
+  "freeBytesAfter": 170941833216
+}

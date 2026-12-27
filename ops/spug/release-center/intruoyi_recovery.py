@@ -88,6 +88,7 @@ def submit_recovery(executor, action, payload, actor):
                  releaseTag=package['releaseTag'],actor=actor,status='running',createdAt=stamp(),logs=[],target=env)
         if original:
             job['originalDeploymentJobId']=original['id']
+            job['originalRequestId']=original.get('requestId')
         executor.state['jobs'].insert(0,job)
         executor.save()
         executor.worker=threading.Thread(target=executor.execute,args=(job,),daemon=True)
@@ -136,16 +137,28 @@ def execute_recovery(executor,job):
                 recovery=package.get('outcomes',{}).get(env,{}).get('recovery',{})
                 require(recovery.get('status')=='pending-acceptance' and recovery.get('originalJobId')==original['id'],
                         'Verified recovery awaiting acceptance required')
+                job['recoveryJobId']=recovery.get('receipt',{}).get('jobId')
+                require(isinstance(job['recoveryJobId'], str)
+                        and re.fullmatch(r'JOB-[a-f0-9]{10}', job['recoveryJobId']),
+                        'Persisted recovery attempt identity required')
+                executor.save()
                 executor.step(job,'accept-restored-origin-and-open-business',effects=True)
                 executor.state['environments'][env]['maintenanceUnknown']=True
                 executor.save()
                 result=executor.runtime.call(env,action,**binding,jobId=job['id'],recoveryJobId=recovery['receipt']['jobId'])
                 observed,receipt=result['observation'],result['receipt']
-                require(receipt['phase']=='opened' and receipt.get('confirmedByJobId',receipt['openingJobId'])==job['id'] and observed['maintenance'] is False,
+                require(receipt['phase']=='opened' and receipt.get('confirmedByJobId',receipt.get('openingJobId'))==job['id'] and observed['maintenance'] is False,
                         'Recovery opening has not been confirmed')
                 for key in ('releaseTag','images','schemaSha256','ledgerSha256'):
                     require(observed[key]==original['originState'][key], 'Opened origin differs: '+key)
+                proof = None
+                if (env == 'test' and original.get('externalPackageBinding')
+                        and original.get('status') in ('failed', 'interrupted') and not original.get('resolution')):
+                    from test_environment_recovery import make_test_environment_recovery_proof
+                    proof = make_test_environment_recovery_proof(original, job, observed, receipt)
                 finish_preparation_recovery(executor, original, result, job)
+                if proof is not None:
+                    original['testEnvironmentRecovery'] = proof
                 executor.state['environments'][env]=dict(observed,baselineStatus='registered',maintenanceUnknown=False,recoveryPending=False)
                 package.setdefault('outcomes',{}).setdefault(env,{})['recovery']=dict(
                     status='accepted',jobId=job['id'],step=job.get('currentStep'),time=stamp(),

@@ -1,0 +1,74 @@
+[
+  {
+    "caseId": "EDHR-20260528-015",
+    "fact": {
+      "id": 15,
+      "tenant": 122,
+      "execution": 44,
+      "workOrder": 922112,
+      "sealed": "2026-05-28 17:36:20",
+      "events": 3,
+      "seals": 1,
+      "test": "1",
+      "registration": "MISSING",
+      "bytes": 13486,
+      "identity": "84b50c3d2bae13b075262d6167393cf1427c2f559e8c7ce81600cc65b3be1ba0"
+    },
+    "evidence": {
+      "TEST58": "doc/tasks/20261224-online-backup-01a2a684/review-JOB-0647ae73c4.json",
+      "PROD57": "doc/tasks/20261224-online-backup-01a2a684/prod-readonly-20261225.json"
+    },
+    "observedOn": "2026-12-25",
+    "category": "HISTORICAL_TEST_CANDIDATE",
+    "cause": "UNKNOWN",
+    "disposition": "KEEP_AND_INVESTIGATE"
+  },
+  {
+    "caseId": "EDHR-20260528-016",
+    "fact": {
+      "id": 16,
+      "tenant": 122,
+      "execution": 48,
+      "workOrder": 922116,
+      "sealed": "2026-05-28 17:53:32",
+      "events": 3,
+      "seals": 1,
+      "test": "1",
+      "registration": "MISSING",
+      "bytes": 13488,
+      "identity": "bb8668d411c4ce3670a85a8979ebd259d757537992d78d6dc1eaeb5f78e4ea09"
+    },
+    "evidence": {
+      "TEST58": "doc/tasks/20261224-online-backup-01a2a684/review-JOB-0647ae73c4.json",
+      "PROD57": "doc/tasks/20261224-online-backup-01a2a684/prod-readonly-20261225.json"
+    },
+    "observedOn": "2026-12-25",
+    "category": "HISTORICAL_TEST_CANDIDATE",
+    "cause": "UNKNOWN",
+    "disposition": "KEEP_AND_INVESTIGATE"
+  },
+  {
+    "caseId": "EDHR-20260528-018",
+    "fact": {
+      "id": 18,
+      "tenant": 122,
+      "execution": 56,
+      "workOrder": 922124,
+      "sealed": "2026-05-28 18:14:20",
+      "events": 4,
+      "seals": 1,
+      "test": "1",
+      "registration": "MISSING",
+      "bytes": 13687,
+      "identity": "e2c5eca444b4f9f5ac2c1627baf5b61763e6f2f6122b47e46200c6b0fd5f0c31"
+    },
+    "evidence": {
+      "TEST58": "doc/tasks/20261224-online-backup-01a2a684/review-JOB-0647ae73c4.json",
+      "PROD57": "doc/tasks/20261224-online-backup-01a2a684/prod-readonly-20261225.json"
+    },
+    "observedOn": "2026-12-25",
+    "category": "HISTORICAL_TEST_CANDIDATE",
+    "cause": "UNKNOWN",
+    "disposition": "KEEP_AND_INVESTIGATE"
+  }
+]

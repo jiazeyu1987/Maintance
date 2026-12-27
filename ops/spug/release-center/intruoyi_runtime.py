@@ -538,6 +538,133 @@ class Runtime:
                 arguments['preparation'] = binding
         uncertain_on_disconnect = action in ('correct-imported-snapshots','backend-patch-deploy','backend-patch-restore','artifact-auto-clean','frontend-patch-deploy','frontend-patch-restore','deploy', 'maintenance', 'recover-release', 'accept-recovery', 'resume-test-deployment-tail', 'rehearsal-capture', 'rehearsal-restore', 'rehearsal-resume-tail', 'rehearsal-reset')
         profile = self.profile(env)
+        smart_source = ''
+        if action.startswith('epoch-'):
+            import online_acquisition as ac
+            import online_review
+            import online_data
+            import isolated_app
+            app = action[6:] in isolated_app.ACTIONS or action=='epoch-app-stage'
+            expected = isolated_app.START if action=='epoch-app-stage' else action[6:]
+            data = app or action in online_data.ROUTES
+            review = action in (online_review.SOURCE,online_review.DEST)
+            if data or review:
+                require(context and context[0]['payload']['captureJobId']==arguments.get('captureJobId'),
+                        '材料核对任务与全量采集编号不符')
+            require(context and context[0]['action']==(expected if data else online_review.ACTION if review else ac.ACTION)
+                    and context[0]['target']=='test'
+                    and context[0]['payload']['backupKind']==arguments.get('backupKind')=='FULL'
+                    and env==profile['environment'] and context[0]['releaseTag']==arguments.get('tag'),
+                    '仅允许测试服全量采集任务')
+            ac.check_route(profile,action)
+            uncertain_on_disconnect=True
+            engine=self.sources.parents[1]/'backup_engine'
+            modules=[('online_replica',self.sources),('online_acquisition',self.sources)]
+            if data:
+                require(env=='backup' and arguments['previewJobId']==(
+                    context[0]['id'] if action in ('epoch-data-preview','epoch-app-preview') else context[0]['payload']['previewJobId']),
+                    '隔离数据任务与预览不一致')
+                modules.extend([('formal_snapshot_linux',engine/'formal'),('formal_s3_export',engine/'formal'),
+                                ('online_review',self.sources),('online_data',self.sources),
+                                ('online_data_agent',self.sources)])
+                if app:
+                    modules.append(('isolated_app',self.sources))
+                    if expected==isolated_app.RETRY:
+                        require(arguments['resumeJobId']==context[0]['payload']['resumeJobId'],'续启任务未绑定')
+                    if expected in (isolated_app.RESUME,isolated_app.RETRY):
+                        require(arguments['rebuildJobId']==context[0]['payload']['rebuildJobId'],'重建任务未绑定')
+                    if expected in (isolated_app.REBUILD,isolated_app.RESUME,isolated_app.RETRY):
+                        require(arguments.get('originalJobId')==context[0]['payload']['originalJobId'],'未绑定原启动任务')
+                    if expected in (isolated_app.START,isolated_app.REBUILD,isolated_app.RESUME,isolated_app.RETRY):
+                        require(context[0]['payload']['copyJobId']==arguments.get('copyJobId'),
+                                '应用副本与启动任务不一致')
+                        modules.append(('isolated_app_agent',self.sources))
+            if review:
+                modules.extend([('archive_exceptions',self.sources),('online_review',self.sources)])
+            if env=='test':
+                profile['python']='/opt/intruoyi-release-python/3.12.15-20261003/python/bin/python3'
+                modules.extend([('formal_snapshot_linux',engine/'formal'),('formal_s3_export',engine/'formal'),
+                                ('live_pair',self.sources),('online_storage',self.sources),
+                                ('checkpoint',engine/'online'),('window_clients',self.sources),
+                                ('logical_capture',engine/'online'),('online',self.sources)])
+            for name,folder in modules:
+                module=(folder/(name+'.py')).read_text('utf-8')
+                smart_source+=('_part=types.ModuleType('+repr(name)+')\n'
+                               'sys.modules[_part.__name__]=_part\n'
+                               'exec(compile('+repr(module)+',_part.__name__,"exec"),_part.__dict__)\n')
+        if action.startswith('archive-'):
+            import online_replica
+            expected_job='backup-preflight' if action=='archive-readback' else online_replica.ACTION
+            require(context and context[0]['action']==expected_job and context[0]['target']=='test'
+                    and env==profile['environment'] and context[0]['releaseTag']==arguments.get('tag'),
+                    '归档副本需要测试服独立任务')
+            online_replica.guard(env,profile['host'],action)
+            if env=='test':
+                profile['python']='/opt/intruoyi-release-python/3.12.15-20261003/python/bin/python3'
+            uncertain_on_disconnect=True
+            formal=self.sources.parents[1]/'backup_engine'/'formal'
+            for name,folder in [('formal_snapshot_linux',formal),('formal_s3_export',formal),
+                                ('online_backup_preflight',self.sources),('online_replica',self.sources)]:
+                module=(folder/(name+'.py')).read_text('utf-8')
+                smart_source+=('_part=types.ModuleType('+repr(name)+')\n'
+                               'sys.modules[_part.__name__]=_part\n'
+                               'exec(compile('+repr(module)+',_part.__name__,"exec"),_part.__dict__)\n')
+        paired = (action == 'deploy' and context and context[0].get('payload',{}).get('blueGreen') is True)
+        online = action in ('online-prepare','online-switch','online-check','online-cancel','online-drain','online-window')
+        if paired or online or action in ('blue-green-switch','blue-green-check'):
+            from live_pair import check_profile
+            allowed = ('publish-test',) if paired else ('blue-green-switch',)
+            if online:
+                allowed = (action,) if action in ('online-prepare','online-cancel','online-drain','online-window') else ('publish-test','online-switch')
+                require(context and context[0]['payload'].get('online') is True,'缺少在线操作授权')
+            require(env == 'test' and context and context[0]['action'] in allowed, '需要测试服蓝绿任务')
+            check_profile(profile)
+            if paired:
+                arguments['blueGreen'] = True
+            uncertain_on_disconnect = action not in ('blue-green-check','online-check')
+            code = (self.sources / 'live_pair.py').read_text('utf-8')
+            smart_source = ('_pair=types.ModuleType("live_pair")\n'
+                            'sys.modules["live_pair"]=_pair\n'
+                            'exec(compile(' + repr(code) + ',"live_pair.py","exec"),_pair.__dict__)\n')
+            if online:
+                storage = (self.sources / 'online_storage.py').read_text('utf-8')
+                smart_source += ('_storage=types.ModuleType("online_storage")\n'
+                                 'sys.modules["online_storage"]=_storage\n'
+                                 'exec(compile(' + repr(storage) + ',"online_storage.py","exec"),_storage.__dict__)\n')
+                if action == 'online-window':
+                    for name, path in [('checkpoint',self.sources.parents[1]/'backup_engine'/'online'),
+                                       ('window_clients',self.sources)]:
+                        filename = name+'.py'
+                        module = (path / filename).read_text('utf-8')
+                        smart_source += ('_part=types.ModuleType('+repr(name)+')\n'
+                                         'sys.modules['+repr(name)+']=_part\n'
+                                         'exec(compile('+repr(module)+','+repr(filename)+',"exec"),_part.__dict__)\n')
+                code = (self.sources / 'online.py').read_text('utf-8')
+                smart_source += ('_online=types.ModuleType("online")\n'
+                                 'sys.modules["online"]=_online\n'
+                                 'exec(compile(' + repr(code) + ',"online.py","exec"),_online.__dict__)\n')
+        if env == 'test' and not paired and action in ('deploy','resume-test-deployment-tail'):
+            for module in ('live_pair','online'):
+                code = (self.sources / (module+'.py')).read_text('utf-8')
+                smart_source += ('_module=types.ModuleType('+repr(module)+')\n'
+                                 'sys.modules[_module.__name__]=_module\n'
+                                 'exec(compile('+repr(code)+',_module.__name__,"exec"),_module.__dict__)\n')
+        if action == 'blue-green-drill':
+            from blue_green import check_target
+            require(env == 'test' and context and context[0]['action'] == action, '蓝绿演练需要独立测试服任务')
+            check_target(profile)
+            uncertain_on_disconnect = True
+            code = (self.sources / 'blue_green.py').read_text('utf-8')
+            smart_source = ('_bg=types.ModuleType("blue_green")\n'
+                            'sys.modules["blue_green"]=_bg\n'
+                            'exec(compile(' + repr(code) + ',"blue_green.py","exec"),_bg.__dict__)\n')
+        if action.startswith('smart-test-'):
+            require(env == 'test' and context and profile['environment'] == 'test', '智能增量仅允许测试服任务')
+            uncertain_on_disconnect = action in ('smart-test-deploy','smart-test-restore')
+            smart = (self.sources / 'smart_agent.py').read_text('utf-8')
+            smart_source = ('_smart=types.ModuleType("smart_agent")\n'
+                            'sys.modules["smart_agent"]=_smart\n'
+                            'exec(compile(' + repr(smart) + ',"smart_agent.py","exec"),_smart.__dict__)\n')
         uncertain_on_disconnect = uncertain_on_disconnect or action in ('prepare-test-build', 'abort-test-preparation')
         if action == 'artifact-auto-clean':
             profile['stagingRoot'] = self.targets[env]['stagingRoot']
@@ -621,12 +748,12 @@ class Runtime:
                   'sys.modules["test_preparation_agent"]=_preparation\n'
                   'exec(compile(' + repr(preparation_agent) + ',"test_preparation_agent.py","exec"),_preparation.__dict__)\n'
                   'BACKUP_SOURCE_PROGRAM=' + repr(backup_source) + '\n'
-                  'PAYLOAD=' + repr(payload) + '\n' + agent)
+                  'PAYLOAD=' + repr(payload) + '\n' + smart_source + agent)
         try:
             proc = subprocess.run(['ssh', *self.ssh_options(), 'root@' + profile['host'],
                                shlex.quote(profile['python']) + ' -'], input=ssh_source_bytes(source),
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                              timeout=self.config.get('rehearsalOperationTimeout', 21600)
+                              timeout=21600 if action.startswith(('epoch-data-','epoch-app-')) else self.config.get('rehearsalOperationTimeout', 21600)
                               if action in ('rehearsal-capture', 'rehearsal-restore')
                               else max(1800, self.config.get('operationTimeout', 3600)) if action == 'resume-test-deployment-tail'
                               else 45 if action == 'read-database'

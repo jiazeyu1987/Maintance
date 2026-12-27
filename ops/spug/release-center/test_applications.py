@@ -31,6 +31,7 @@ class ApplicationsTests(unittest.TestCase):
             ('/applications/release-inventory/state', 'POST', {}, 405),
             ('/applications/release-inventory/actions/build-release', 'POST', {'applicationId': 'intruoyi'}, 409),
             ('/applications/release-inventory/actions/build-release', 'POST', {}, 409),
+            ('/applications/intruoyi/requests/request-1234', 'GET', None, 409),
         ]:
             with self.subTest(route=route, method=method):
                 with self.assertRaises(RegistryError) as error:
@@ -100,6 +101,9 @@ class ApplicationsTests(unittest.TestCase):
                     self.assertEqual(status, 200)
                     self.assertEqual(state['application']['id'], app['id'])
                     self.assertEqual(state['application']['repo'], app['repo'])
+                    status, raw = registry.request(app, '/requests/request-1234', 'GET', None, 'unit')
+                    self.assertEqual(status, 200)
+                    self.assertEqual(json.loads(raw), {'found':False, 'requestId':'request-1234'})
                 wrong = dict(current['applications'][0], executorUrl=current['applications'][1]['executorUrl'])
                 with self.assertRaises(RegistryError):
                     registry.request(wrong, '/actions/build-release', 'POST', {'applicationId': wrong['id']}, 'unit')

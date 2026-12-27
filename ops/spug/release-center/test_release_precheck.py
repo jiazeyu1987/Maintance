@@ -104,6 +104,13 @@ class PrecheckTest(unittest.TestCase):
         self.assertEqual(job['result']['status'],'failed')
         self.assertEqual(next(r for r in job['result']['checks'] if r['id']=='workflow')['status'],'failed')
 
+    def test_prod_precheck_independently_rejects_missing_backup_restore_binding(self):
+        self.package['stage']='rehearsal-passed'
+        self.e.technical_passed=Mock(return_value=True)
+        job=dict(payload=dict(operation='promote-prod'))
+        with self.assertRaisesRegex(ValueError,'PRODUCTION_RECOVERY_REQUIRED'):
+            checks.workflow(self.e,job,self.package)
+
     def test_changed_actual_baseline_is_reported_without_overwriting_it(self):
         job=self.job();self.obs['schemaSha256']='changed'
         self.run_check(job)

@@ -7,6 +7,7 @@ import shutil
 import threading
 
 from executor import require, stamp
+import production_recovery
 from intruoyi_build import check_local_space, connect_nas, target_input_plan, validate_source_contract
 from intruoyi_runtime import Runtime, audit_ledger, rehearsal_profile, release_workflow
 
@@ -136,8 +137,12 @@ def workflow(executor, job, package):
     require(not any(executor.failed_task_blocks(j, operation, job['payload'], package)
                     for j in executor.state['jobs'] if j['id'] != job['id']), '该包存在未解决的失败任务')
     if operation == 'promote-prod':
+        recovery_block, selection = production_recovery.admission(executor.c, executor.state, package)
+        require(recovery_block is None, recovery_block or '正式服保护点与恢复演练证据未通过')
         require(executor.technical_passed(package, 'test') and (direct or executor.technical_passed(package, 'rehearsal')),
                 '测试及正式基线演练的技术检查尚未通过')
+        if selection:
+            return {'stage': package['stage'], 'productionRecoverySelection': selection}
     if operation == 'promote-backup':
         require(package.get('outcomes', {}).get('prod', {}).get('acceptance', {}).get('status') == 'passed'
                 and executor.technical_passed(package, 'prod'), '正式技术检查及开放验收尚未通过')

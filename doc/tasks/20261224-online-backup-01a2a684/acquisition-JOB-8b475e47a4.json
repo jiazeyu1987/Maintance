@@ -1,0 +1,159 @@
+{
+  "id": "JOB-8b475e47a4",
+  "action": "online-acquire",
+  "releaseTag": "2026-12-25-02-33-39",
+  "createdAt": "2026-12-25-11-01-07",
+  "finishedAt": "2026-12-25-11-36-53",
+  "status": "succeeded",
+  "currentStep": "\u9010\u6587\u4ef6\u56de\u8bfb .59 \u5168\u91cf\u8f7d\u8377\u5e76\u6838\u5bf9\u5927\u5c0f\u53ca\u5185\u5bb9\u6458\u8981",
+  "result": {
+    "state": "UNSEALED",
+    "recoveryPointIssued": false,
+    "mysql": {
+      "startedAt": "2026-12-25T03:06:13.502644+00:00",
+      "pinnedAt": "2026-12-25T03:06:14.360613+00:00",
+      "connection": 240344,
+      "transaction": 8,
+      "tables": 936,
+      "finishedAt": "2026-12-25T03:18:09.032452+00:00",
+      "sha256": "0054863cdc6275f7553a89be160a3ee7bdb7d4c0fb45d4449b545e15103034cb",
+      "bytes": 10335539269
+    },
+    "redis": {
+      "startedAt": "2026-12-25T03:06:15.915971+00:00",
+      "finishedAt": "2026-12-25T03:06:16.191234+00:00",
+      "databases": 16,
+      "keys": 60,
+      "sha256": "10a27dec8af48faa1de9605b40d06852108b488b1938710df40c1c597f7aedaf",
+      "bytes": 6540
+    },
+    "objects": {
+      "versionCount": 6077,
+      "deleteMarkerCount": 0,
+      "uniqueContentCount": 5048,
+      "totalVersionBytes": 9690698152,
+      "buckets": [
+        "edhr-protected-storage",
+        "edhr-protected-storage-20260601",
+        "yudao"
+      ],
+      "state": "S3_EXPORTED_PENDING_RESTORE_PROOF",
+      "inventorySha256": "14c1e76a4b4b96b29c5bb71e960f284d0348df4a453476efa6bed390b2435627",
+      "inventoryBytes": 3260016,
+      "multipartObservationsSha256": "3f812b647834da73e95c9eafc0258b39a72b6dcecaea96e7f780894d66e02d22",
+      "archiveSha256": "488ddcf3bb4ac897e25776986e1fa590d5109836938e3250e965474c6b1ba7eb",
+      "startedAt": "2026-12-25T03:01:33.889390+00:00",
+      "finishedAt": "2026-12-25T03:05:52.963241+00:00",
+      "firstComparedAt": "2026-12-25T03:06:13.502593+00:00",
+      "lastComparedAt": "2026-12-25T03:06:16.880466+00:00"
+    },
+    "storage": {
+      "startedAt": "2026-12-25T03:06:06.355083+00:00",
+      "expiresAt": "2026-12-25T03:06:27+00:00",
+      "outcome": "released",
+      "migrationRows": 945,
+      "writers": 5,
+      "readAt": "2026-12-25T03:06:17.695410+00:00",
+      "elapsedMs": 15749,
+      "cleanupFinishedAt": "2026-12-25T03:06:22.104983+00:00",
+      "releasedAt": "2026-12-25T03:06:22.104983+00:00"
+    },
+    "job": "JOB-8b475e47a4",
+    "releaseTag": "2026-12-25-02-33-39",
+    "backupKind": "FULL",
+    "window": {
+      "drained": true,
+      "reopened": true,
+      "elapsedMs": 16641,
+      "issuedAt": "2026-12-25T03:06:05.835865Z",
+      "drainedAt": "2026-12-25T03:06:06.342828Z",
+      "reopenedAt": "2026-12-25T03:06:22.476471Z",
+      "expiresAt": "2026-12-25T03:06:34.835865Z",
+      "releaseTag": "2026-12-25-02-33-39",
+      "recoveryPointIssued": false,
+      "storage": {
+        "startedAt": "2026-12-25T03:06:06.355083+00:00",
+        "expiresAt": "2026-12-25T03:06:27+00:00",
+        "outcome": "released",
+        "migrationRows": 945,
+        "writers": 5,
+        "readAt": "2026-12-25T03:06:17.695410+00:00",
+        "elapsedMs": 15749,
+        "cleanupFinishedAt": "2026-12-25T03:06:22.104983+00:00",
+        "releasedAt": "2026-12-25T03:06:22.104983+00:00"
+      }
+    },
+    "indexSha256": "0ef8b277a02eedfec6352e731bb28f87d41402d12a4e55a37c116f34f0e499ed",
+    "fileCount": 5053,
+    "payloadBytes": 18555830903,
+    "dataBytes": 41617571840,
+    "indexBytes": 7940521984,
+    "mediaBytes": 9690698152,
+    "minimumFreeBytes": 135875514792,
+    "packageSha256": "c3c3b4ecf6172bd5756afa23733f68aa60afe3d63f6ccdeafe10a255bb2b2faa",
+    "manifestSha256": "a757bd646643c0c5d695587a55d9a269a09efcd145e0737b5d8c6cfda7cd6803",
+    "blockers": [
+      "COMMON_SNAPSHOT_UNPROVEN",
+      "BUCKET_SCOPE",
+      "UNVERSIONED_BUCKET",
+      "SOURCE_SIZE_MISMATCH",
+      "BATCH_ARCHIVE",
+      "SIGNATURE_RECOVERY_UNPROVEN"
+    ],
+    "sourceFingerprint": "04973ebebb75a2c541302c30fcc7ae5c6fa590320d6c75ad30e1c0aaf9f762a5",
+    "verifiedFiles": 5053,
+    "tarBytes": 18559856640,
+    "readbackAt": "2026-12-25T03:36:53.235754+00:00",
+    "timings": {
+      "epoch-reserve": 2500,
+      "epoch-source": 1047656,
+      "transfer": 1003343,
+      "epoch-verify": 76593
+    },
+    "elapsedMs": 2136187
+  },
+  "timezone": "Asia/Shanghai",
+  "operations": [
+    {
+      "operationId": "OP-905c66a0c17793d8ead2",
+      "action": "epoch-reserve",
+      "startedAt": "2026-12-25T03:01:20.645971+00:00",
+      "finishedAt": "2026-12-25T03:01:20.822350+00:00",
+      "worker": "stopped",
+      "status": "succeeded",
+      "durationMs": 176
+    },
+    {
+      "operationId": "OP-b5efb38c0654e6505940",
+      "action": "epoch-source",
+      "startedAt": "2026-12-25T03:01:24.864103+00:00",
+      "finishedAt": "2026-12-25T03:18:50.394341+00:00",
+      "worker": "stopped",
+      "status": "succeeded",
+      "durationMs": 1045530
+    },
+    {
+      "operationId": "OP-9a80304ad697fda199f8",
+      "action": "epoch-verify",
+      "startedAt": "2026-12-25T03:35:38.778926+00:00",
+      "finishedAt": "2026-12-25T03:36:53.243514+00:00",
+      "worker": "stopped",
+      "status": "succeeded",
+      "durationMs": 74465
+    }
+  ],
+  "samples": {
+    "startUtc": "2026-12-25T03:02:03.285079+00:00",
+    "endUtc": "2026-12-25T03:06:50.149875+00:00",
+    "success": 276,
+    "samplesDuringWindow": 16,
+    "maxPairMs": 141,
+    "checks": [
+      "gateway release tag + metadata",
+      "backend health UP"
+    ]
+  },
+  "totalSeconds": 2146,
+  "preflightJobId": "JOB-dc31ee31cf",
+  "preflightBlockersScope": "Before acquisition. No restore candidate or signing-key recovery proof."
+}

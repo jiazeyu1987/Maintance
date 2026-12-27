@@ -8,6 +8,7 @@ import threading
 
 from executor import Executor, main, require, stamp
 from release_order import deployment_blocks
+import production_recovery
 from intruoyi_build import build, target_input_plan
 from intruoyi_runtime import Runtime, audit_ledger, package_identity, rehearsal_profile, gxp_release_mode, validate_gxp_runtime, release_workflow, sha
 from intruoyi_rehearsal import active_remote_progress
@@ -28,6 +29,30 @@ def validate_origin(value):
             'Actual frontend/backend image identities required')
     require(value.get('releaseTag'), 'Frontend release-info.json version identity is missing or invalid')
     return value
+
+
+def production_stop_proof(original, package):
+    """Only a failed writer stop can be closed against the restarted original containers."""
+    policy = original.get('workflowPolicy', {})
+    binding = original.get('productionRecoverySelection', {})
+    origin = original['originState']
+    deploys = [op for op in original['remoteOperations'] if op['action'] == 'deploy']
+    require(original['action'] == 'promote-prod' and original['target'] == 'prod'
+            and original['status'] == 'failed' and original.get('finishedAt') and original.get('effectsStarted') is True
+            and original.get('currentStep') == 'remote-deploy-starting-side-effects'
+            and str(original.get('error')).startswith('Writer did not stop gracefully: ')
+            and not original.get('migrationExecution') and not original.get('technicalVerification')
+            and policy.get('productionRecovery') == 'external' and policy.get('externalRecoveryConfirmed') is True
+            and len(deploys) == 1 and original['remoteOperations'][-1] == deploys[0]
+            and all(op['env'] == 'prod' for op in original['remoteOperations']),
+            'Original external production writer stop failure required')
+    require(package['releaseTag'] == original['releaseTag']
+            and all(binding.get(k) == package[k] for k in ('releaseTag','packageSha256','manifestSha256'))
+            and binding.get('sourceFingerprint') == original['originFingerprint'] == origin['fingerprint']
+            and binding.get('sourceReleaseTag') == origin['releaseTag'], 'Production stop binding differs')
+    return dict(operationId=deploys[0]['operationId'], sourceReleaseTag=origin['releaseTag'],
+                packageSha256=package['packageSha256'], manifestSha256=package['manifestSha256'],
+                containers={role: origin['components'][role]['containerId'] for role in ('backend','frontend','database')})
 
 
 def validate_restored_origin(original, observation):
@@ -104,6 +129,8 @@ def backup_rehearsal_schema(package, observation):
 from rollback_mixin import RollbackMixin
 
 class _IntRuoyiExecutor(Executor):
+    SERVICE_RUNTIME_CONTROL_CONTRACT = 'SpugRuntimeControl/v1'
+
     TECHNICAL_ACTIONS = {'mark-tested':'test','verify-test':'test','accept-rehearsal':'rehearsal','verify-prod':'prod','verify-backup':'backup'}
 
     def run(self, args, data=None, cwd=None, timeout=900, env=None):
@@ -119,6 +146,13 @@ class _IntRuoyiExecutor(Executor):
 
     def rehearsal_required(self):
         return release_workflow(self.c) is None
+
+    def check_deployment_order(self, action, package, environments=None):
+        super().check_deployment_order(action, package, environments)
+        if action == 'promote-prod':
+            reason, selection = production_recovery.admission(self.c, self.state, package, environments)
+            require(reason is None, reason or '正式服保护点与恢复演练证据未通过')
+            return selection
 
     def direct_validation_basis(self, package, env, observation=None, binding=None, plan=None):
         """Bind same-package source proof and each target's own audited upgrade."""
@@ -236,6 +270,9 @@ class _IntRuoyiExecutor(Executor):
                     environment=env, packageSha256=package['packageSha256'])
 
     def failed_task_blocks(self, failed, action, payload, package):
+        if failed.get('action')=='production-recovery':
+            # The durable workflow and proof gate own unresolved protection, including lost replies.
+            return False
         if action == 'verify-restore-drill' and failed.get('restoreVerification', {}).get('rehearsalId') == package.get('activeRehearsal'):
             return False
         if failed.get('action') in ('check-prerequisites','scan-artifacts','clean-artifacts'):
@@ -363,9 +400,10 @@ class _IntRuoyiExecutor(Executor):
                 self.state['environments'][env] = dict(opened, observedAt=stamp(), baselineStatus='registered', maintenanceUnknown=False)
                 technical['opening'] = {'status':'passed'}
             stage = {'test':'tested','rehearsal':'rehearsal-passed','prod':'prod-deployed','backup':'backup-deployed'}[env]
-            if job['action'] == 'verify-test':
-                # A test-only recheck records technical evidence without granting
-                # the explicit tested stage required for later promotion.
+            if job['action'] == 'verify-test' or (
+                    job['action'] == 'publish-test' and job.get('externalPackageBinding') is not None):
+                # Test-only jobs record technical evidence. Only a subsequent
+                # explicit acceptance can make this candidate promotable.
                 stage = 'test-deployed'
             if opening:
                 stage = 'prod-accepted' if env == 'prod' else 'completed'
@@ -505,6 +543,12 @@ class _IntRuoyiExecutor(Executor):
                                                  currentVersions=True, databaseVersions=True, parallelTestPreparation=True))
             if not configured:
                 application['capabilityReasons'] = dict(prepareRehearsal='尚未配置独立数据副本、运行资源与外部接口隔离，不能准备演练。')
+            try:
+                production_recovery.settings(self.c)
+                application['capabilities']['productionRecovery']=True
+            except ValueError as error:
+                application['capabilities']['productionRecovery']=False
+                application.setdefault('capabilityReasons',{})['productionRecovery']=str(error)
             policy = release_workflow(self.c)
             if policy:
                 application['releaseWorkflow'] = policy
@@ -513,7 +557,16 @@ class _IntRuoyiExecutor(Executor):
             import os
             from backup_retry import available, test_retry_available
             from build_cleanup_state import summary
-            return json.loads(json.dumps(dict(self.state, application=application, buildCloseouts=summary(self), deploymentBlocks=deployment_blocks(self.state),
+            blocks = deployment_blocks(self.state)
+            for package in self.state['packages']:
+                reasons = blocks[package['releaseTag']]
+                if 'promote-prod' not in reasons:
+                    reason, selection = production_recovery.admission(self.c, self.state, package)
+                    if reason:
+                        reasons['promote-prod'] = reason
+                    if selection:
+                        application['productionRecoverySelection'] = selection
+            return json.loads(json.dumps(dict(self.state, application=application, buildCloseouts=summary(self), deploymentBlocks=blocks,
                 backupRetries={p['releaseTag']: available(self.state, p) for p in self.state['packages']},
                 testRetries={p['releaseTag']: test_retry_available(self.state, p) for p in self.state['packages']},
                 executorRuntime=dict(pid=os.getpid(), mode=self.c.get('executionMode', 'console'),
@@ -523,6 +576,17 @@ class _IntRuoyiExecutor(Executor):
         self.ensure_persistence()
         require(not getattr(self, 'draining', False), 'Executor is draining for service stop; no new task accepted')
         require(payload.get('applicationId') == self.c['applicationId'], 'Request application identity mismatch')
+        service_fields = ('synchronizeApprovedSource', 'expectedBuildJobId',
+                          'expectedExternalPackageSha256', 'expectedExternalManifestSha256')
+        if any(key in payload for key in service_fields):
+            require(actor == 'runtime-control-service', 'Only the runtime-control service can bind an external release')
+        if actor == 'runtime-control-service':
+            require(action in ('build-release', 'publish-test'), 'Unsupported runtime-control service action')
+            if action == 'build-release':
+                require(payload.get('synchronizeApprovedSource') is True and payload.get('prepareTest') is True,
+                        'Approved parallel test build required')
+            else:
+                require(all(key in payload for key in service_fields[1:]), 'Complete external build binding required')
         require(action not in ('initialize-baseline','audit-baseline'), 'Remote databases must never use demo initialization')
         require(action != 'function-passed', 'Use mark-tested to accept the actual deployed test candidate')
         require('purpose' not in payload or (action == 'prepare-rehearsal' and payload['purpose'] == 'restore-drill'),
@@ -555,9 +619,13 @@ class _IntRuoyiExecutor(Executor):
         requested_package = next((p for p in self.state['packages'] if p['releaseTag'] == requested_tag), None)
         require(not (requested_package and requested_package.get('portableLocalOmission')),
                 '当前电脑未携带此历史包，仅可查看记录；请使用持有原包的发布电脑')
+        if action=='production-recovery':
+            return production_recovery.submit(self,payload,actor)
         if action == 'publish-test':
             from backup_retry import test_retry_available, validate_test_retry
             package, _ = self.manifest(payload.get('releaseTag'))
+            from intruoyi_external_release import validate_publish_request
+            validate_publish_request(self.state, payload, package)
             original_id = test_retry_available(self.state, package)
             if original_id or payload.get('retryOf'):
                 validate_test_retry(self, package, payload.get('retryOf'))
@@ -662,7 +730,7 @@ class _IntRuoyiExecutor(Executor):
 
     def execute(self, job):
         tracker = None
-        self.cleanup_active = job['action'] in ('accept-backup','retry-release-cleanup')
+        self.cleanup_active = job['action'] in ('publish-test','accept-backup','retry-release-cleanup')
         context = getattr(self.runtime, 'operation_context', None)
         try:
             self.bind_test_preparation_job(job)
@@ -705,6 +773,14 @@ class _IntRuoyiExecutor(Executor):
                     start_observer(self)
 
     def execute_bound(self, job):
+        if job['action'] == 'publish-test':
+            package, _ = self.manifest(job.get('releaseTag'))
+            from intruoyi_external_release import validate_publish_request, validate_persisted_publish_binding
+            resolved_binding = validate_publish_request(self.state, job.get('payload', {}), package)
+            if resolved_binding is not None:
+                validate_persisted_publish_binding(self.state, job)
+        if job['action']=='production-recovery':
+            return production_recovery.execute(self,job)
         if job['action'] == 'abort-test-preparation':
             return self.abort_test_preparation(job)
         if job['action']=='retry-release-cleanup':
@@ -780,11 +856,18 @@ class _IntRuoyiExecutor(Executor):
         from functools import partial
         from parallel_test_build import build_with_preparation
         from early_prod_preflight import build_with_early_prod_preflight
+        from intruoyi_release_contract import synchronize_before_preparation
 
         def build_with_optional_preparation(executor, current, **options):
-            return build_with_preparation(executor, current, partial(build, **options))
+            build_callable = partial(build, **options)
+            return build_with_preparation(executor, current, build_callable)
 
-        return build_with_early_prod_preflight(self, job, build_with_optional_preparation)
+        def start_registered_build(executor, current):
+            return build_with_early_prod_preflight(executor, current, build_with_optional_preparation)
+
+        if job['payload'].get('synchronizeApprovedSource') is True:
+            return synchronize_before_preparation(self, job, start_registered_build)
+        return start_registered_build(self, job)
 
     def test_preparation_owner(self, binding):
         require(isinstance(binding, dict) and binding.get('version') == 'TestBuildPreparation/v1',
@@ -815,6 +898,18 @@ class _IntRuoyiExecutor(Executor):
             return
         if action == 'reconcile-interruption' and selected and selected.get('action')=='publish-test' \
                 and selected.get('testPreparationBinding')==binding:
+            return
+        if action == 'resolve-task' and payload.get('decision') == 'retry' and selected:
+            original = selected
+            if selected.get('action') == 'resolve-task' and selected.get('originalDeploymentJobId'):
+                original = next((j for j in self.state['jobs'] if j['id'] == selected['originalDeploymentJobId']), None)
+            require(original and original.get('action') == 'publish-test' and original.get('target') == 'test'
+                    and original.get('effectsStarted') and original.get('testPreparationBinding') == binding
+                    and original['status'] == 'failed' and not original.get('resolution')
+                    and selected['status'] == 'failed' and not selected.get('resolution')
+                    and original['releaseTag'] == selected['releaseTag'] == payload.get('releaseTag') == binding['releaseTag']
+                    and owner['status'] == 'succeeded' and owner['testPreparation']['status'] == 'prepared',
+                    'Only the failed deployment owning the preparation can continue')
             return
         if action == 'abort-test-preparation' and payload.get('jobId') == owner['id']:
             return
@@ -865,8 +960,15 @@ class _IntRuoyiExecutor(Executor):
         require(original_id==owner['id'] or deployment and deployment.get('action')=='publish-test'
                 and deployment.get('testPreparationBinding')==binding and deployment['status'] in ('failed','interrupted'),
                 'Preparation cancellation deployment owner differs')
+        evidence = {}
+        if original_id == owner['id'] and owner['testPreparation']['status'] == 'recovery-required':
+            preparations = [op['operationId'] for op in owner.get('remoteOperations', [])
+                            if op['env'] == 'test' and op['action'] == 'prepare-test-build']
+            require(len(preparations) <= 1, 'Ambiguous original preparation operation')
+            if preparations:
+                evidence['preparationOperationId'] = preparations[0]
         result = self.runtime.call('test', 'abort-test-preparation', preparation=binding,
-                                   originalJobId=original_id,originalBuildJobId=owner['id'])
+                                   originalJobId=original_id,originalBuildJobId=owner['id'], **evidence)
         with self.lock:
             validate_aborted_preparation(self, owner, result, job['id'])
             owner['testPreparation']['abortJobId'] = job['id']
@@ -998,7 +1100,9 @@ class _IntRuoyiExecutor(Executor):
             require(observed_environments['prod'].get('images') == {
                 role: manifest['images'][role]['id'] for role in ('backend', 'frontend')},
                 'Production image identity changed; backup requires the currently accepted original package')
-        self.check_deployment_order(job['action'], p, observed_environments)
+        selection = self.check_deployment_order(job['action'], p, observed_environments)
+        if selection:
+            job['productionRecoverySelection'] = selection
         audit_ledger(observation, manifest)
         environment = self.active_rehearsal(p)['source'] if env == 'rehearsal' else env
         plan = target_input_plan(manifest['migrations'], observation['ledgerRecords'], environment)
@@ -1311,14 +1415,26 @@ class _IntRuoyiExecutor(Executor):
         require(isinstance(origin_records, list) and
                 original_plan == target_input_plan(manifest['migrations'], origin_records, 'test'),
                 'Original full migration plan differs from its immutable package and origin ledger')
-        observation = self.runtime.observe('test')
+        binding = original.get('testPreparationBinding')
+        if binding:
+            owner = self.test_preparation_owner(binding)
+            require(owner['testPreparation']['status'] == 'prepared' and package.get('testPreparation') == binding
+                    and binding['gitCommit'] == manifest['gitCommit'] and binding['releaseTag'] == package['releaseTag'],
+                    'Prepared continuation package identity differs')
+            job['testPreparationBinding'] = dict(binding)
+            self.save()
+            observation = self.runtime.call('test','observe', preparedSwitchJob=original['id'], preparation=binding)
+        else:
+            observation = self.runtime.observe('test')
         audit = audit_ledger(observation, manifest)
         require(all(m['migrationId'] in audit['applied'] for m in applied), 'Original test migrations are not all APPLIED')
         candidate_images = {role: manifest['images'][role]['id'] for role in ('backend', 'frontend')}
         origin = original.get('originState', {})
         sealed_origin = not applied and all(origin.get(key) and origin[key] == observation.get(key)
             for key in ('fingerprint','images','schemaSha256','ledgerSha256'))
-        require(observation.get('images') == candidate_images or sealed_origin,
+        detached = (binding and observation.get('detachedBackend') and observation['images'] == origin['images']
+                    and observation['detachedBackend'] == origin['components']['backend']['containerId'])
+        require(observation.get('images') == candidate_images or sealed_origin or detached,
                 'Both installed test images must be the original candidate or verified sealed origin')
         plan = target_input_plan(manifest['migrations'], observation['ledgerRecords'], 'test')
         require(plan['status'] == 'passed' and not any(m['action'] == 'APPLY' for m in plan['items']),
@@ -1356,6 +1472,9 @@ class _IntRuoyiExecutor(Executor):
                         target_input_plan(manifest['migrations'], result['ledgerRecords'], 'test')['items']),
                 'Completed continuation still has pending migrations')
         self.state['environments']['test'] = dict(result, observedAt=stamp(), baselineStatus='registered', maintenanceUnknown=False)
+        if binding:
+            owner['testPreparation'].update(status='deployed', deploymentJobId=job['id'], originalDeploymentJobId=original['id'])
+            job['consumedTestPreparation'] = job.pop('testPreparationBinding')
         package['stage'] = 'test-deployed'
         # Resolve only this explicit continuation family; the original failure is retained.
         for prior in [original, *attempts]:
@@ -1517,8 +1636,12 @@ class _IntRuoyiExecutor(Executor):
             return
         if original.get('effectsStarted'):
             require(job['payload']['decision'] == 'abandon', 'Restored deployments can only be explicitly abandoned')
+            options = {}
+            if original['action'] == 'promote-prod' and str(original.get('error')).startswith('Writer did not stop gracefully: '):
+                package, _ = self.manifest(original['releaseTag'])
+                options['productionStop'] = production_stop_proof(original, package)
             result = self.runtime.call(original['target'], 'verify-restoration', releaseTag=original['releaseTag'],
-                                       jobId=original['id'], originFingerprint=original.get('originFingerprint'))
+                                       jobId=original['id'], originFingerprint=original.get('originFingerprint'), **options)
             observation = result['observation']
             validate_restored_origin(original, observation)
             self.state['environments'][original['target']] = dict(observation, baselineStatus='registered', maintenanceUnknown=False)
@@ -1551,9 +1674,20 @@ class _IntRuoyiExecutor(Executor):
 from frontend_patch import FrontendPatchMixin
 from backend_patch import BackendPatchMixin
 
-class IntRuoyiExecutor(BackendPatchMixin, FrontendPatchMixin, RollbackMixin, _IntRuoyiExecutor):
+from smart_test import SmartTestMixin
+
+class IntRuoyiExecutor(SmartTestMixin, BackendPatchMixin, FrontendPatchMixin, RollbackMixin, _IntRuoyiExecutor):
     """Run rollback hooks before the concrete release adapter."""
-    pass
+    def submit(self,action,payload,actor):
+        with self.lock:
+            if (action in ('publish-test','promote-prod','promote-backup','register-targets','prepare-rehearsal',
+                           'reset-rehearsal','upgrade-rehearsal','accept-prod','accept-backup','recover-release',
+                           'accept-recovery','mark-tested','clean-artifacts','abandon-release')
+                    or action=='rollback-prod'
+                    or (action.startswith(('frontend-patch-','backend-patch-'))
+                        and action.endswith(('-deploy','-accept','-restore','-register-baseline')))):
+                require(not production_recovery.active(self.state),'PRODUCTION_RECOVERY_IN_PROGRESS')
+            return super().submit(action,payload,actor)
 
 
 if __name__ == '__main__':
